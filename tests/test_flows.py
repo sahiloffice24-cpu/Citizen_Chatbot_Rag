@@ -203,3 +203,50 @@ def test_misspelled_registration_request_starts_registration(message):
 
 def test_question_about_complaint_types_does_not_start_registration():
     assert "state" not in say("what complaints can I raise")
+
+
+# ---------- confirm needs the button itself; ordinary words do not cancel ----------
+
+@pytest.mark.parametrize("reply", ["I do not want to register", "don't register me", "is", "re", "e", "registered?"])
+def test_blood_donor_confirm_needs_the_register_button(reply):
+    *_, last = conversation("I want to register as a blood donor", "O+", "Never donated", reply)
+    assert last["answer_guide"] == "flow:blood_donor:confirm"  # asked again, nothing registered
+    assert "request_preview" not in last and not flows._submitted
+
+
+@pytest.mark.parametrize("reply", ["register", "  REGISTER ", "1", "নিবন্ধন করুন", "पंजीकरण करें"])
+def test_blood_donor_confirm_accepts_the_button(reply):
+    *_, done = conversation("I want to register as a blood donor", "O+", "Never donated", reply)
+    assert done["answer_guide"] == "flow:blood_donor:submitted"
+
+
+@pytest.mark.parametrize("reply", ["out", "photo", "submit", "don't submit without photo"])
+def test_complaint_confirm_needs_a_submit_button(reply):
+    *_, last = conversation("Register a complaint: the drain is blocked", "Skip", reply)
+    assert last["answer_guide"] == "flow:grievance:confirm"
+    assert not flows._submitted
+
+
+@pytest.mark.parametrize("landmark", ["band stand", "stop near school", "Band Box market", "exit gate of the park"])
+def test_landmark_words_do_not_cancel(landmark):
+    *_, last = conversation("Register a complaint: the drain is blocked", landmark)
+    assert last["answer_guide"] == "flow:grievance:confirm"
+    assert landmark in last["answer"]
+
+
+@pytest.mark.parametrize("reply", ["na", "no", "none", "Skip", "নেই", "বাদ দিন", "नहीं"])
+def test_no_landmark_counts_as_skip(reply):
+    *_, last = conversation("Register a complaint: the drain is blocked", reply)
+    assert last["answer_guide"] == "flow:grievance:confirm"
+    assert flows.read_state(last["state"])["landmark"] == ""
+
+
+@pytest.mark.parametrize("word", ["cancel", "Cancel", "বাতিল", "रद्द"])
+def test_clear_cancel_still_works_while_typing(word):
+    *_, last = conversation("Register a complaint: the drain is blocked", word)
+    assert last["answer_guide"] == "flow:cancelled"
+
+
+def test_soft_cancel_words_still_work_on_buttons():
+    *_, last = conversation("register a complaint", "stop")
+    assert last["answer_guide"] == "flow:cancelled"

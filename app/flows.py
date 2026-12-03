@@ -51,7 +51,15 @@ DONOR_MAX_AGE = 65
 DONOR_MIN_DAYS_SINCE_LAST = 90
 
 BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]
-CANCEL_WORDS = {"cancel", "stop", "exit", "quit", "abort", "nahi", "na", "band", "বাতিল", "থামো", "रद्द", "बंद"}
+# Clear cancel words: they cancel at every step.
+CANCEL_WORDS = {"cancel", "abort", "বাতিল", "रद्द"}
+# Words that also mean cancel when the citizen is choosing from buttons, but that can be
+# ordinary text in a description or landmark ("band stand", "stop near school", "na").
+SOFT_CANCEL_WORDS = {"stop", "exit", "quit", "nahi", "na", "band", "থামো", "बंद"}
+# Steps where the citizen types their own text.
+FREE_TEXT_STEPS = {"description", "landmark", "age", "last_date"}
+# "No landmark" typed instead of tapping Skip.
+NO_LANDMARK = {"na", "no", "none", "nothing", "nahi", "nil", "-", "না", "নেই", "नहीं", "कोई नहीं"}
 WORD = re.compile(r"[a-z\u0900-\u097F\u0980-\u09FF]+")
 START_PREFIX = re.compile(r"^\s*register (a |this )?complaint\s*[:\-]\s*", re.IGNORECASE)
 
@@ -108,9 +116,12 @@ def _cancelled() -> dict:
     return {"answer": tr("Okay, cancelled. Nothing was submitted."), "answer_guide": "flow:cancelled"}
 
 
-def _is_cancel(message: str) -> bool:
+def _is_cancel(message: str, step: str | None = None) -> bool:
+    """At a free-text step only a clear cancel word counts, so a landmark such as
+    "band stand" is kept as text instead of cancelling the whole registration."""
     words = WORD.findall(message.lower())
-    return bool(words) and words[0] in CANCEL_WORDS and len(words) <= 3
+    allowed = CANCEL_WORDS if step in FREE_TEXT_STEPS else CANCEL_WORDS | SOFT_CANCEL_WORDS
+    return bool(words) and words[0] in allowed and len(words) <= 3
 
 
 def _pick(message: str, options: list[str]) -> str | None:
@@ -123,6 +134,19 @@ def _pick(message: str, options: list[str]) -> str | None:
         return options[int(text) - 1]
     matches = [o for o in options if text and (text in o.lower() or o.lower() in text)]
     return matches[0] if len(matches) == 1 else None
+
+
+def _pick_exact(message: str, options: list[str]) -> str | None:
+    """For the final Submit / Register step: only the button itself (tapped, or its exact
+    text in the citizen's language) or its number. No partial matches, so a reply such as
+    "I do not want to register" can never count as Register."""
+    text = " ".join(message.strip().lower().split())
+    for option in options:
+        if text in (option.lower(), str(tr(option)).strip().lower()):
+            return option
+    if text.isdigit() and 1 <= int(text) <= len(options):
+        return options[int(text) - 1]
+    return None
 
 
 def needs_login() -> dict:
@@ -248,10 +272,10 @@ def next_grievance_step(state: dict, categories: list[dict], prefix: str = "") -
 
 def continue_grievance(message: str, state: dict, types_payload: Any) -> tuple[str, dict] | dict:
     """Returns a reply, or ("submit", state) when the citizen confirmed."""
-    if _is_cancel(message):
+    step = state.get("step")
+    if _is_cancel(message, step):
         return _cancelled()
     categories = grievance_categories(types_payload)
-    step = state.get("step")
     text = message.strip()
 
     if step == "category":
@@ -289,11 +313,13 @@ def continue_grievance(message: str, state: dict, types_payload: Any) -> tuple[s
         return next_grievance_step(state, categories)
 
     if step == "landmark":
-        state["landmark"] = "" if text.lower() == SKIP.lower() else text[:100]
+        typed = " ".join(text.lower().split())
+        skipped = typed in (SKIP.lower(), str(tr(SKIP)).strip().lower()) or typed in NO_LANDMARK
+        state["landmark"] = "" if skipped else text[:100]
         return next_grievance_step(state, categories)
 
     if step == "confirm":
-        chosen = _pick(text, [SUBMIT_PHOTO, SUBMIT_PLAIN])
+        chosen = _pick_exact(text, [SUBMIT_PHOTO, SUBMIT_PLAIN])
         if chosen:
             state["with_photo"] = chosen == SUBMIT_PHOTO
             return "submit", state
@@ -418,10 +444,10 @@ def _next_blood_step(state: dict, profile: dict, prefix: str = "") -> dict:
 
 
 def continue_blood_donor(message: str, state: dict, profile: dict) -> tuple[str, dict] | dict:
-    if _is_cancel(message):
+    step = state.get("step")
+    if _is_cancel(message, step):
         return _cancelled()
     text = message.strip()
-    step = state.get("step")
 
     if step == "age":
         if text.isdigit() and 1 <= int(text) <= 120:
@@ -448,7 +474,7 @@ def continue_blood_donor(message: str, state: dict, profile: dict) -> tuple[str,
         return _next_blood_step(state, profile, "Please pick a date that is not in the future, or tap Never donated.\n")
 
     if step == "confirm":
-        if _pick(text, [REGISTER]):
+        if _pick_exact(text, [REGISTER]):
             return "submit", state
         return _next_blood_step(state, profile, "Please tap Register or Cancel.\n")
 

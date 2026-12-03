@@ -99,7 +99,6 @@ async def call_api(api_name: str, params: dict[str, Any] | None = None) -> dict[
     ttl = CACHE_SECONDS.get(api_name, 0) if cache_enabled() else 0
     if ttl <= 0:
         return await _fetch(api_name, request_params)
-
     key = (api_name, tuple(sorted(request_params.items())))
     hit = _cache.get(key)
     if hit and hit[0] > time.monotonic():

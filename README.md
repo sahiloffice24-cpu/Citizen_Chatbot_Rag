@@ -167,3 +167,102 @@ python -m pytest tests -q
 ## API access note
 
 **Requires backend confirmation:** the supplied API document does not describe the API key/authentication mechanism. Live API requests returned HTTP 401 because an API key was not provided, but the required key/header is not documented. Responses will work once the API owner confirms the required access configuration.
+
+## Before going live: known risks (not fixed yet)
+
+Found in a code review on 3 Dec 2026. None of these affect dummy mode. Each one matters once the server is public and `ALLOW_LIVE_SUBMIT=true`.
+
+**1. Duplicate submits across servers (medium).** "The same Submit sent twice files once" is remembered only in the memory of one server process (`_submitted` in `app/flows.py`). Two quick taps that reach different servers or workers, or that arrive before the first submit has finished, can file the same complaint twice.
+*Fix:* keep submitted conversation ids in a shared store such as Redis, and claim the id before calling the API. Or ask the backend team whether `POST /api/Grievance/submit` rejects duplicates itself.
+
+**2. `CHAT_STATE_SECRET` can be read before `.env` is loaded (low).** `app/flows.py` reads the secret when it is first imported. `app/chat.py` imports `flows` before it calls `load_dotenv()`. Starting through `app.main` works only because `api_client` happens to load `.env` first. Any other entry point would quietly use a random secret, and registrations would then break across servers.
+*Fix:* call `load_dotenv()` in `flows.py`, or read the secret when it is used. In production, set it as a real environment variable, not only in `.env`.
+
+**3. No rate limit (medium).** `/chat` and `/chat/photo` accept unlimited requests, including 5 MB photo uploads, from anyone who can reach the server.
+*Fix:* add a per-IP limit in the app (for example, the `slowapi` library) or on the reverse proxy or load balancer. Also cap the request body size there.
+
+**4. The photo type is trusted from the browser (low).** `/chat/photo` checks the content type the client declares, not the file itself. A live submit would forward whatever was uploaded to the Grievance API.
+*Fix:* check the file's first bytes (its "magic number") to confirm it really is a JPEG, PNG, WebP or HEIC image before accepting it.
+
+**5. Development run settings (low).** `--reload` and `--host 0.0.0.0` are for development and LAN testing only. In production, run without `--reload`, with `--workers N`, behind a reverse proxy with HTTPS. Note that several workers make item 1 more likely.
+
+Already fixed in the same review: the final Submit/Register step accepted partial text (for example, "I do not want to register" counted as Register), and words like "band" or "stop" in a landmark cancelled the complaint. Tests for both are in `tests/test_flows.py`.
+
+## Planned (not built yet): FAQ and waste-management IEC
+
+Design agreed on 2026-12-01, to be built later. Nothing in this section exists in the code yet.
+
+### Constraints decided
+
+- **No LLM** (cloud or local). Answers stay deterministic.
+- **Never invent facts.** Every answer comes from an API or from text the department approved. Otherwise the chatbot says it does not know and suggests questions.
+- **Scale: state-wide.** Cost and speed per question matter, so the design is in-memory lookups, with no per-question model cost.
+- New topics: **rules / FAQ / how-to** (e.g. "How do I pay property tax?") and **waste-management IEC** (e.g. "I have a plastic bottle, where do I throw it?").
+
+### 1. FAQ / how-to answers
+
+```
+Citizen question
+   ├─ Normalise: spelling, synonyms, Bengali endings      (existing, app/rag.py)
+   ├─ Search both, take the best score:
+   │     a) API guides  data/rag/answer_guides.json  → call API → template   (existing)
+   │     b) FAQ         data/rag/faq.json (new)       → stored answer, shown word for word
+   └─ Low or unclear score → "I don't have that information" + 3 suggested questions
+```
+
+- `faq.json` holds **curated question–answer pairs, not raw PDFs**. Without an LLM a PDF cannot be summarised, and raw paragraphs read badly. Each entry has: several example questions, an approved answer in en/bn/hi, the source (department or link), and a "last reviewed" date.
+- Use the same TF-IDF matcher, synonyms and spelling correction as the guides, so there is one matching path and one set of tests.
+- Stricter "don't know" rule: answer only when the best match clearly beats the second-best; otherwise show "did you mean…" buttons.
+- **Log the questions it fails to answer** (question, best score, language; no personal data). Review weekly and add synonyms or FAQ entries.
+- Optional later: a small local multilingual **embedding** model (e.g. `multilingual-e5-small`, ~120 MB, CPU) to match paraphrases without synonym entries. It does not generate text, so it cannot invent answers. Add it only if the failed-question log shows many wording misses.
+
+### 2. Waste-management IEC
+
+Citizens will name thousands of items in three languages ("chips packet", "old charger", "sanitary pad", "প্লাস্টিকের বোতল"), so one FAQ pair per question cannot cover it. Instead, the answer is built from **which item** and **what the citizen wants to know**:
+
+```
+"mere paas plastic ki bottle hai, kahan phekun?"
+   ├─ Item   → "plastic bottle"         (item catalogue, any language/spelling)
+   ├─ Intent → "where to dispose"        (existing matcher)
+   ▼
+ plastic bottle → category: dry_recyclable
+   ▼
+ Approved "dry waste" text:
+ "Plastic bottle is DRY WASTE → BLUE bin. Empty and rinse it, crush it, keep it dry.
+  Hand it to the garbage van / a scrap dealer / the recycling centre."
+ [Where is the nearest garbage van?]   ← links to the existing garbage_vehicles API
+```
+
+Data files (written by the department; new items need no code change):
+
+| File | Contents |
+|---|---|
+| `data/rag/waste_items.json` | Item catalogue: each item → category, with names in English, Bengali, Hindi, Hinglish and common misspellings. E.g. plastic bottle / PET bottle / Bisleri bottle → `dry_recyclable`; banana peel → `wet`; battery, CFL → `hazardous`; phone, charger → `e_waste`; diaper, sanitary pad → `sanitary`. Tricky items get their own entry ("greasy pizza box" → wet, "clean pizza box" → dry). Start with ~300–500 common items. |
+| `data/rag/waste_categories.json` | One approved text per category (~8): bin colour, how to prepare the item, where it goes (van, recycling centre, e-waste point), what not to do, legal basis (SWM Rules 2016, plastic ban). The department reviews only these few texts. |
+| `data/rag/faq.json` | General IEC topics: why segregate, home composting, single-use plastic ban, fines for littering, collection timings. |
+
+Question types (answer templates):
+
+| Citizen asks | Answer built from |
+|---|---|
+| Where do I throw *X*? / Which bin for *X*? | item → category → bin + where |
+| Is *X* recyclable? / Is *X* wet or dry? | item → category |
+| What goes in the blue/green bin? | category → example items from the catalogue |
+| How do I dispose of *X* safely? | category → preparation steps |
+| Where is the nearest e-waste / recycling point? | needs a location API or list (open question below) |
+
+**Unknown item: ask, don't guess.** Use a guided question with buttons (the step-by-step flow mechanism in `app/flows.py`): "I don't know that item yet. What is it mainly made of? [Food / plants] [Plastic / paper / metal / glass] [Electronic / battery] [Medicine / chemical] [Used diaper / pad]". The choice maps to a category, so the citizen still gets a correct answer, and the unknown item name is logged so it can be added to the catalogue.
+
+### Needed from the department before building
+
+1. Bin colours used locally (e.g. green = wet, blue = dry; is there a third bin for hazardous / sanitary?). This varies between cities.
+2. Where each category goes: recycling centres, e-waste drop points, hazardous-waste collection. Is there an API or a list with locations?
+3. Approved IEC material (pamphlets, Swachh Bharat content) for the category texts and FAQ answers.
+4. FAQ / how-to content for rules and services (property tax, trade licence, etc.).
+
+### Build order
+
+1. `faq.json` format + matcher support + stricter "don't know" rule + failed-question log + tests.
+2. Waste item catalogue, category rules and templates, with clearly marked placeholder data in dummy mode until the real content arrives.
+3. Guided fallback for unknown items.
+4. Embedding model only if the logs show it is needed.
