@@ -6,6 +6,19 @@ Add every misunderstood real question here (with the right answer) after fixing 
 """
 CASES = [
     ('i want to regeester the comaplin', 'register_complaint'),  # reported by a tester
+    ('give my grevince history ?', 'complaint_status'),  # "grievance history" got City Info (2026-12-04)
+    ('my complaint history', 'complaint_status'),  # "grievance history" got City Info (2026-12-04)
+    ('grievance history', 'complaint_status'),  # "grievance history" got City Info (2026-12-04)
+    ('complain histry', 'complaint_status'),  # "grievance history" got City Info (2026-12-04)
+    ('আমার অভিযোগের ইতিহাস', 'complaint_status'),  # "grievance history" got City Info (2026-12-04)
+    ('history of kolkata', 'city_info'),  # "grievance history" got City Info (2026-12-04)
+    ('i want to complain', 'register_complaint'),  # "I want to complain" listed the types instead (2026-12-04)
+    ('I have a complaint', 'register_complaint'),  # "I want to complain" listed the types instead (2026-12-04)
+    ('i want to complaint', 'register_complaint'),  # "I want to complain" listed the types instead (2026-12-04)
+    ('complain karna hai', 'register_complaint'),  # "I want to complain" listed the types instead (2026-12-04)
+    ('Mujhe shikayat karni hai', 'register_complaint'),  # "I want to complain" listed the types instead (2026-12-04)
+    ('मुझे शिकायत करनी है', 'register_complaint'),  # "I want to complain" listed the types instead (2026-12-04)
+    ('शिकायत करना है', 'register_complaint'),  # "I want to complain" listed the types instead (2026-12-04)
     ('registr complant', 'register_complaint'),  # typos in a registration request
     ('wheresi myvan?', 'garbage_vehicles_nearest'),  # messy wordings
     ('where is my vehicasl ?', 'garbage_vehicles_nearest'),  # messy wordings

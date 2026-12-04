@@ -1,11 +1,11 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from . import i18n
+from . import i18n, test_login
 from .api_client import close_client
 from .chat import QUESTIONS, process_chat
 
@@ -58,19 +58,47 @@ async def questions(lang: str = "en"):
     return [{**q, "label": i18n.tr(q["question"], lang), "topic_label": i18n.tr(q["topic"], lang)} for q in QUESTIONS]
 
 
+class TestLoginRequest(BaseModel):
+    citizen_id: str = Field(min_length=1, max_length=20)
+    pin: str = Field(min_length=1, max_length=50)
+
+
+def _mark(http: Request) -> None:
+    """This computer or another device, and the test login token if the page sent one."""
+    test_login.mark_request(http.client.host if http.client else None, http.headers.get("X-Test-Login"))
+
+
+@app.get("/test-login")
+async def test_login_status(http: Request):
+    """Whether the page should offer the test login box, and who is logged in."""
+    _mark(http)
+    return {"enabled": test_login.ui_enabled(), "citizen_id": test_login.citizen_id() or None}
+
+
+@app.post("/test-login")
+async def test_login_start(request: TestLoginRequest, http: Request):
+    """TESTING ONLY: log this browser in as a citizen (needs TEST_LOGIN_PIN). See app/test_login.py."""
+    device = http.client.host if http.client else "unknown"
+    status, body = await test_login.login(request.citizen_id, request.pin, device)
+    return JSONResponse(body, status_code=status)
+
+
 @app.post("/chat")
-async def chat(request: ChatRequest):
+async def chat(request: ChatRequest, http: Request):
+    _mark(http)
     return await process_chat(request.message, request.latitude, request.longitude, request.state, lang=request.lang)
 
 
 @app.post("/chat/photo")
 async def chat_with_photo(
+    http: Request,
     message: str = Form(min_length=1, max_length=500),
     state: str = Form(max_length=4000),
     photo: UploadFile = File(),
     lang: str | None = Form(default=None, pattern="^(en|bn|hi)$"),
 ):
     """Like /chat, with a photo: used when the citizen taps "Submit with photo"."""
+    _mark(http)
     if (photo.content_type or "").lower() not in PHOTO_TYPES:
         raise HTTPException(status_code=415, detail="The photo must be a JPEG, PNG, WebP or HEIC image.")
     data = await photo.read(MAX_PHOTO_BYTES + 1)

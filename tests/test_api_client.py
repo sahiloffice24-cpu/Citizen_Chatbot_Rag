@@ -1,8 +1,8 @@
 """API-layer tests for the additional read-only APIs.
 
-HTTP is mocked: the live department APIs currently return 401 "API Key is missing"
-for every request, so these tests prove the request we build and how responses
-and errors are handled, not that the live API accepts it.
+HTTP is mocked, so these tests prove the request we build and how responses and
+errors are handled. The live Reward API was checked with the key on 2026-12-04;
+the live Grievance API still needs its own key.
 
 Sample payloads are copied from the API document.
 """
@@ -40,9 +40,9 @@ CITIZEN_SAMPLE = {
 # name, extra params from caller, expected URL, expected query, expected AppId header, sample
 CASES = [
     ("district_list", None, f"{GRIEVANCE}/api/ULB/GetDistrictList", {}, None, DISTRICT_SAMPLE),
-    ("ulb_list", {"disid": 1}, f"{GRIEVANCE}/api/ULB/GetULBList", {"disid": "1"}, None, ULB_SAMPLE),
-    ("zone_list", None, f"{GRIEVANCE}/api/ULB/GetZoneList", {"appid": "1"}, None, ZONE_SAMPLE),
-    ("citizen_details", {"Id": 5}, f"{REWARD}/api/Account/GetCitizenById", {"Id": "5"}, "1", CITIZEN_SAMPLE),
+    ("ulb_list", {"disid": 1}, f"{GRIEVANCE}/api/ULB/GetULBList", {}, None, ULB_SAMPLE),  # disid: header
+    ("zone_list", None, f"{GRIEVANCE}/api/ULB/GetZoneList", {}, "1", ZONE_SAMPLE),  # AppId: header
+    ("citizen_details", {"Id": 5}, f"{REWARD}/api/Account/GetCitizenById", {}, "1", CITIZEN_SAMPLE),
 ]
 IDS = [c[0] for c in CASES]
 
@@ -89,6 +89,41 @@ def test_request_and_response(monkeypatch, name, params, url, query, app_id, sam
     assert dict(req.url.params) == query
     assert req.headers.get("AppId") == app_id
     assert result == sample
+
+
+# GetCitizenById reads the citizen Id from a header, not the query (checked live 2026-12-04).
+def test_citizen_id_is_sent_as_a_header(monkeypatch):
+    seen = mock_http(monkeypatch, lambda r: httpx.Response(200, json=CITIZEN_SAMPLE))
+    call("citizen_details", {"Id": 5})
+    assert seen[0].headers.get("Id") == "5"
+    assert "Id" not in dict(seen[0].url.params)
+
+
+# The API key goes in the header each host reads (checked live 2026-12-04).
+def test_api_key_header_per_host(monkeypatch):
+    monkeypatch.setenv("CITIZEN_API_KEY", "shared-key")
+    monkeypatch.setenv("GRIEVANCE_API_KEY", "grievance-key")
+    monkeypatch.delenv("REWARD_API_KEY", raising=False)
+    seen = mock_http(monkeypatch, lambda r: httpx.Response(200, json={"code": 200}))
+
+    call("toilets")
+    call("district_list")
+
+    reward, grievance = seen
+    assert reward.headers.get("XApiKey") == "shared-key"
+    assert reward.headers.get("AppId") == "1"
+    assert grievance.headers.get("X-Api-Key") == "grievance-key"
+    assert "XApiKey" not in grievance.headers
+
+
+def test_no_key_header_without_a_key(monkeypatch):
+    for name in ("CITIZEN_API_KEY", "REWARD_API_KEY", "GRIEVANCE_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    seen = mock_http(monkeypatch, lambda r: httpx.Response(200, json={"code": 200}))
+
+    call("toilets")
+
+    assert "XApiKey" not in seen[0].headers
 
 
 # 5: empty response is returned without error (callers decide the "no data" answer)

@@ -21,12 +21,15 @@ APIS = {
         "headers": None,
     },
     # API doc section 4.3. Caller must pass {"mobileNo": <logged-in citizen's mobile>}.
-    # The response body is not in the doc (pending backend confirmation).
+    # Sent as a HEADER: the live server ignores the query string the document shows
+    # ("The mobileNo field is required"; checked 2026-12-04). Live response:
+    # data: [{complaintNo, complaintDate, complaintType, complaintTypeMar, status, remarks, ...}]
     "grievance_status": {
         "method": "GET",
         "path": "/api/Grievance/checkGrievanceStatusByMobileNo",
         "params": None,
         "headers": None,
+        "header_params": ["mobileNo"],
     },
     "toilets": {
         "method": "GET",
@@ -60,26 +63,32 @@ APIS = {
         "params": None,
         "headers": None,
     },
-    # Caller must pass {"disid": <district id>}.
+    # Caller must pass {"disid": <district id>}. Sent as a header: in the query string
+    # the live server returns an empty list (checked 2026-12-04).
     "ulb_list": {
         "method": "GET",
         "path": "/api/ULB/GetULBList",
         "params": None,
         "headers": None,
+        "header_params": ["disid"],
     },
+    # AppId as a header: ?appid=1 gives "Invalid AppId" (checked 2026-12-04).
     "zone_list": {
         "method": "GET",
         "path": "/api/ULB/GetZoneList",
-        "params": {"appid": 1},
-        "headers": None,
+        "params": None,
+        "headers": {"AppId": "1"},
     },
     # Reward API host. Caller must pass {"Id": <citizen id>}.
     # AppId header per the document's integration note for Reward API GET endpoints.
+    # The server reads Id from a HEADER, not the query string the document shows
+    # (checked live 2026-12-04: ?Id=5 gives "Please provide a valid citizen Id").
     "citizen_details": {
         "method": "GET",
         "path": "/api/Account/GetCitizenById",
         "params": None,
         "headers": {"AppId": "1"},
+        "header_params": ["Id"],
     },
     # NOT in the API document: a placeholder so "when was my garbage collected?" can be
     # demoed with dummy data (data/dummy_api/collection_history.json). path is None until

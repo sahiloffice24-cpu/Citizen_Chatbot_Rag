@@ -203,5 +203,7 @@
   "Garbage has not been collected": "ময়লা তোলা হয়নি",
   "Find O+ donors": "O+ রক্তদাতা খুঁজুন",
   "When was my garbage collected?": "আমার ময়লা কবে তোলা হয়েছে?",
-  "Garbage collection history": "ময়লা সংগ্রহের ইতিহাস"
+  "Garbage collection history": "ময়লা সংগ্রহের ইতিহাস",
+  "The live complaint type list could not be loaded, so the complaint types from the API document are shown.": "অভিযোগের ধরনের লাইভ তালিকা লোড করা যায়নি, তাই API নথিতে থাকা অভিযোগের ধরনগুলি দেখানো হচ্ছে।",
+  "No, it was closed as {status}": "না, এটি {status} হিসেবে বন্ধ করা হয়েছে"
 }

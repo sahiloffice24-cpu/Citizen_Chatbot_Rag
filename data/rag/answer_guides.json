@@ -95,7 +95,15 @@
         "Register a grievance",
         "How do I raise a complaint?",
         "Complaint register karna hai",
-        "Make a new complaint"
+        "Make a new complaint",
+        "I want to complain",
+        "I want to make a complaint",
+        "I have a complaint",
+        "I want to give a complaint",
+        "Complain karna hai",
+        "Mujhe shikayat karni hai",
+        "मुझे शिकायत करनी है",
+        "আমি অভিযোগ করতে চাই"
       ]
     },
     {
@@ -108,7 +116,17 @@
         "Complaint status",
         "What happened to my complaint?",
         "Any update on my complaint?",
-        "My complaints"
+        "My complaints",
+        "My complaint history",
+        "Show my grievance history",
+        "Complaint history",
+        "All my complaints",
+        "List of my complaints",
+        "My old complaints",
+        "Complaints I have raised",
+        "Meri shikayat ki history",
+        "আমার অভিযোগের ইতিহাস",
+        "मेरी शिकायतों का इतिहास"
       ],
       "intro": "Here are your {count} complaint(s), latest first:",
       "item": [

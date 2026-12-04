@@ -44,6 +44,8 @@ NEAR_ME = re.compile(r"\b(near|nearest|nearby|closest|close|around|paas)\b", re.
 # The citizen asks about something of their own ("my van", "mera gadi").
 # Words: English letters, Bengali and Devanagari (Hindi) script, including vowel signs.
 WORD_RE = re.compile(r"[a-z\u0900-\u097F\u0980-\u09FF]+")
+_NOT_IN_WORD_BEFORE = r"(?<![0-9a-z_\u0900-\u097F\u0980-\u09FF])"
+_NOT_IN_WORD_AFTER = r"(?![0-9a-z_\u0900-\u097F\u0980-\u09FF])"
 PERSONAL_WORDS = {"my", "mine", "mera", "meri", "mere", "amar", "our",
                   "আমার", "আমাদের", "মোর", "मेरा", "मेरी", "मेरे", "हमारा", "हमारी", "हमारे"}
 PERSONAL = re.compile(r"(?:^|(?<=\s))(" + "|".join(sorted(PERSONAL_WORDS, key=len, reverse=True)) + r")(?=\s|$)",
@@ -62,6 +64,8 @@ SOUND_ALIKE = (
 # Matches A+, B-, AB+, O-, "O positive", "AB negative" ...
 BLOOD_GROUP = re.compile(r"(?<![a-z])(ab|a|b|o)\s*(\+|-|positive\b|negative\b|pos\b|neg\b)", re.IGNORECASE)
 RESOLVED = {"resolved", "closed", "completed"}
+# Closed without being resolved: not pending, but not "resolved" either.
+REJECTED = {"rejected", "cancelled", "canceled"}
 STOPWORDS = {
     "a", "an", "the", "is", "are", "am", "was", "were", "be", "i", "me", "my", "mine", "we", "our",
     "you", "your", "it", "its", "can", "could", "do", "does", "did", "will", "would", "should",
@@ -312,7 +316,9 @@ def words(text: str, kb: dict | None = None) -> list[str]:
     text = text.lower()
     for phrase, canonical in kb.get("phrases", ()):
         if phrase in text:
-            text = re.sub(r"\b" + re.escape(phrase) + r"\b", canonical, text)
+            # Not \b: Python does not count Hindi/Bengali vowel signs (the "ी" of "करनी")
+            # as word characters, so \b never matched a phrase ending in one.
+            text = re.sub(_NOT_IN_WORD_BEFORE + re.escape(phrase) + _NOT_IN_WORD_AFTER, canonical, text)
     out = []
     for word in WORD_RE.findall(text):
         # A misspelled word is corrected, not split: "knowlodge" is not "know lodge".
@@ -608,13 +614,17 @@ def _match_issue(records, ctx):
 def _resolution(records, ctx):
     for r in records:
         status = str(r.get("status", "")).strip()
-        r["resolved_text"] = (tr("Yes, resolved") if status.lower() in RESOLVED
-                              else trf("Not yet ({status})", status=status or tr("status unknown")))
+        if status.lower() in RESOLVED:
+            r["resolved_text"] = tr("Yes, resolved")
+        elif status.lower() in REJECTED:
+            r["resolved_text"] = trf("No, it was closed as {status}", status=status)
+        else:
+            r["resolved_text"] = trf("Not yet ({status})", status=status or tr("status unknown"))
     return records
 
 
 def _pending_only(records, ctx):
-    return [r for r in records if str(r.get("status", "")).strip().lower() not in RESOLVED]
+    return [r for r in records if str(r.get("status", "")).strip().lower() not in RESOLVED | REJECTED]
 
 
 def _latest_only(records, ctx):
@@ -800,6 +810,8 @@ PREPARE: dict[str, Callable[[list, dict], list]] = {
 # ---------- rendering ----------
 
 def _records(api_name: str, payload: Any) -> list[dict]:
+    if api_name == "grievance_status" and isinstance(payload, dict) and "grievanceList" not in payload:
+        payload = {"grievanceList": payload.get("data")}  # the live API's list is "data"
     if api_name == "zone_list":
         # The JSON wrapper is not documented: accept a bare list or any list inside.
         if isinstance(payload, list):
@@ -817,6 +829,13 @@ def _records(api_name: str, payload: Any) -> list[dict]:
     if api_name == "grievance_types":
         for r in records:
             r["issue_names"] = ", ".join(i["issueNameEn"] for i in issue_list(r) if i.get("issueNameEn"))
+    if api_name == "grievance_status":
+        # The live API's field names (checked 2026-12-04) differ from the dummy file's.
+        for r in records:
+            for ours, live in (("grievanceId", "complaintNo"), ("issueName", "complaintType"),
+                               ("submittedOn", "complaintDate"), ("remark", "remarks")):
+                if r.get(ours) in (None, "") and r.get(live) not in (None, ""):
+                    r[ours] = r[live]
     return records
 
 

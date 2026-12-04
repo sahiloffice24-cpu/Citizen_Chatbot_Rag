@@ -4,13 +4,15 @@
   mock_data / client  where the raw data comes from (USE_DUMMY_DATA switch)
   rag.render()        how the data is reframed into the displayed answer
 """
+import json
 import os
+from pathlib import Path
 from typing import Any
 
 import httpx
 from dotenv import load_dotenv
 
-from . import flows, i18n, rag
+from . import flows, i18n, rag, test_login
 from .i18n import tr, trf
 from .api_client import call_api, submit_api
 from .api_registry import APIS
@@ -113,8 +115,45 @@ def citizen_profile() -> dict | None:
     return dict(DEMO_PROFILE) if dummy_data_enabled() else None
 
 
-async def _grievance_types() -> Any:
-    return mock_response("grievance_types") if dummy_data_enabled() else await call_api("grievance_types")
+API_DOC_GRIEVANCE_TYPES = Path(__file__).resolve().parent.parent / "data" / "api_doc" / "grievance_types.json"
+API_DOC_TYPES_NOTE = ("The live complaint type list could not be loaded, so the complaint types from "
+                      "the API document are shown.")
+
+
+async def _profile() -> dict | None:
+    """citizen_profile(), or in live mode the TEST_CITIZEN_ID citizen (this computer only)."""
+    return citizen_profile() or await test_login.profile()
+
+
+PROFILE_FIELDS = [
+    ("name", "Name"), ("mobile", "Mobile"), ("email", "Email"), ("houseId", "House ID"),
+    ("address", "Address"), ("areaName", "Area"), ("wardName", "Ward"), ("zoneName", "Zone"),
+    ("ulbName", "ULB"),
+]
+
+
+def _profile_answer(profile: dict) -> dict:
+    lines = [tr("Your details:")] + [
+        f"{tr(label)}: {profile[key]}" for key, label in PROFILE_FIELDS if profile.get(key) not in (None, "")]
+    result = {"answer": "\n".join(lines), "answer_guide": "citizen_details",
+              "api_used": _api_label("citizen_details")}
+    if profile.get("test_login"):
+        result["note"] = trf("Test login: shown as citizen ID {id}. For testing only.", id=test_login.citizen_id())
+    return _dummy_tag(result)
+
+
+async def _grievance_types() -> tuple[Any, bool]:
+    """The complaint types, and whether they are the API document's list instead of live data.
+
+    When the live API cannot be reached (for example, no Grievance API key yet), the
+    complaint flow still shows its buttons, using the types from the API document.
+    """
+    if dummy_data_enabled():
+        return mock_response("grievance_types"), False
+    try:
+        return await call_api("grievance_types"), False
+    except (httpx.HTTPError, ValueError):
+        return json.loads(API_DOC_GRIEVANCE_TYPES.read_text(encoding="utf-8")), True
 
 
 def _dummy_tag(reply: dict) -> dict:
@@ -123,35 +162,40 @@ def _dummy_tag(reply: dict) -> dict:
     return reply
 
 
+def _types_tag(reply: dict, from_doc: bool) -> dict:
+    # Only while the type buttons are on screen (choosing the category or the issue).
+    if from_doc and reply.get("answer_guide") in ("flow:grievance:category", "flow:grievance:issue"):
+        reply["note"] = tr(API_DOC_TYPES_NOTE)
+    return _dummy_tag(reply)
+
+
 async def _start_flow(flow: str, message: str) -> dict:
-    profile = citizen_profile()
-    if profile is None:
-        return flows.needs_login()
+    profile = await _profile()
     if flow == "grievance":
-        try:
-            types = await _grievance_types()
-        except (httpx.HTTPError, ValueError):
-            return {"answer": tr("Complaint types could not be loaded right now. Please try again later.")}
-        return _dummy_tag(flows.start_grievance(message, types))
+        # Choosing the complaint type needs no login: the profile is needed only to submit.
+        types, from_doc = await _grievance_types()
+        return _types_tag(flows.start_grievance(message, types), from_doc)
+    if profile is None:
+        return flows.needs_login()  # the donor questions depend on the profile (age, gender)
     return _dummy_tag(flows.start_blood_donor(message, profile))
 
 
 async def _continue_flow(message: str, state: dict, photo: tuple[str, bytes, str] | None) -> dict:
-    profile = citizen_profile()
-    if profile is None:
-        return flows.needs_login()
+    profile = await _profile()
     types = None
     if state["flow"] == "grievance":
-        try:
-            types = await _grievance_types()
-        except (httpx.HTTPError, ValueError):
-            return {"answer": tr("Complaint types could not be loaded right now. Please try again."),
-                    "state": flows.sign(state)}
+        types, from_doc = await _grievance_types()
         step = flows.continue_grievance(message, state, types)
+        if isinstance(step, dict):
+            return _types_tag(step, from_doc)
     else:
+        if profile is None:
+            return flows.needs_login()
         step = flows.continue_blood_donor(message, state, profile)
-    if isinstance(step, dict):
-        return _dummy_tag(step)
+        if isinstance(step, dict):
+            return _dummy_tag(step)
+    if profile is None:
+        return flows.needs_login()  # confirmed, but no logged-in citizen: nothing is submitted
     return await _submit(state, profile, photo, types)
 
 
@@ -243,6 +287,10 @@ async def _process_chat(
     api_name, guide = match
     if guide.get("flow"):
         return await _start_flow(guide["flow"], message)
+    if guide["id"] == "citizen_details":
+        profile = await _profile()
+        if profile:
+            return _profile_answer(profile)
     if api_name is None:
         # A guide with a direct reply: something the app cannot answer yet. No API is called.
         return {"answer": tr(guide["reply"]), "answer_guide": guide["id"]}
@@ -273,15 +321,19 @@ async def _process_chat(
             result["answer"] = tr(NOT_AVAILABLE_YET)
             result["answer_guide"] = guide["id"]
             return result
+        params = None
         if api_name == "grievance_status":
-            # Citizen-specific: needs the logged-in citizen's registered mobile number.
-            # This page has no citizen login, and a number typed by the user must not be used.
-            result["answer"] = tr(
-                "Complaint status can only be checked for the logged-in citizen. "
-                "This page has no citizen login yet, so the status API was not called.")
-            return result
+            # Citizen-specific: needs the logged-in citizen's registered mobile number,
+            # never a number typed in the chat.
+            profile = await _profile()
+            if not profile or not profile.get("mobile"):
+                result["answer"] = tr(
+                    "Complaint status can only be checked for the logged-in citizen. "
+                    "This page has no citizen login yet, so the status API was not called.")
+                return result
+            params = {"mobileNo": profile["mobile"]}
         try:
-            payload = await call_api(api_name)
+            payload = await call_api(api_name, params)
         except httpx.HTTPStatusError as error:
             result["answer"] = trf("Unable to retrieve the information right now (API returned HTTP {code}).",
                                    code=error.response.status_code)

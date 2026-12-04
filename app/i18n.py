@@ -89,6 +89,7 @@ BENGALI_FIELDS = {
     "issueNameEn": "issueNameMr",
     "districtName": "districtNameMar",
     "ulbName": "ulbNameMar",
+    "issueName": "complaintTypeMar",  # complaint status (live API): Bengali despite "Mar"
 }
 
 

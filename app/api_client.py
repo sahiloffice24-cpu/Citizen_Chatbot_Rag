@@ -53,6 +53,27 @@ def clear_cache() -> None:
     _locks.clear()
 
 
+def _host(api_name: str) -> str:
+    return "grievance" if api_name in GRIEVANCE_HOST else "reward"
+
+
+# The two hosts read the key from differently named headers (checked live 2026-12-04):
+# the Reward API reads "XApiKey"; the Grievance API reads "X-Api-Key" and rejects the
+# Reward key as invalid, so it has its own key setting.
+_KEY_HEADER_DEFAULT = {"reward": "XApiKey", "grievance": "X-Api-Key"}
+
+
+def _headers(api_name: str) -> dict[str, str] | None:
+    """The API's own headers plus the API key header for its host."""
+    host = _host(api_name)
+    headers = dict(APIS[api_name]["headers"] or {})
+    key = os.getenv(f"{host.upper()}_API_KEY", "").strip() or os.getenv("CITIZEN_API_KEY", "").strip()
+    if key:
+        name = os.getenv(f"{host.upper()}_API_KEY_HEADER", "").strip() or _KEY_HEADER_DEFAULT[host]
+        headers[name] = key
+    return headers or None
+
+
 def _http_client() -> httpx.AsyncClient:
     """The shared client for this event loop (one per server process)."""
     global _client
@@ -76,16 +97,16 @@ async def close_client() -> None:
 
 async def _fetch(api_name: str, request_params: dict[str, Any]) -> dict[str, Any]:
     api = APIS[api_name]
-    base_url = (
-        BASE_URLS["grievance"]
-        if api_name in GRIEVANCE_HOST
-        else BASE_URLS["reward"]
-    )
+    # Some parameters go in a header, not the query string ("header_params" in the registry).
+    in_header = set(api.get("header_params") or ())
+    query = {k: v for k, v in request_params.items() if k not in in_header}
+    headers = _headers(api_name) or {}
+    headers.update({k: str(v) for k, v in request_params.items() if k in in_header})
     response = await _http_client().request(
         api["method"],
-        f"{base_url}{api['path']}",
-        params=request_params or None,
-        headers=api["headers"],
+        f"{BASE_URLS[_host(api_name)]}{api['path']}",
+        params=query or None,
+        headers=headers or None,
     )
     response.raise_for_status()
     return response.json()
@@ -125,14 +146,13 @@ async def submit_api(
     Never cached and never retried: a retry could file the same complaint twice.
     """
     api = APIS[api_name]
-    base_url = BASE_URLS["grievance"] if api_name in GRIEVANCE_HOST else BASE_URLS["reward"]
     response = await _http_client().request(
         api["method"],
-        f"{base_url}{api['path']}",
+        f"{BASE_URLS[_host(api_name)]}{api['path']}",
         data={k: "" if v is None else str(v) for k, v in (form or {}).items()} or None,
         files=files or None,
         json=json_body,
-        headers=api["headers"],
+        headers=_headers(api_name),
     )
     response.raise_for_status()
     return response.json()

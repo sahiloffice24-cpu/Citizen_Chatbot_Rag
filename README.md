@@ -37,7 +37,7 @@ Answers:
 
 The API used is always shown under the answer.
 
-Until the API key is configured, every question shows "API returned HTTP 401" (except complaint status, which is not called). To try the chatbot without the key, set `USE_DUMMY_DATA=true` in `.env`: every API is then answered from the made-up files in `data/dummy_api/`, and answers show a "Dummy data" badge.
+Without an API key every question shows "API returned HTTP 401" (except complaint status, which is not called); see *API access note* below. To try the chatbot without the key, set `USE_DUMMY_DATA=true` in `.env`: every API is then answered from the made-up files in `data/dummy_api/`, and answers show a "Dummy data" badge.
 
 ## Registering a complaint or a blood donor in the chat
 
@@ -45,6 +45,8 @@ The chat can now register a complaint (`POST /api/Grievance/submit`) and registe
 
 - **Complaint:** "I want to register a complaint", or tap **Register a complaint: ...** under a reported problem. The issue (`ComplaintTypeId`) is filled in from the problem described, or chosen from buttons; then a landmark (or Skip); then a summary with **Submit with photo / Submit without photo / Cancel**. The reply gives the complaint number and expected resolution time from the API response.
 - **Blood donor:** "I want to register as a blood donor". Blood group (buttons), last donation date (date picker or "Never donated"), a summary, then **Register**. Age comes from the profile's date of birth; donors must be 18 to 65 and 90 days past their last donation (`DONOR_*` in `app/flows.py`: confirm these with the health department).
+- **Without the Grievance API key** (live list returns 401), the complaint buttons use the complaint types from the API document (`data/api_doc/grievance_types.json`: Door-to-Door Waste Collection, issues 101-105), with a note saying so.
+- **Without login** the citizen can still choose the issue, describe it and see the summary; the final Submit replies that login is needed and sends nothing. Blood donor registration still needs login from the start (age and gender come from the profile).
 - **Identity comes from the login profile**, never from the chat: name, mobile, address, house ID, zone. In dummy mode this is the made-up `DEMO_PROFILE` in `app/mock_data.py`. In live mode registration replies that login is needed, until the server can verify the app's login token (the API document has no endpoint for that yet).
 - **Nothing is submitted without the summary being confirmed.** "cancel" stops at any step. The same Submit sent twice files once.
 - **Live submission is off** unless `ALLOW_LIVE_SUBMIT=true`, because a real submit files a real complaint. In dummy mode nothing is sent, the complaint number is made up, and the reply shows exactly what would be sent (`request_preview`).
@@ -52,6 +54,15 @@ The chat can now register a complaint (`POST /api/Grievance/submit`) and registe
 API changes for the app: `/chat` replies during a registration carry `state` (send it back unchanged with the next message) and `input` (`choice` buttons, `text` prompt, `date` picker, or the final `confirm` with `photo_option`). "Submit with photo" goes to `POST /chat/photo` as multipart (`message`, `state`, `photo`; JPEG/PNG/WebP/HEIC up to 5 MB). Servers behind a load balancer must share `CHAT_STATE_SECRET`.
 
 Open questions for the backend team: how the chatbot server verifies the app's login token; where `walletId`, `DistrictId`, `Pincode`, `ZoneId` and `WardId` come from (not in `GetCitizenById`); whether the photo is required; what `BD_LastBD_Date` should be for someone who never donated.
+
+## Test login (testing only)
+
+Until the app's login exists, the chatbot can act as a real citizen (`app/test_login.py`). The profile is loaded live with `GetCitizenById` and used for "my info", complaint status (with the profile's mobile number) and both registrations. Two ways, both off unless set in `.env`:
+
+- **Login box, any device:** set `TEST_LOGIN_PIN`. A person icon appears in the chat header; enter a citizen ID and the PIN. The server checks the PIN, checks the citizen exists, and returns a signed token (8 hours) that the page sends with every message (`X-Test-Login` header). A yellow bar shows who is logged in, with **Log out**. Tokens the server did not sign are ignored, 5 wrong PINs lock that device out for 10 minutes, and changing the PIN logs everyone out. Set `CHAT_STATE_SECRET` so logins survive a server restart.
+- **This computer only:** `TEST_CITIZEN_ID` makes every request from `127.0.0.1` act as that citizen, without logging in.
+
+`TEST_WALLET_ID` supplies the walletId that donor registration needs, and `TEST_DISTRICT_ID` the district (default 1). Real submits still need `ALLOW_LIVE_SUBMIT=true`, and a submit creates a real record under that citizen's name. **Leave `TEST_LOGIN_PIN` and `TEST_CITIZEN_ID` empty in production.**
 
 ## Languages and voice input
 
@@ -124,7 +135,7 @@ These come from the supplied *West Bengal Citizen App API Integration Documentat
 ### citizen_details
 - **Endpoint:** `https://wbrewardapi.ictsbmwb.com/api/Account/GetCitizenById`
 - **Method:** GET
-- **Required parameters:** `Id` (integer, query): the citizen's ID
+- **Required parameters:** `Id` (integer): the citizen's ID, sent as a **header** named `Id`. The document shows it in the query string, but the live server ignores it there ("Please provide a valid citizen Id"; checked 2026-12-04)
 - **Required headers:** `AppId: 1`, taken from the document's integration note for Reward API GET endpoints
 - **Expected response:** `{ code, status, message, citizen: { name, mobile, email, dob, gender, houseId, address, wardName, zoneName, areaName, ulbName } }`
 - **Possible questions:** What is my House ID? / What is my registered address? / Which ULB am I under? / Show my citizen details.
@@ -166,7 +177,16 @@ python -m pytest tests -q
 
 ## API access note
 
-**Requires backend confirmation:** the supplied API document does not describe the API key/authentication mechanism. Live API requests returned HTTP 401 because an API key was not provided, but the required key/header is not documented. Responses will work once the API owner confirms the required access configuration.
+Every request sends an API key header (`app/api_client.py`). The two hosts read it differently (checked live on 2026-12-04):
+
+| Host | Header | Key setting in `.env` | Live status |
+|---|---|---|---|
+| Reward API (`wbrewardapi`) | `XApiKey` | `CITIZEN_API_KEY` (or `REWARD_API_KEY`) | **Works**: toilets, blood donors, city info, how to reach, garbage vehicles (empty list: no vehicle out) |
+| Grievance API (`wbgrievanceapi`) | `X-Api-Key` | `GRIEVANCE_API_KEY` (its own key) | **Works** (2026-12-04): complaint types (7 categories), districts, ULBs, zones, complaint status |
+
+**Parameters the live servers read from headers, not the query string the document shows:** `Id` (GetCitizenById), `mobileNo` (checkGrievanceStatusByMobileNo), `disid` (GetULBList) and `AppId` (GetZoneList). These are listed as `header_params` / `headers` in `app/api_registry.py`. The live complaint status response uses `data` with `complaintNo`, `complaintDate`, `complaintType`, `complaintTypeMar` (Bengali), `status` (Pending / Resolved / Rejected) and `remarks`; `app/rag.py` maps them to the answer's fields. Rejected complaints count as closed, not pending.
+
+The header names can be overridden with `REWARD_API_KEY_HEADER` / `GRIEVANCE_API_KEY_HEADER`. The test citizen ID in the Postman collection (5) returns "Please provide a valid citizen Id", and its user fields (mobile, name, walletId) are empty, so there is no live test profile yet.
 
 ## Before going live: known risks (not fixed yet)
 

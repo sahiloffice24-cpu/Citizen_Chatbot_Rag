@@ -27,6 +27,8 @@
       background: var(--desk); display: flex; align-items: center; justify-content: center; gap: 40px;
     }
     button { font: inherit; color: inherit; }
+    /* The hidden attribute must always win over display rules (login box, bars, cards). */
+    [hidden] { display: none !important; }
     button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     svg { flex-shrink: 0; }
 
@@ -52,7 +54,12 @@
     .appbar small { opacity: .85; font-size: 13px; }
     .appbar h1 { margin: 2px 0 0; font-size: 21px; }
     .place { display: inline-flex; align-items: center; gap: 4px; margin-top: 10px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.18); font-size: 13px; }
-    .avatar { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.2); display: grid; place-items: center; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.2); display: grid; place-items: center; border: 0; padding: 0; color: #fff; }
+    button.avatar:not(:disabled) { cursor: pointer; }
+    button.avatar:not(:disabled):hover { background: rgba(255,255,255,.32); }
+    .home-login { display: flex; align-items: center; gap: 10px; margin: 14px 16px 0; padding: 12px 14px; border-radius: 14px; background: #fff7d6; border: 1px solid #f1df9c; color: #7a5300; font-size: 13px; }
+    .home-login b { display: block; color: #4a3300; font-size: 14px; }
+    .home-login button { margin-left: auto; border: 1px solid #d9b85a; background: #fff; color: #7a5300; border-radius: 999px; padding: 6px 12px; font: inherit; font-weight: 600; cursor: pointer; }
 
     .home { flex: 1; background: var(--bg); }
     .home::-webkit-scrollbar { display: none; }
@@ -145,6 +152,23 @@
     .sheet-head strong, .sheet-head small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .lang-select { height: 36px; padding: 0 6px; border: 0; border-radius: 999px; background: rgba(255,255,255,.18); color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
     .lang-select option { color: #172033; background: #fff; }
+    /* Test login (testing only: shown when the server has TEST_LOGIN_PIN) */
+    .login-bar { display: flex; align-items: center; gap: 8px; padding: 7px 14px; background: #fff7d6; color: #7a5300; border-bottom: 1px solid #f1df9c; font-size: 12.5px; flex-shrink: 0; }
+    .login-bar b { font-weight: 700; }
+    .login-bar button { margin-left: auto; border: 1px solid #d9b85a; background: #fff; color: #7a5300; border-radius: 999px; padding: 3px 10px; font: inherit; font-weight: 600; cursor: pointer; }
+    .login-box { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(15,23,42,.45); padding: 16px; }
+    .login-box form, .login-box .account { width: 100%; max-width: 320px; display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 18px; border: 0; border-radius: 16px; background: var(--surface); color: var(--ink); box-shadow: 0 16px 40px rgba(0,0,0,.25); }
+    .login-box .account-name { font-size: 15px; color: var(--ink); }
+    .login-box .account-name b { display: block; font-size: 17px; }
+    .login-box h3 { margin: 0; font-size: 16px; }
+    .login-box p { margin: 0; font-size: 12.5px; color: var(--muted); }
+    .login-box label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; }
+    .login-box input { flex: none; width: 100%; height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font: inherit; font-size: 15px; font-weight: 400; }
+    .login-box input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+    .login-box .login-error { color: #c0392b; font-size: 13px; min-height: 1em; }
+    .login-box .login-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+    .login-box .login-actions button { height: 38px; padding: 0 16px; border-radius: 999px; font: inherit; font-weight: 600; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+    .login-box .login-actions button[type="submit"], .login-box .login-actions .primary { border: 0; background: var(--brand-grad); color: #fff; }
     .input-wrap { position: relative; flex: 1; min-width: 0; display: flex; }
     .input-wrap input { padding-right: 46px; }
     .mic { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
@@ -213,15 +237,46 @@
       <div class="appbar">
         <div class="appbar-row">
           <div>
-            <small>Welcome back</small>
+            <small id="welcome">Welcome back</small>
             <h1>Citizen App</h1>
           </div>
-          <div class="avatar" aria-hidden="true">
+          <!-- Opens the test login (when the server offers it). -->
+          <button class="avatar" id="loginBtn" type="button" aria-label="Test login" title="Test login" disabled>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          </button>
+        </div>
+      </div>
+      <main class="home" id="home" aria-label="App screen">
+        <div class="home-login" id="homeLogin" hidden>
+          <span>Test login<b id="homeLoginName"></b>Citizen ID <span id="homeLoginId"></span></span>
+          <button type="button" id="homeLogout">Log out</button>
+        </div>
+      </main>
+
+      <!-- Test login (testing only): opens on page load when the server has TEST_LOGIN_PIN. -->
+      <div class="login-box" id="loginBox" hidden>
+        <form id="loginForm" autocomplete="off">
+          <h3>Test login</h3>
+          <p>For testing only: chat as this citizen. Their profile, complaints and registrations are used.</p>
+          <label>Citizen ID <input id="loginCitizen" inputmode="numeric" pattern="[0-9]*" required></label>
+          <label>Test PIN <input id="loginPin" type="password" required></label>
+          <div class="login-error" id="loginError"></div>
+          <div class="login-actions">
+            <button type="button" id="loginCancel">Continue without login</button>
+            <button type="submit">Log in</button>
+          </div>
+        </form>
+        <div class="account" id="accountCard" hidden>
+          <h3>Test login</h3>
+          <div class="account-name">Logged in as<b id="accountName"></b>Citizen ID <span id="accountId"></span></div>
+          <p>For testing only. "My info", complaint status and registrations use this citizen.</p>
+          <div class="login-actions">
+            <button type="button" id="accountClose">Close</button>
+            <button type="button" id="accountSwitch">Switch citizen</button>
+            <button type="button" class="primary" id="accountLogout">Log out</button>
           </div>
         </div>
       </div>
-      <main class="home" id="home" aria-label="App screen"></main>
 
       <!-- Floating chat button, bottom corner -->
       <div class="fab-hint" id="fabHint">
@@ -257,6 +312,11 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <div class="panel" id="panel" hidden></div>
+        </div>
+        <!-- Test login (testing only). The real app passes the citizen's login instead. -->
+        <div class="login-bar" id="loginBar" hidden>
+          <span>Test login: <b id="loginName"></b> (ID <span id="loginId"></span>)</span>
+          <button type="button" id="logoutBtn">Log out</button>
         </div>
         <div id="log" aria-live="polite"></div>
         <form id="form">
@@ -442,24 +502,50 @@
     }
     const cameraPicker = photoPicker(true), galleryPicker = photoPicker(false);
 
+    // Phone camera photos are often 3-10 MB: shrink to at most 1600 px (JPEG) before
+    // uploading, so the upload is quick and stays under the server's 5 MB limit.
+    // If the browser cannot read the image (e.g. HEIC), the original is sent.
+    async function shrinkPhoto(file, maxSide = 1600, quality = 0.82) {
+      try {
+        const bitmap = await createImageBitmap(file);
+        const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+        if (scale === 1 && file.size < 1024 * 1024) return file;
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(bitmap.width * scale);
+        canvas.height = Math.round(bitmap.height * scale);
+        canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", quality));
+        if (!blob || blob.size >= file.size) return file;
+        return new File([blob], (file.name || "photo").replace(/\.[^.]*$/, "") + ".jpg", { type: "image/jpeg" });
+      } catch {
+        return file;
+      }
+    }
+
+    // No reply in time: stop waiting instead of showing "typing" forever.
+    const REPLY_TIMEOUT_MS = 45000, PHOTO_TIMEOUT_MS = 90000;
+
     async function ask(message, wantsLocation, photo) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), photo ? PHOTO_TIMEOUT_MS : REPLY_TIMEOUT_MS);
       try {
         let response;
         if (photo) {
           const form = new FormData();
           form.append("message", message);
           form.append("state", flowState || "");
-          form.append("photo", photo);
+          form.append("photo", await shrinkPhoto(photo));
           form.append("lang", lang);
-          response = await fetch("/chat/photo", { method: "POST", body: form });
+          response = await fetch("/chat/photo", { method: "POST", body: form, headers: loginHeaders(), signal: controller.signal });
         } else {
           const body = { message, lang };
           if (flowState) body.state = flowState;
           else if (wantsLocation) Object.assign(body, await getLocation() || {});
           response = await fetch("/chat", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body)
+            headers: { "Content-Type": "application/json", ...loginHeaders() },
+            body: JSON.stringify(body),
+            signal: controller.signal
           });
         }
         const data = await response.json();
@@ -468,8 +554,17 @@
           return { answer: typeof data.detail === "string" ? data.detail : t("Something went wrong. Please try again."), keepState: true };
         }
         return data;
-      } catch {
+      } catch (error) {
+        if (error && error.name === "AbortError") {
+          // A submit may still have reached the municipality: do not invite a duplicate.
+          const submitting = flowState && /submit|register/i.test(message);
+          return { answer: submitting
+            ? t("No reply from the server in time, so it is not certain whether it was submitted. Please ask \"What is my complaint status?\" before trying again.")
+            : t("No reply from the server in time. Please try again."), keepState: true };
+        }
         return { answer: t("Unable to connect right now. Please try again."), keepState: true };
+      } finally {
+        clearTimeout(timer);
       }
     }
 
@@ -717,6 +812,74 @@
     // Called by the Android app with what was heard.
     window.onVoiceResult = text => { setListening(false); if (text) { input.value = text; input.focus(); } };
     window.onVoiceError = () => { setListening(false); notice(t("VOICE_SILENT")); };
+
+    // ---------- test login (testing only; the server must have TEST_LOGIN_PIN) ----------
+    let testLogin = null;
+    try { testLogin = JSON.parse(localStorage.getItem("testLogin") || "null"); } catch { testLogin = null; }
+    function loginHeaders() { return testLogin ? { "X-Test-Login": testLogin.token } : {}; }
+    const loginBtn = $("loginBtn"), loginBar = $("loginBar"), loginBox = $("loginBox");
+    function setLogin(value) {
+      testLogin = value;
+      try { value ? localStorage.setItem("testLogin", JSON.stringify(value)) : localStorage.removeItem("testLogin"); } catch { /* private mode */ }
+      loginBar.hidden = $("homeLogin").hidden = !value;
+      if (value) {
+        $("loginName").textContent = $("homeLoginName").textContent = value.name;
+        $("loginId").textContent = $("homeLoginId").textContent = value.citizen_id;
+      }
+      $("welcome").textContent = value ? "Welcome back, " + value.name.split(" ")[0] : "Welcome back";
+      loginBtn.title = value ? "Logged in as " + value.name : "Test login";
+      flowState = null;  // a registration in progress belonged to the previous citizen
+    }
+    function openAccount() {
+      $("accountName").textContent = testLogin.name;
+      $("accountId").textContent = testLogin.citizen_id;
+      $("loginForm").hidden = true;
+      $("accountCard").hidden = false;
+      loginBox.hidden = false;
+    }
+    function openLogin() {
+      $("accountCard").hidden = true;
+      $("loginForm").hidden = false;
+      $("loginError").textContent = "";
+      $("loginCitizen").value = "";
+      loginBox.hidden = false;
+      $("loginCitizen").focus();
+    }
+    loginBtn.addEventListener("click", () => (testLogin ? openAccount() : openLogin()));
+    $("accountClose").addEventListener("click", () => { loginBox.hidden = true; });
+    $("accountSwitch").addEventListener("click", openLogin);
+    $("accountLogout").addEventListener("click", () => { loginBox.hidden = true; logout(); });
+    $("loginCancel").addEventListener("click", () => { loginBox.hidden = true; });
+    function logout() { setLogin(null); notice("Logged out of the test login."); }
+    $("logoutBtn").addEventListener("click", logout);
+    $("homeLogout").addEventListener("click", logout);
+    $("loginForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      $("loginError").textContent = "";
+      try {
+        const response = await fetch("/test-login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ citizen_id: $("loginCitizen").value.trim(), pin: $("loginPin").value })
+        });
+        const data = await response.json();
+        if (!response.ok) { $("loginError").textContent = typeof data.detail === "string" ? data.detail : "Login failed."; return; }
+        $("loginPin").value = "";
+        loginBox.hidden = true;
+        setLogin(data);
+        notice("Logged in as " + data.name + " (citizen ID " + data.citizen_id + "). Try \"my info\".");
+      } catch {
+        $("loginError").textContent = "Unable to connect right now.";
+      }
+    });
+    // Show the login button only if the server offers it; drop a login the server no longer accepts.
+    fetch("/test-login", { headers: loginHeaders() }).then(r => r.json()).then(info => {
+      loginBtn.disabled = !info.enabled;
+      if (testLogin && info.citizen_id !== testLogin.citizen_id) setLogin(null);
+      else if (testLogin) setLogin(testLogin);
+      // Ask on page load, like the app's own login screen (not inside the Android app's chat-only mode).
+      if (info.enabled && !testLogin && !document.documentElement.classList.contains("embed")) openLogin();
+    }).catch(() => { loginBtn.disabled = true; });
 
     // ---------- language switch ----------
     const langSelect = $("langSelect");

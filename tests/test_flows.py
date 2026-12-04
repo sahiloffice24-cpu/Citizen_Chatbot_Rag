@@ -116,16 +116,41 @@ def test_expired_state_is_rejected(monkeypatch):
 
 
 def test_live_mode_without_login_submits_nothing(monkeypatch):
+    """No login: the complaint buttons still work, but Submit asks for login and sends nothing."""
     monkeypatch.setenv("USE_DUMMY_DATA", "false")
 
     async def must_not_call(*args, **kwargs):
         raise AssertionError("no API may be called")
 
+    async def types():
+        from app.mock_data import mock_response
+        return mock_response("grievance_types"), False
+
     monkeypatch.setattr(chat, "submit_api", must_not_call)
     monkeypatch.setattr(chat, "call_api", must_not_call)
-    for message in ("register a complaint", "I want to register as a blood donor"):
-        result = say(message)
-        assert result["answer_guide"] == "flow:needs_login"
+    monkeypatch.setattr(chat, "_grievance_types", types)
+    *steps, done = conversation("register a complaint", "Drainage", "Blocked drain",
+                                "water on the road", "Skip", "Submit without photo")
+    assert steps[0]["input"]["type"] == "choice"
+    assert steps[-1]["answer_guide"] == "flow:grievance:confirm"
+    assert done["answer_guide"] == "flow:needs_login"
+    assert say("I want to register as a blood donor")["answer_guide"] == "flow:needs_login"
+
+
+def test_complaint_buttons_use_the_api_document_types_when_live_api_fails(monkeypatch):
+    """No Grievance API key yet (HTTP 401): the types from the API document are offered."""
+    import httpx
+    monkeypatch.setenv("USE_DUMMY_DATA", "false")
+
+    async def unauthorized(*args, **kwargs):
+        request = httpx.Request("GET", "https://example.test")
+        raise httpx.HTTPStatusError("401", request=request, response=httpx.Response(401, request=request))
+
+    monkeypatch.setattr(chat, "call_api", unauthorized)
+    first, second = conversation("I want to complain", "Door-to-Door Waste Collection")
+    assert first["input"]["options"] == ["Door-to-Door Waste Collection", "Cancel"]
+    assert "API document" in first["note"]
+    assert second["input"]["options"][0] == "Waste not collected"
 
 
 def test_live_submit_is_off_unless_allowed(monkeypatch):
@@ -137,7 +162,7 @@ def test_live_submit_is_off_unless_allowed(monkeypatch):
 
     async def types():
         from app.mock_data import mock_response
-        return mock_response("grievance_types")
+        return mock_response("grievance_types"), False
 
     async def must_not_call(*args, **kwargs):
         raise AssertionError("submit must not be called")

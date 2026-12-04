@@ -1,0 +1,20 @@
+{
+  "_about": "The complaint types shown in the API document's sample response (GetGrievanceTypeListNew). Used only by the complaint registration flow when the live API cannot be reached (for example, no Grievance API key yet). The live list has more categories.",
+  "code": 200,
+  "status": "Success",
+  "message": "Grievance type list fetched successfully",
+  "grievanceTypeList": [
+    {
+      "categoryId": 1,
+      "categoryNameEn": "Door-to-Door Waste Collection",
+      "categoryNameMr": "বাড়ি বাড়ি বর্জ্য সংগ্রহ",
+      "issues": [
+        {"issueId": 101, "issueNameEn": "Waste not collected", "issueNameMr": "বর্জ্য সংগ্রহ করা হয়নি"},
+        {"issueId": 102, "issueNameEn": "Irregular collection", "issueNameMr": "অনিয়মিত বর্জ্য সংগ্রহ"},
+        {"issueId": 103, "issueNameEn": "Partial collection", "issueNameMr": "আংশিক বর্জ্য সংগ্রহ"},
+        {"issueId": 104, "issueNameEn": "Missed collection for multiple days", "issueNameMr": "একাধিক দিন ধরে বর্জ্য সংগ্রহ করা হয়নি"},
+        {"issueId": 105, "issueNameEn": "Collector did not visit lane/house", "issueNameMr": "বর্জ্য সংগ্রহকারী গলি / বাড়িতে আসেনি"}
+      ]
+    }
+  ]
+}
