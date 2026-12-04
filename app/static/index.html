@@ -818,7 +818,23 @@
     try { testLogin = JSON.parse(localStorage.getItem("testLogin") || "null"); } catch { testLogin = null; }
     function loginHeaders() { return testLogin ? { "X-Test-Login": testLogin.token } : {}; }
     const loginBtn = $("loginBtn"), loginBar = $("loginBar"), loginBox = $("loginBox");
-    function setLogin(value) {
+    // A new citizen starts a fresh chat: the previous citizen's answers (their details,
+    // complaints) and any registration in progress are cleared from the screen.
+    function chatIsOpen() { return EMBED || fab.getAttribute("aria-expanded") === "true"; }
+    function resetChat() {
+      stopListening();
+      closePanel();
+      log.replaceChildren();
+      flowState = null;
+      activeControls = null;
+      input.value = "";
+      input.placeholder = t(DEFAULT_PLACEHOLDER);
+      send.disabled = false;
+      started = false;
+      if (chatIsOpen()) welcome();
+    }
+    function setLogin(value, fresh = true) {
+      const changed = (testLogin && testLogin.citizen_id) !== (value && value.citizen_id);
       testLogin = value;
       try { value ? localStorage.setItem("testLogin", JSON.stringify(value)) : localStorage.removeItem("testLogin"); } catch { /* private mode */ }
       loginBar.hidden = $("homeLogin").hidden = !value;
@@ -828,7 +844,7 @@
       }
       $("welcome").textContent = value ? "Welcome back, " + value.name.split(" ")[0] : "Welcome back";
       loginBtn.title = value ? "Logged in as " + value.name : "Test login";
-      flowState = null;  // a registration in progress belonged to the previous citizen
+      if (fresh && changed) resetChat();
     }
     function openAccount() {
       $("accountName").textContent = testLogin.name;
@@ -850,7 +866,7 @@
     $("accountSwitch").addEventListener("click", openLogin);
     $("accountLogout").addEventListener("click", () => { loginBox.hidden = true; logout(); });
     $("loginCancel").addEventListener("click", () => { loginBox.hidden = true; });
-    function logout() { setLogin(null); notice("Logged out of the test login."); }
+    function logout() { setLogin(null); if (chatIsOpen()) notice("Logged out of the test login."); }
     $("logoutBtn").addEventListener("click", logout);
     $("homeLogout").addEventListener("click", logout);
     $("loginForm").addEventListener("submit", async event => {
@@ -867,7 +883,7 @@
         $("loginPin").value = "";
         loginBox.hidden = true;
         setLogin(data);
-        notice("Logged in as " + data.name + " (citizen ID " + data.citizen_id + "). Try \"my info\".");
+        if (chatIsOpen()) notice("Logged in as " + data.name + " (citizen ID " + data.citizen_id + "). Try \"my info\".");
       } catch {
         $("loginError").textContent = "Unable to connect right now.";
       }
@@ -876,7 +892,7 @@
     fetch("/test-login", { headers: loginHeaders() }).then(r => r.json()).then(info => {
       loginBtn.disabled = !info.enabled;
       if (testLogin && info.citizen_id !== testLogin.citizen_id) setLogin(null);
-      else if (testLogin) setLogin(testLogin);
+      else if (testLogin) setLogin(testLogin, false);
       // Ask on page load, like the app's own login screen (not inside the Android app's chat-only mode).
       if (info.enabled && !testLogin && !document.documentElement.classList.contains("embed")) openLogin();
     }).catch(() => { loginBtn.disabled = true; });
