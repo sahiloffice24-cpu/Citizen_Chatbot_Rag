@@ -597,6 +597,11 @@ def find_issue(records: list, message: str) -> tuple[dict | None, dict | None]:
     return None, candidates[0] if len(candidates) == 1 else None
 
 
+UNMATCHED_PROBLEM_INTRO = "Which category fits your problem? The app takes complaints in these {count} categories:"
+UNMATCHED_PROBLEM_NOTE = ("If your problem is not one of these, the app cannot take it as a complaint. "
+                          "Please contact your municipality office.")
+
+
 def _match_issue(records, ctx):
     """Name the complaint issue (or category) that fits the problem described, and list it first."""
     issue, best = find_issue(records, ctx["message"])
@@ -608,6 +613,12 @@ def _match_issue(records, ctx):
         ctx["match_line"] = trf("This fits the {category} category.", category=shown.get("categoryNameEn", "")) + "\n"
     if best is not None:
         records = [best] + [r for r in records if r is not best]
+    else:
+        # Fits no category (e.g. "street light not working"): say so, rather than suggest
+        # filing it under a waste category. Uses the live list, so a new category is picked up.
+        ctx["intro_override"] = UNMATCHED_PROBLEM_INTRO
+        ctx["extra_note"] = UNMATCHED_PROBLEM_NOTE
+        ctx["unmatched_problem"] = True
     return records
 
 
@@ -914,7 +925,8 @@ def render(
     for extra in (tr(ctx.get("extra_note")), _fill_loose(guide.get("tip"), ctx)):
         if extra:
             answer += "\n\n" + extra
-    return {"answer": answer, "guide": guide["id"], "note": condition_note(guide, message)}
+    return {"answer": answer, "guide": guide["id"], "note": condition_note(guide, message),
+            "unmatched_problem": bool(ctx.get("unmatched_problem"))}
 
 
 def condition_note(guide: dict, message: str) -> str | None:

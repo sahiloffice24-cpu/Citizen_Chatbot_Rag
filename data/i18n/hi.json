@@ -205,5 +205,8 @@
   "When was my garbage collected?": "मेरा कचरा कब उठाया गया?",
   "Garbage collection history": "कचरा संग्रह इतिहास",
   "The live complaint type list could not be loaded, so the complaint types from the API document are shown.": "शिकायत के प्रकारों की लाइव सूची लोड नहीं हो सकी, इसलिए API दस्तावेज़ में दिए गए शिकायत के प्रकार दिखाए जा रहे हैं।",
-  "No, it was closed as {status}": "नहीं, इसे {status} के रूप में बंद कर दिया गया"
+  "No, it was closed as {status}": "नहीं, इसे {status} के रूप में बंद कर दिया गया",
+  "Which category fits your problem? The app takes complaints in these {count} categories:": "आपकी समस्या किस श्रेणी में आती है? ऐप में इन {count} श्रेणियों में शिकायत ली जाती है:",
+  "If your problem is not one of these, the app cannot take it as a complaint. Please contact your municipality office.": "अगर आपकी समस्या इनमें से नहीं है, तो ऐप इसे शिकायत के रूप में नहीं ले सकता। कृपया अपने नगरपालिका कार्यालय से संपर्क करें।",
+  "Register a complaint": "शिकायत दर्ज करें"
 }

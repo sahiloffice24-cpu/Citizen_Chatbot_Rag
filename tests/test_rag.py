@@ -112,7 +112,7 @@ CASES = [
     ("nearest restroom", "toilets_nearest"),
     ("toilet near me", "toilets_nearest"),
     ("blood donor list", "blood_donors_all"),
-    ("who can donate blood", "blood_donors_all"),
+    ("who can donate blood", "blood_donor_register"),
     ("need O+ blood", "blood_donors_group"),
     ("b negative donor", "blood_donors_group"),
     ("tell me about kolkata city", "city_info"),
@@ -257,9 +257,20 @@ def test_reported_problem_is_matched_to_its_issue(message, first_line):
     assert lines[2].startswith(f"1. {category}")
 
 
-def test_unknown_problem_lists_all_categories():
-    answer = ask("street light not working")["answer"]
-    assert answer.startswith("You can report it in the app under one of these 5 complaint categories:")
+@pytest.mark.parametrize("message", ["street light not working", "mosquito problem", "pothole on the road"])
+def test_problem_outside_every_category_is_not_offered_as_that_complaint(message):
+    """A problem that fits no category lists the categories, points to the municipality,
+    and offers only a plain registration, never one pre-filled with this problem."""
+    result = ask(message)
+    assert result["answer"].startswith("Which category fits your problem? The app takes complaints in these 5 categories:")
+    assert "contact your municipality office" in result["answer"]
+    assert result["suggestions"] == ["I want to register a complaint"]
+
+
+def test_problem_in_a_category_offers_to_register_it():
+    result = ask("garbage not collected for 3 days")
+    assert result["answer"].startswith('This sounds like "Waste not collected"')
+    assert result["suggestions"] == ["Register a complaint: garbage not collected for 3 days"]
 
 
 def test_typo_correction_does_not_change_word_length_much():

@@ -312,19 +312,24 @@
   ],
   "donor": [
     "donors",
-    "donate",
-    "donation",
-    "donating",
     "giver",
-    "daan",
     "daata",
     "দাতা",
     "ডোনার",
     "রক্তদাতা",
-    "দান",
     "दाता",
     "डोनर",
-    "रक्तदाता",
+    "रक्तदाता"
+  ],
+  "donate": [
+    "donation",
+    "donating",
+    "donated",
+    "raktdaan",
+    "রক্তদান",
+    "रक्तदान",
+    "daan",
+    "দান",
     "दान"
   ],
   "blood": [
@@ -362,6 +367,7 @@
     "कोलकाता"
   ],
   "reach": [
+    "get to",
     "travel",
     "route",
     "routes",
@@ -1336,6 +1342,7 @@
     "complaint",
     "dirty",
     "district",
+    "donate",
     "donor",
     "drain",
     "dustbin",

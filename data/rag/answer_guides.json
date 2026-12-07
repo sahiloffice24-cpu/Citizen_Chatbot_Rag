@@ -330,8 +330,11 @@
         "Show available blood donors.",
         "Find a donor for a particular blood group.",
         "Blood donor list",
-        "Who can donate blood?",
-        "I need a blood donor"
+        "I need a blood donor",
+        "My father needs blood",
+        "Someone in my family needs blood",
+        "A patient needs blood",
+        "Blood needed for a patient"
       ],
       "prepare": "group_by_blood_group",
       "intro": "Registered blood donors by blood group ({total} total):",
@@ -432,7 +435,9 @@
         "How do I come to the city by train?",
         "How to reach by road, train or air?",
         "Nearest airport and railway station",
-        "Bus to the city"
+        "Bus to the city",
+        "How do I get to the municipality office?",
+        "How do I get to the city?"
       ],
       "prepare": "travel_modes",
       "style": "lines",
@@ -588,7 +593,10 @@
         "Sign me up as a donor",
         "I want to donate my blood",
         "Can I donate blood?",
-        "How to register for blood donation?"
+        "How to register for blood donation?",
+        "How do I donate blood?",
+        "Who can donate blood?",
+        "Where can I donate blood?"
       ],
       "flow": "blood_donor"
     },

@@ -352,6 +352,11 @@ async def _process_chat(
     if rendered.get("note") and "note" not in result:
         result["note"] = rendered["note"]
     if rendered["guide"] == "report_problem":
-        # Offer to register it right here: the chip sends the problem back as a registration.
-        with_suggestions(result, [f"Register a complaint: {message.strip()[:200]}"], [tr("Register this complaint")])
+        if rendered.get("unmatched_problem"):
+            # Fits no category: offer a plain registration (the citizen picks the category),
+            # never one pre-filled with a problem the app does not handle.
+            with_suggestions(result, ["I want to register a complaint"], [tr("Register a complaint")])
+        else:
+            # Offer to register it right here: the chip sends the problem back as a registration.
+            with_suggestions(result, [f"Register a complaint: {message.strip()[:200]}"], [tr("Register this complaint")])
     return result

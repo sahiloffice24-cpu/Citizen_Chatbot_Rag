@@ -56,7 +56,7 @@ CASES = [
     ('blod donar list', 'blood_donors_all'),  # messy wordings
     ('i need blood', 'blood_donors_all'),  # messy wordings
     ('blood chahiye', 'blood_donors_all'),  # messy wordings
-    ('who can donate blood', 'blood_donors_all'),  # messy wordings
+    ('who can donate blood', 'blood_donor_register'),  # messy wordings
     ('donors list', 'blood_donors_all'),  # messy wordings
     ('B+ blood donor', 'blood_donors_group'),  # messy wordings
     ('need o negative blood urgently', 'blood_donors_group'),  # messy wordings
@@ -343,4 +343,15 @@ CASES = [
     ('नमस्ते', 'greeting'),  # Bengali/Hindi script
     ('धन्यवाद', 'thanks'),  # Bengali/Hindi script
     ('आज मौसम कैसा है', None),  # Bengali/Hindi script
+    # Fixed 7 Dec 2026: needing blood is a donor search, giving blood is registration.
+    ('my father needs blood', 'blood_donors_all'),  # refined
+    ('someone in my family needs blood urgently', 'blood_donors_all'),  # refined
+    ('blood needed for my mother', 'blood_donors_all'),  # refined
+    ('how do i donate blood', 'blood_donor_register'),  # refined
+    ('where can i donate blood', 'blood_donor_register'),  # refined
+    ('how to get to the municipality', 'how_to_reach'),  # refined
+    ('how do i get to the municipal office', 'how_to_reach'),  # refined
+    ('मैं रक्तदान करना चाहता हूँ', 'blood_donor_register'),  # refined
+    ('আমি রক্তদান করতে চাই', 'blood_donor_register'),  # refined
+    ('रक्तदाता चाहिए', 'blood_donors_all'),  # refined
 ]
