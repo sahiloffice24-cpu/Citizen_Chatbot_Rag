@@ -12,7 +12,7 @@ from typing import Any
 import httpx
 from dotenv import load_dotenv
 
-from . import flows, i18n, rag, test_login
+from . import flows, i18n, quiz, rag, test_login
 from .i18n import tr, trf
 from .api_client import call_api, submit_api
 from .api_registry import APIS
@@ -271,12 +271,21 @@ async def _process_chat(
 ) -> dict:
     flow_state = flows.read_state(state)
     if state and flow_state is None:
+        if quiz.is_quiz_token(state):
+            return quiz.expired()
         return {"answer": tr("That registration expired or could not be continued, so nothing was submitted. "
                              "Please start again."), "answer_guide": "flow:expired"}
+    if flow_state and flow_state.get("flow") == quiz.FLOW:
+        reply = quiz.continue_quiz(message, flow_state)
+        if reply is not None:
+            return reply
+        flow_state = None  # a question instead of an answer: leave the quiz, answer it as usual
     if flow_state:
         return await _continue_flow(message, flow_state, photo)
     if flows.START_PREFIX.match(message):
         return await _start_flow("grievance", message)
+    if quiz.is_start(message):
+        return quiz.start()  # IEC waste quiz (app/quiz.py): only on quiz words
 
     chat_reply = rag.small_talk(message)
     if chat_reply:

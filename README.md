@@ -55,6 +55,16 @@ API changes for the app: `/chat` replies during a registration carry `state` (se
 
 Open questions for the backend team: how the chatbot server verifies the app's login token; where `walletId`, `DistrictId`, `Pincode`, `ZoneId` and `WardId` come from (not in `GetCitizenById`); whether the photo is required; what `BD_LastBD_Date` should be for someone who never donated.
 
+## Waste-sorting quiz (IEC, sample content)
+
+A game in the chat (`app/quiz.py`): the bot shows an item ("🍌 Banana peel"), the citizen taps a bin (🟢 Green wet / 🔵 Blue dry / 🔴 Red hazardous / 🟡 Yellow biomedical), gets told whether it was right and why, and sees a score after 10 items.
+
+- **Start:** any message with "quiz" (`কুইজ`, `क्विज़`), or "game"/"play" together with a waste word ("waste sorting game"). Nothing else starts it, and it does not change how other questions are answered.
+- **Android:** nothing new. It uses `/chat`, `state` and `input` buttons exactly like registration. The final reply has `quiz_score: {score, total}` and a "Play again" suggestion.
+- **Leaving:** "Stop quiz" ends it with the score so far. A real question typed during the quiz ("where is the nearest toilet?") ends the quiz and is answered as usual.
+- **Content:** `data/iec/waste_items.json`: 30 items (9 green, 9 blue, 7 red, 5 yellow), each with its bin, a one-line reason and its source, in English, Bengali and Hindi. Edit it to add or correct items; no code change or restart is needed.
+- **⚠️ Sample content, not approved.** Written from the SWM Rules 2016, the Bio-Medical Waste Rules 2016 and Swachh Bharat guidance. Every quiz reply carries `sample_content: true` and a note saying so, until the file's `status` is set to `approved`. Items marked `review` differ between rules or cities (syringes, expired medicines, bandages): check them first. The department must also confirm the local bin colours.
+
 ## Test login (testing only)
 
 Until the app's login exists, the chatbot can act as a real citizen (`app/test_login.py`). The profile is loaded live with `GetCitizenById` and used for "my info", complaint status (with the profile's mobile number) and both registrations. Two ways, both off unless set in `.env`:

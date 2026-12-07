@@ -208,5 +208,21 @@
   "No, it was closed as {status}": "नहीं, इसे {status} के रूप में बंद कर दिया गया",
   "Which category fits your problem? The app takes complaints in these {count} categories:": "आपकी समस्या किस श्रेणी में आती है? ऐप में इन {count} श्रेणियों में शिकायत ली जाती है:",
   "If your problem is not one of these, the app cannot take it as a complaint. Please contact your municipality office.": "अगर आपकी समस्या इनमें से नहीं है, तो ऐप इसे शिकायत के रूप में नहीं ले सकता। कृपया अपने नगरपालिका कार्यालय से संपर्क करें।",
-  "Register a complaint": "शिकायत दर्ज करें"
+  "Register a complaint": "शिकायत दर्ज करें",
+  "♻️ Waste Sorting Quiz: {total} items. Which bin does each one go in?": "♻️ कचरा छंटाई क्विज़: {total} चीज़ें। कौन-सी चीज़ किस डिब्बे में जाएगी?",
+  "Question {n} of {total}: {item}": "प्रश्न {n}/{total}: {item}",
+  "✅ Correct! {item} goes in the {bin}.": "✅ सही! {item} {bin} में जाएगा।",
+  "❌ Not quite. {item} goes in the {bin}.": "❌ सही नहीं। {item} {bin} में जाएगा।",
+  "Please tap one of the bins, or tap Stop quiz.": "कृपया कोई एक डिब्बा चुनें, या क्विज़ बंद करें दबाएं।",
+  "Quiz stopped. Your score: {score} / {total}": "क्विज़ बंद हुआ। आपका स्कोर: {score} / {total}",
+  "🎉 Quiz finished! Your score: {score} / {total}": "🎉 क्विज़ पूरा हुआ! आपका स्कोर: {score} / {total}",
+  "🏆 Perfect! You are a waste-sorting champion.": "🏆 शानदार! आप कचरा छंटाई के चैंपियन हैं।",
+  "🌟 Great job! You know your bins well.": "🌟 बहुत बढ़िया! आप डिब्बों को अच्छी तरह जानते हैं।",
+  "👍 Good try! A little more practice and you will be an expert.": "👍 अच्छी कोशिश! थोड़े और अभ्यास से आप माहिर बन जाएंगे।",
+  "🌱 Keep learning! Every item sorted correctly helps keep the city clean.": "🌱 सीखते रहें! हर चीज़ को सही छांटने से शहर साफ़ रहता है।",
+  "Play again": "फिर से खेलें",
+  "Stop quiz": "क्विज़ बंद करें",
+  "Sample waste-sorting content, not yet approved by the department.": "कचरा छंटाई की नमूना जानकारी, अभी विभाग से स्वीकृत नहीं।",
+  "That quiz expired. Say \"play waste quiz\" to start a new one.": "यह क्विज़ समाप्त हो गया। नया शुरू करने के लिए \"play waste quiz\" लिखें।",
+  "The waste quiz is not available right now.": "कचरा क्विज़ अभी उपलब्ध नहीं है।"
 }
