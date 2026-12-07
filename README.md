@@ -55,6 +55,33 @@ API changes for the app: `/chat` replies during a registration carry `state` (se
 
 Open questions for the backend team: how the chatbot server verifies the app's login token; where `walletId`, `DistrictId`, `Pincode`, `ZoneId` and `WardId` come from (not in `GetCitizenById`); whether the photo is required; what `BD_LastBD_Date` should be for someone who never donated.
 
+## Waste IEC answers: "Where do I throw X?" (sample content)
+
+Citizens can ask about any household item, in English, Bengali, Hindi, Hinglish or Benglish, and get the bin, **why**, **how** and the **source** (`app/iec.py`):
+
+```
+where can i put my old shoes?      (also "purana juta kothay felbo", "পুরোনো জুতো কোথায় ফেলব", "पुराने जूते कहाँ फेंकें")
+👟 Old shoes or chappals → 🔵 Blue bin (dry waste)
+Why: Shoes are made of rubber, leather, cloth or plastic, which do not rot like food.
+How: Keep it dry and hand it over with dry waste. If the item can still be used, give it to someone who needs it instead.
+Source: SWM Rules 2016, Rule 3(1)(19) · SBM-U 2.0 guidelines, section 6.1 (p. 45)
+```
+
+- **Items:** 110 household items in `data/iec/waste_items.json`, with names and spoken variants in all three languages. Small spelling mistakes are corrected ("batery"). Banned single-use plastic items (straws, plastic cutlery, earbuds…) say so, citing the Plastic Waste (Amendment) Rules 2021.
+- **Categories and bins:** `data/iec/waste_categories.json` holds 9 categories (wet, garden, dry recyclable, dry other, sanitary, domestic hazardous, household medical, e-waste, construction debris). Each has its bin, what goes in it, how to prepare it, why, and exact references. **To change a bin colour, edit the category's `bin` only:** every answer and the quiz follow.
+- **Also answers:** "What is wet waste?", "What goes in the blue bin?", "How do I segregate waste?".
+- **Unknown items: ask, don't guess.** "Where do I throw my yoga mat?" → "What is it mainly made of?" with buttons, then the category's answer. The item name is written to `logs/iec_unknown_items.jsonl` (set `IEC_LOG_PATH`, or empty to switch off; long numbers are masked) so it can be added to the catalogue.
+- **Existing answers are untouched:** an item question needs a catalogue item plus a "where does it go" word (or only the item). All 390 existing benchmark and topic questions are checked by a test, and the unknown-item question is asked only when the chatbot would otherwise not understand.
+- **Android:** nothing new. Same `/chat`; the unknown-item question uses `state` and `input` buttons like registration.
+- **Sources** (read from the official PDFs, kept outside the repository in `D:\IEC`): SWM Rules 2016, SBM-U 2.0 Operational Guidelines, OWM at Home guidebook (MoHUA/GIZ), NITI Aayog segregation guidelines, Plastic Waste (Amendment) Rules 2021.
+
+⚠️ **Before citizens see it**, the department must review it:
+1. **Bin colours.** The 4-bin scheme (green/blue/red/yellow) is the project's. The documents use something else: SWM Rule 15(h) says green (biodegradable), blue (recyclable), black (other). SBM-U 2.0 asks households for wet and dry, with hazardous and sanitary waste wrapped separately. Household medical items (syringes, soiled gauze) are domestic hazardous in SWM Rule 3(1)(17).
+2. **Items marked `review`:** broken glass, ceramics, CFL and tube lights (SWM says hazardous, SBM-U says e-waste), syringes and dressings, paper cups, LED bulbs.
+3. **Bengali and Hindi texts:** a native-speaker check.
+
+Until both files are marked `"status": "approved"`, every answer carries `sample_content: true` and a "not yet approved" note.
+
 ## Waste-sorting quiz (IEC, sample content)
 
 A game in the chat (`app/quiz.py`): the bot shows an item ("🍌 Banana peel"), the citizen taps a bin (🟢 Green wet / 🔵 Blue dry / 🔴 Red hazardous / 🟡 Yellow biomedical), gets told whether it was right and why, and sees a score after 10 items.
@@ -62,7 +89,7 @@ A game in the chat (`app/quiz.py`): the bot shows an item ("🍌 Banana peel"), 
 - **Start:** any message with "quiz" (`কুইজ`, `क्विज़`), or "game"/"play" together with a waste word ("waste sorting game"). Nothing else starts it, and it does not change how other questions are answered.
 - **Android:** nothing new. It uses `/chat`, `state` and `input` buttons exactly like registration. The final reply has `quiz_score: {score, total}` and a "Play again" suggestion.
 - **Leaving:** "Stop quiz" ends it with the score so far. A real question typed during the quiz ("where is the nearest toilet?") ends the quiz and is answered as usual.
-- **Content:** `data/iec/waste_items.json`: 30 items (9 green, 9 blue, 7 red, 5 yellow), each with its bin, a one-line reason and its source, in English, Bengali and Hindi. Edit it to add or correct items; no code change or restart is needed.
+- **Content:** the same item list as the IEC answers (`data/iec/waste_items.json`); each item's bin comes from its category. Items marked `"quiz": false` are left out.
 - **⚠️ Sample content, not approved.** Written from the SWM Rules 2016, the Bio-Medical Waste Rules 2016 and Swachh Bharat guidance. Every quiz reply carries `sample_content: true` and a note saying so, until the file's `status` is set to `approved`. Items marked `review` differ between rules or cities (syringes, expired medicines, bandages): check them first. The department must also confirm the local bin colours.
 
 ## Test login (testing only)

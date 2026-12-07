@@ -7,3 +7,6 @@ __pycache__/
 .pytest_cache/
 .venv/
 venv/
+
+# Unknown-item log written by the chatbot (app/iec.py)
+logs/

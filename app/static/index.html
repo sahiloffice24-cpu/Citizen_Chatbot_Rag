@@ -373,8 +373,8 @@
         "Citizen Help": "নাগরিক সহায়তা", "Online": "অনলাইন", "Topics": "বিষয়", "Today": "আজ",
         "Type your question...": "আপনার প্রশ্ন লিখুন...", "Speak your question": "প্রশ্নটি বলুন",
         "Hi! Need help? Ask me anything about city services.": "নমস্কার! সাহায্য দরকার? শহরের পরিষেবা নিয়ে যেকোনো প্রশ্ন করুন।",
-        "WELCOME": "নমস্কার! আমি অভিযোগ, ময়লার গাড়ি, পাবলিক টয়লেট, রক্তদাতা, শহরের তথ্য, শহরে কীভাবে যাবেন, এবং জেলা ও জোন নিয়ে সাহায্য করতে পারি।\n\nনিজের ভাষায় জিজ্ঞাসা করুন, বা একটি পরামর্শ ট্যাপ করুন:",
-        "What you can ask": "আপনি যা জিজ্ঞাসা করতে পারেন", "← All topics": "← সব বিষয়", "{n} questions": "{n}টি প্রশ্ন",
+        "WELCOME": "নমস্কার! 👋 আমি সিটিজেন অ্যাপের সহায়ক।\n🏙️ পরিষেবা: অভিযোগ, ময়লার গাড়ি, পাবলিক টয়লেট, রক্তদাতা ও শহরের তথ্য।\n♻️ পরিচ্ছন্ন শহর: কোন বর্জ্য কোন বিনে যাবে জিজ্ঞাসা করুন, বা বর্জ্য বাছাই কুইজ খেলুন।\n\nনিজের ভাষায় জিজ্ঞাসা করুন, বা একটি পরামর্শ ট্যাপ করুন:",
+        "What you can ask": "আপনি যা জিজ্ঞাসা করতে পারেন", "Where do I throw a battery?": "ব্যাটারি কোথায় ফেলব?", "Play waste quiz": "বর্জ্য কুইজ খেলুন", "← All topics": "← সব বিষয়", "{n} questions": "{n}টি প্রশ্ন",
         "Use this date": "এই তারিখ", "Camera": "ক্যামেরা", "Gallery": "গ্যালারি", "Listening…": "শুনছি… বলুন",
         "What would be sent to the API": "API-তে যা পাঠানো হতো",
         "Unable to connect right now. Please try again.": "এখন সংযোগ করা যাচ্ছে না। আবার চেষ্টা করুন।",
@@ -389,8 +389,8 @@
         "Citizen Help": "नागरिक सहायता", "Online": "ऑनलाइन", "Topics": "विषय", "Today": "आज",
         "Type your question...": "अपना सवाल लिखें...", "Speak your question": "अपना सवाल बोलें",
         "Hi! Need help? Ask me anything about city services.": "नमस्ते! मदद चाहिए? शहर की सेवाओं के बारे में कुछ भी पूछें।",
-        "WELCOME": "नमस्ते! मैं शिकायतें, कचरा गाड़ी, सार्वजनिक शौचालय, रक्तदाता, शहर की जानकारी, शहर कैसे पहुँचें, और ज़िले व ज़ोन के बारे में मदद कर सकता हूँ।\n\nअपने शब्दों में पूछें, या कोई सुझाव टैप करें:",
-        "What you can ask": "आप क्या पूछ सकते हैं", "← All topics": "← सभी विषय", "{n} questions": "{n} सवाल",
+        "WELCOME": "नमस्ते! 👋 मैं सिटिज़न ऐप का सहायक हूँ।\n🏙️ सेवाएं: शिकायतें, कचरा गाड़ी, सार्वजनिक शौचालय, रक्तदाता और शहर की जानकारी।\n♻️ स्वच्छ शहर: पूछें कि कौन-सा कचरा किस डिब्बे में जाएगा, या कचरा छंटाई क्विज़ खेलें।\n\nअपने शब्दों में पूछें, या कोई सुझाव टैप करें:",
+        "What you can ask": "आप क्या पूछ सकते हैं", "Where do I throw a battery?": "बैटरी कहाँ फेंकें?", "Play waste quiz": "कचरा क्विज़ खेलें", "← All topics": "← सभी विषय", "{n} questions": "{n} सवाल",
         "Use this date": "यह तारीख", "Camera": "कैमरा", "Gallery": "गैलरी", "Listening…": "सुन रहा हूँ… बोलिए",
         "What would be sent to the API": "API को क्या भेजा जाता",
         "Unable to connect right now. Please try again.": "अभी कनेक्ट नहीं हो पा रहा। फिर कोशिश करें।",
@@ -403,7 +403,7 @@
       }
     };
     const ENGLISH = {
-      "WELCOME": "Hello! I can help with complaints, garbage vehicles, public toilets, blood donors, city information, how to reach the city, and districts and zones.\n\nAsk in your own words, or tap a suggestion:",
+      "WELCOME": "Hello! 👋 I'm your Citizen App helper.\n🏙️ Services: complaints, garbage vans, public toilets, blood donors and city information.\n♻️ Clean city: ask which bin any waste goes in, or play the waste-sorting quiz.\n\nAsk in your own words, or tap a suggestion:",
       "{n} questions": "{n} questions",
       "VOICE_INSECURE": "Voice input works on a secure (https) address or inside the Citizen App. Please type your question.",
       "VOICE_UNSUPPORTED": "Voice input doesn't work in this browser. Please use Chrome, or type your question.",
@@ -691,8 +691,11 @@
       started = true;
       log.appendChild(el("div", "day", t("Today")));
       const hello = el("div", "msg bot", t("WELCOME"));
-      const ideas = firstQuestionPerTopic(4);
-      if (ideas.length) hello.appendChild(chips(ideas.map(q => q.question), ideas.map(q => q.label || q.question)));
+      // Two services and two awareness (IEC) starters, so citizens see both sides of the bot.
+      const ideas = firstQuestionPerTopic(2);
+      const awareness = ["Where do I throw a battery?", "Play waste quiz"];
+      hello.appendChild(chips(ideas.map(q => q.question).concat(awareness),
+                              ideas.map(q => q.label || q.question).concat(awareness.map(t))));
       log.appendChild(hello);
     }
 

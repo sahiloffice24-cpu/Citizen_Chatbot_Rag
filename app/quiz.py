@@ -7,8 +7,9 @@
     ...
     Bot:     🎉 Quiz finished! Your score: 8 / 10
 
-The items and bins live in data/iec/waste_items.json (names and reasons in en, bn, hi),
-so the department can add or correct items without a code change. That file is SAMPLE
+The items and bins live in data/iec/waste_items.json (names and reasons in en, bn, hi);
+each item's bin comes from its category in data/iec/waste_categories.json. The department
+can add or correct items, or change a category's bin, without a code change. That file is SAMPLE
 content until the department approves it; every quiz reply says so (`sample_content`).
 
 The quiz uses the same signed `state` as the registrations (app/flows.py), so the
@@ -27,7 +28,9 @@ from . import flows
 from .i18n import get_lang, tr, trf
 
 FLOW = "quiz"
-ITEMS_PATH = Path(__file__).resolve().parent.parent / "data" / "iec" / "waste_items.json"
+IEC_DIR = Path(__file__).resolve().parent.parent / "data" / "iec"
+ITEMS_PATH = IEC_DIR / "waste_items.json"
+CATEGORIES_PATH = IEC_DIR / "waste_categories.json"
 QUIZ_LENGTH = 10
 START_MESSAGE = "Play waste quiz"   # what "Play again" sends
 STOP = "Stop quiz"
@@ -56,16 +59,23 @@ _rng = random.Random()  # tests replace this with a seeded one
 # ---------- catalogue ----------
 
 @lru_cache(maxsize=2)
-def _load(mtime: float) -> dict:
+def _load(items_mtime: float, categories_mtime: float) -> dict:
     data = json.loads(ITEMS_PATH.read_text(encoding="utf-8"))
+    categories = json.loads(CATEGORIES_PATH.read_text(encoding="utf-8"))
     bins = data.get("bins", {})
-    items = [i for i in data.get("items", []) if i.get("bin") in bins and i.get("id") and i.get("name")]
+    # An item's bin comes from its category, so changing a category's bin moves all its items.
+    bin_of = {key: c.get("bin") for key, c in categories.get("categories", {}).items()}
+    items = []
+    for i in data.get("items", []):
+        if i.get("id") and i.get("name") and i.get("quiz", True) and bin_of.get(i.get("category")) in bins:
+            items.append({**i, "bin": bin_of[i["category"]]})
     return {"bins": bins, "items": items, "by_id": {i["id"]: i for i in items},
-            "sample": data.get("status") != "approved"}
+            "categories": categories.get("categories", {}),
+            "sample": data.get("status") != "approved" or categories.get("status") != "approved"}
 
 
 def catalogue() -> dict:
-    return _load(ITEMS_PATH.stat().st_mtime)
+    return _load(ITEMS_PATH.stat().st_mtime, CATEGORIES_PATH.stat().st_mtime)
 
 
 def _text(value: dict | str | None) -> str:
@@ -77,30 +87,51 @@ def _text(value: dict | str | None) -> str:
 
 # ---------- starting ----------
 
+# Other words a request to play may have: "I want to play the waste quiz", "quiz khelbo", "কুইজ খেলতে চাই".
+PLAY_WORDS = {"i", "we", "me", "us", "want", "wanna", "would", "like", "to", "let", "lets", "let's", "s", "start",
+              "begin", "take", "do", "can", "a", "an", "the", "new", "again", "one", "more", "please", "pls", "plz",
+              "give", "sorting", "segregation", "on", "about", "chai", "chahiye", "karo", "karna", "hai", "ek", "ekta",
+              "shuru", "suru", "ami", "amra", "mujhe", "hum",
+              "চাই", "আমি", "আমরা", "একটা", "আবার", "শুরু", "করো", "করুন", "দাও", "বর্জ্যের", "নিয়ে",
+              "मुझे", "मैं", "हम", "है", "करो", "करें", "शुरू", "फिर", "से", "एक", "चाहिए", "चाहता", "चाहती", "हूँ", "हूं", "का", "की"}
+
+
 def is_start(message: str) -> bool:
+    """A request to play: the quiz/game words plus only words such a request uses.
+    "Who won the quiz?" or "quiz show on TV" do not start it."""
     words = set(WORD.findall(message.lower()))
-    return bool(words & QUIZ_WORDS) or bool(words & GAME_WORDS and words & WASTE_WORDS)
+    asked = bool(words & QUIZ_WORDS) or bool(words & GAME_WORDS and words & WASTE_WORDS)
+    return asked and not (words - QUIZ_WORDS - GAME_WORDS - WASTE_WORDS - PLAY_WORDS)
 
 
-def is_quiz_token(token: str | None) -> bool:
-    """Whether an expired or unreadable state was a quiz, only to choose the message.
-    The content is not trusted for anything else."""
+def token_flow(token: str | None) -> str | None:
+    """Which conversation an expired or unreadable state belonged to, only to choose the
+    message. The content is not trusted for anything else."""
     try:
         payload = (token or "").rsplit(".", 1)[0]
         state = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
-        return isinstance(state, dict) and state.get("flow") == FLOW
+        return state.get("flow") if isinstance(state, dict) else None
     except ValueError:
-        return False
+        return None
+
+
+def is_quiz_token(token: str | None) -> bool:
+    return token_flow(token) == FLOW
 
 
 def _choose_items(items: list[dict]) -> list[str]:
-    """QUIZ_LENGTH random items, with every bin asked at least once when possible."""
+    """QUIZ_LENGTH random items spread evenly over the bins, so always tapping the most common
+    bin does not score well: with 4 bins, each bin is asked 2 or 3 times."""
     by_bin: dict[str, list[dict]] = {}
     for item in items:
         by_bin.setdefault(item["bin"], []).append(item)
-    chosen = [_rng.choice(group) for group in by_bin.values()][:QUIZ_LENGTH]
-    rest = [i for i in items if i not in chosen]
-    chosen += _rng.sample(rest, min(len(rest), QUIZ_LENGTH - len(chosen)))
+    pools = [_rng.sample(group, len(group)) for group in by_bin.values()]
+    chosen: list[dict] = []
+    while len(chosen) < QUIZ_LENGTH and any(pools):
+        _rng.shuffle(pools)
+        for pool in pools:
+            if pool and len(chosen) < QUIZ_LENGTH:
+                chosen.append(pool.pop())
     _rng.shuffle(chosen)
     return [i["id"] for i in chosen]
 
@@ -156,21 +187,30 @@ def _picked_bin(message: str) -> str | None:
     return hits[0] if len(hits) == 1 else None
 
 
+def why_of(item: dict) -> dict | None:
+    """The item's own reason, else its category's."""
+    return item.get("why") or catalogue()["categories"].get(item.get("category"), {}).get("why")
+
+
 def _feedback(item: dict, chosen: str) -> str:
     bins = catalogue()["bins"]
     right = bins[item["bin"]]
     name, where = _text(item["name"]), f'{right["emoji"]} {_text(right["name"])}'
+    if catalogue()["categories"].get(item.get("category"), {}).get("wrapped"):
+        where = trf("{bin}, wrapped separately", bin=where)
     if chosen == item["bin"]:
         head = trf("✅ Correct! {item} goes in the {bin}.", item=name, bin=where)
     else:
         head = trf("❌ Not quite. {item} goes in the {bin}.", item=name, bin=where)
-    why = _text(item.get("why"))
+    why = _text(why_of(item))
     return f"{head}\n{why}" if why else head
 
 
 def _finish(state: dict, before: str = "", stopped: bool = False) -> dict:
     score, asked = state["score"], state["i"]
-    if stopped:
+    if stopped and not asked:
+        result = tr("Quiz stopped.")
+    elif stopped:
         result = trf("Quiz stopped. Your score: {score} / {total}", score=score, total=asked)
     else:
         share = score / asked if asked else 0
@@ -189,7 +229,7 @@ def continue_quiz(message: str, state: dict) -> dict | None:
     by_id = catalogue()["by_id"]
     if state.get("i", 0) >= len(state.get("items", [])) or state["items"][state["i"]] not in by_id:
         return _finish(state, stopped=True)  # the catalogue changed under a running quiz
-    if flows._is_cancel(message) or message.strip().lower() == STOP.lower():
+    if flows._is_cancel(message) or message.strip().lower() in {STOP.lower(), tr(STOP).lower()}:
         return _finish(state, stopped=True)
     chosen = _picked_bin(message)
     if chosen is None:

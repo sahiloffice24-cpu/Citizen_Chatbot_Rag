@@ -8,7 +8,9 @@ import pytest
 
 from app import chat, flows, i18n, quiz
 
-ITEMS = json.loads((Path(__file__).resolve().parent.parent / "data/iec/waste_items.json").read_text(encoding="utf-8"))
+IEC_DIR = Path(__file__).resolve().parent.parent / "data/iec"
+ITEMS = json.loads((IEC_DIR / "waste_items.json").read_text(encoding="utf-8"))
+CATEGORIES = json.loads((IEC_DIR / "waste_categories.json").read_text(encoding="utf-8"))
 
 
 @pytest.fixture(autouse=True)
@@ -80,7 +82,7 @@ def test_wrong_answer_explains_the_right_bin_and_scores_nothing():
     item = current_item(reply)
     reply = say(button_for(wrong_bin(item)), reply["state"])
     assert reply["answer"].startswith(f"❌ Not quite. {item['name']['en']} goes in the")
-    assert item["why"]["en"] in reply["answer"]
+    assert quiz.why_of(item)["en"] in reply["answer"]
     assert flows.read_state(reply["state"])["score"] == 0
     assert "Question 2 of 10" in reply["answer"]
 
@@ -147,15 +149,22 @@ def test_quiz_in_bengali():
 
 def test_catalogue_is_complete():
     bins = ITEMS["bins"]
+    categories = CATEGORIES["categories"]
     ids = [i["id"] for i in ITEMS["items"]]
-    assert len(ids) == len(set(ids)) and len(ids) >= quiz.QUIZ_LENGTH
+    assert len(ids) == len(set(ids)) and len(quiz.catalogue()["items"]) >= quiz.QUIZ_LENGTH
     for item in ITEMS["items"]:
-        assert item["bin"] in bins, item["id"]
-        assert item["source"] in ITEMS["sources"], item["id"]
-        for field in ("name", "why"):
-            assert all(item[field].get(lang) for lang in i18n.LANGS), (item["id"], field)
+        assert item["category"] in categories, item["id"]
+        for field in ("name", "why", "tip"):
+            if field == "name" or item.get(field):
+                assert all(item[field].get(lang) for lang in i18n.LANGS), (item["id"], field)
+    for key, c in categories.items():
+        assert c["bin"] in bins or (c["bin"] is None and all(c["where"].get(lang) for lang in i18n.LANGS)), key
+        for field in ("title", "what", "how", "why"):
+            assert all(c[field].get(lang) for lang in i18n.LANGS), (key, field)
+        for ref in c["refs"]:
+            assert ref.split(":")[0] in CATEGORIES["sources"], (key, ref)
     for key, b in bins.items():
-        assert any(i["bin"] == key for i in ITEMS["items"]), key
+        assert any(i["bin"] == key for i in quiz.catalogue()["items"]), key
         assert all(b["button"].get(lang) and b["name"].get(lang) for lang in i18n.LANGS), key
 
 
@@ -178,3 +187,38 @@ def test_quiz_texts_are_translated(lang):
     ]
     missing = [t for t in texts if t not in i18n.catalog(lang)]
     assert not missing, missing
+
+
+# ---------- found in the full IEC/quiz test (7 Dec 2026) ----------
+
+@pytest.mark.parametrize("message", ["who won the quiz", "quiz show on tv", "quiz answers"])
+def test_mentioning_a_quiz_does_not_start_it(message):
+    assert not quiz.is_start(message)
+
+
+def test_quiz_is_balanced_across_bins():
+    """Always tapping the commonest bin (blue) must not score well."""
+    cat = quiz.catalogue()
+    for seed in range(200):
+        quiz._rng = random.Random(seed)
+        ids = quiz._choose_items(cat["items"])
+        per_bin = [sum(cat["by_id"][i]["bin"] == b for i in ids) for b in cat["bins"]]
+        assert max(per_bin) <= 3, per_bin
+
+
+def test_sanitary_feedback_says_wrapped():
+    item = quiz.catalogue()["by_id"]["diaper"]
+    assert "wrapped separately" in quiz._feedback(item, "green")
+
+
+@pytest.mark.parametrize("lang,digit,stop", [("bn", "১", "কুইজ বন্ধ করুন"), ("hi", "१", "क्विज़ बंद करें")])
+def test_bengali_hindi_digits_and_stop(lang, digit, stop):
+    first = say("play waste quiz", lang=lang)
+    answered = say(digit, first["state"], lang=lang)
+    assert flows.read_state(answered["state"])["i"] == 1
+    assert say(stop, answered["state"], lang=lang)["answer_guide"] == "flow:quiz:stopped"
+
+
+def test_stop_before_answering_has_no_score():
+    reply = say(quiz.STOP, say("play waste quiz")["state"])
+    assert reply["answer"].startswith("Quiz stopped.") and "0 / 0" not in reply["answer"]

@@ -709,7 +709,7 @@
         "भैया",
         "जी"
       ],
-      "reply": "Hello! I can help with complaints, garbage vehicles, public toilets, blood donors, city information, how to reach the city, and districts and zones. What would you like to know?"
+      "reply": "Hello! 👋 I can help with complaints, garbage vans, public toilets, blood donors and city information. ♻️ I can also tell you which bin your waste goes in, or you can play the waste-sorting quiz. What would you like to know?"
     },
     {
       "id": "thanks",
@@ -805,7 +805,7 @@
         "हो",
         "मेनू"
       ],
-      "reply": "I can answer questions about: complaint categories and your complaint status, where the garbage vehicles are, public toilets near you, registered blood donors, information about your city, how to reach the city, and districts and zones. Try asking \"Where is the nearest public toilet?\""
+      "reply": "I can answer questions about: complaint categories and your complaint status, where the garbage vehicles are, public toilets near you, registered blood donors, information about your city, how to reach the city, and districts and zones.\n\n♻️ Clean city: ask which bin any waste goes in (\"Where do I throw a battery?\"), how to segregate waste, or say \"Play waste quiz\"."
     }
   ]
 }

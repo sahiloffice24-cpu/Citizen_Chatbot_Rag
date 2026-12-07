@@ -1,0 +1,270 @@
+{
+  "_about": "Waste categories for the IEC answers and the quiz (app/iec.py, app/quiz.py). Each item in waste_items.json names one category; the category decides the bin and the general advice. To change which bin a category goes in (local bin colours differ between cities), change its 'bin' only: every answer and the quiz follow. 'bin' is a key of 'bins' in waste_items.json, or null for waste that goes in no household bin.",
+  "status": "sample",
+  "status_note": "SAMPLE CONTENT, NOT APPROVED. Written from the documents listed in 'sources'. The bin colours are the 4-bin scheme given for this project (green, blue, red, yellow); the SWM Rules 2016, Rule 15(h), name green (biodegradable), blue (recyclable) and black (other waste), and SBM-U 2.0 asks households for wet and dry with hazardous and sanitary waste wrapped separately. The department must confirm the local scheme.",
+  "sources": {
+    "swm2016": "Solid Waste Management Rules, 2016 (MoEFCC, as amended)",
+    "sbmu2": "Swachh Bharat Mission (Urban) 2.0 Operational Guidelines, MoHUA, October 2021",
+    "owm_home": "Organic Waste Management at Home: A Guidebook, MoHUA and GIZ",
+    "niti": "Promoting Behaviour Change for Strengthening Waste Segregation at Source, NITI Aayog, 2021",
+    "pwm2021": "Plastic Waste Management (Amendment) Rules, 2021 (MoEFCC)"
+  },
+  "categories": {
+    "wet": {
+      "bin": "green",
+      "title": {
+        "en": "Wet waste",
+        "bn": "ভেজা বর্জ্য",
+        "hi": "गीला कचरा"
+      },
+      "what": {
+        "en": "Kitchen and garden waste that rots: food, fruit and vegetable peels, tea leaves, flowers, leaves, bones and eggshells.",
+        "bn": "রান্নাঘর ও বাগানের যে বর্জ্য পচে যায়: খাবার, ফল ও সবজির খোসা, চা পাতা, ফুল, পাতা, হাড় ও ডিমের খোসা।",
+        "hi": "रसोई और बगीचे का सड़ने वाला कचरा: खाना, फल और सब्ज़ियों के छिलके, चाय पत्ती, फूल, पत्ते, हड्डियां और अंडे के छिलके।"
+      },
+      "how": {
+        "en": "Keep it separate from dry waste, without plastic bags, and hand it to the waste collector. You can also compost it at home.",
+        "bn": "শুকনো বর্জ্য থেকে আলাদা রাখুন, প্লাস্টিকের ব্যাগ ছাড়া, এবং বর্জ্য সংগ্রহকারীকে দিন। বাড়িতে কম্পোস্টও করতে পারেন।",
+        "hi": "इसे सूखे कचरे से अलग, बिना प्लास्टिक थैली के रखें और कचरा उठाने वाले को दें। आप घर पर इसकी खाद भी बना सकते हैं।"
+      },
+      "why": {
+        "en": "Separated wet waste can be turned into compost or biogas, close to where it is made.",
+        "bn": "আলাদা করা ভেজা বর্জ্য থেকে কাছাকাছিই কম্পোস্ট বা বায়োগ্যাস তৈরি করা যায়।",
+        "hi": "अलग किए गए गीले कचरे से पास में ही खाद या बायोगैस बनाई जा सकती है।"
+      },
+      "refs": [
+        "swm2016: Rule 3(1)(4), Rule 4(1)(a)",
+        "sbmu2: section 2.1 (p. 16), section 6.1 (p. 45)",
+        "owm_home: p. 13"
+      ]
+    },
+    "garden": {
+      "bin": "green",
+      "title": {
+        "en": "Garden waste",
+        "bn": "বাগানের বর্জ্য",
+        "hi": "बगीचे का कचरा"
+      },
+      "what": {
+        "en": "Leaves, grass, small branches and plant cuttings.",
+        "bn": "পাতা, ঘাস, ছোট ডাল ও গাছের ছাঁটা অংশ।",
+        "hi": "पत्ते, घास, छोटी टहनियां और पौधों की कटाई।"
+      },
+      "how": {
+        "en": "Small amounts go with wet waste or into a compost pit. Keep large garden trimmings separately in your premises and follow your municipality's directions. Do not burn leaves.",
+        "bn": "অল্প পরিমাণ ভেজা বর্জ্যের সঙ্গে বা কম্পোস্ট গর্তে দিন। বাগানের বেশি পরিমাণ ছাঁটা অংশ নিজের জায়গায় আলাদা রাখুন এবং পৌরসভার নির্দেশ মানুন। পাতা পোড়াবেন না।",
+        "hi": "थोड़ी मात्रा गीले कचरे के साथ या खाद के गड्ढे में डालें। बगीचे की ज़्यादा कटाई अपने परिसर में अलग रखें और नगरपालिका के निर्देश मानें। पत्ते न जलाएं।"
+      },
+      "why": {
+        "en": "Dry leaves are a carbon-rich input that makes good compost. The SWM Rules do not allow burning waste.",
+        "bn": "শুকনো পাতা কার্বনসমৃদ্ধ, এতে ভালো কম্পোস্ট হয়। এসডব্লিউএম বিধি অনুযায়ী বর্জ্য পোড়ানো নিষেধ।",
+        "hi": "सूखे पत्ते कार्बन से भरपूर होते हैं और इनसे अच्छी खाद बनती है। एसडब्ल्यूएम नियमों में कचरा जलाना मना है।"
+      },
+      "refs": [
+        "swm2016: Rule 4(1)(d), Rule 4(2)",
+        "owm_home: p. 13, composting inputs"
+      ]
+    },
+    "dry_recyclable": {
+      "bin": "blue",
+      "title": {
+        "en": "Dry waste (recyclable)",
+        "bn": "শুকনো বর্জ্য (পুনর্ব্যবহারযোগ্য)",
+        "hi": "सूखा कचरा (रीसायकल योग्य)"
+      },
+      "what": {
+        "en": "Paper, cardboard, plastic, metal and glass that can be recycled.",
+        "bn": "কাগজ, কার্ডবোর্ড, প্লাস্টিক, ধাতু ও কাচ, যা পুনর্ব্যবহার করা যায়।",
+        "hi": "कागज़, गत्ता, प्लास्टिक, धातु और कांच, जो रीसायकल हो सकते हैं।"
+      },
+      "how": {
+        "en": "Keep it clean and dry. Empty and rinse bottles, cans and packets, and hand them over with dry waste.",
+        "bn": "পরিষ্কার ও শুকনো রাখুন। বোতল, কৌটো ও প্যাকেট খালি করে ধুয়ে শুকনো বর্জ্যের সঙ্গে দিন।",
+        "hi": "इसे साफ़ और सूखा रखें। बोतलें, डिब्बे और पैकेट खाली करके धो लें और सूखे कचरे के साथ दें।"
+      },
+      "why": {
+        "en": "Clean, dry material is sorted at a Material Recovery Facility, and recyclables such as plastic and metal are sent to authorised recyclers.",
+        "bn": "পরিষ্কার ও শুকনো জিনিস ম্যাটেরিয়াল রিকভারি ফেসিলিটিতে বাছাই হয়, এবং প্লাস্টিক ও ধাতুর মতো পুনর্ব্যবহারযোগ্য জিনিস অনুমোদিত রিসাইক্লারদের কাছে যায়।",
+        "hi": "साफ़ और सूखी चीज़ें मटीरियल रिकवरी फ़ैसिलिटी में छांटी जाती हैं, और प्लास्टिक व धातु जैसी रीसायकल होने वाली चीज़ें अधिकृत रीसायकलरों को भेजी जाती हैं।"
+      },
+      "refs": [
+        "swm2016: Rule 3(1)(19), Rule 15(h)",
+        "sbmu2: section 6.1 (p. 45)"
+      ]
+    },
+    "dry_other": {
+      "bin": "blue",
+      "title": {
+        "en": "Dry waste",
+        "bn": "শুকনো বর্জ্য",
+        "hi": "सूखा कचरा"
+      },
+      "what": {
+        "en": "Waste that does not rot and is hard to recycle: rubber, leather, cloth, multi-layer packets, broken toys and similar items.",
+        "bn": "যে বর্জ্য পচে না এবং পুনর্ব্যবহার কঠিন: রবার, চামড়া, কাপড়, বহুস্তর প্যাকেট, ভাঙা খেলনা ইত্যাদি।",
+        "hi": "जो कचरा सड़ता नहीं और रीसायकल मुश्किल है: रबर, चमड़ा, कपड़ा, कई परतों वाले पैकेट, टूटे खिलौने आदि।"
+      },
+      "how": {
+        "en": "Keep it dry and hand it over with dry waste. If the item can still be used, give it to someone who needs it instead.",
+        "bn": "শুকনো রেখে শুকনো বর্জ্যের সঙ্গে দিন। জিনিসটি এখনও ব্যবহারযোগ্য হলে বরং কাউকে দিয়ে দিন।",
+        "hi": "इसे सूखा रखें और सूखे कचरे के साथ दें। अगर चीज़ अभी काम की है, तो किसी ज़रूरतमंद को दे दें।"
+      },
+      "why": {
+        "en": "Dry waste is sorted at a Material Recovery Facility; what cannot be recycled can be used as fuel (RDF) instead of going to a landfill.",
+        "bn": "শুকনো বর্জ্য ম্যাটেরিয়াল রিকভারি ফেসিলিটিতে বাছাই হয়; যা পুনর্ব্যবহার করা যায় না তা ল্যান্ডফিলে না গিয়ে জ্বালানি (RDF) হিসেবে ব্যবহার হতে পারে।",
+        "hi": "सूखा कचरा मटीरियल रिकवरी फ़ैसिलिटी में छांटा जाता है; जो रीसायकल नहीं हो सकता, वह लैंडफ़िल में जाने के बजाय ईंधन (RDF) बन सकता है।"
+      },
+      "refs": [
+        "swm2016: Rule 3(1)(19)",
+        "sbmu2: section 6.1 (p. 45)"
+      ]
+    },
+    "sanitary": {
+      "bin": "blue",
+      "wrapped": true,
+      "title": {
+        "en": "Sanitary waste",
+        "bn": "স্যানিটারি বর্জ্য",
+        "hi": "सैनिटरी कचरा"
+      },
+      "what": {
+        "en": "Used diapers, sanitary pads, tampons, condoms and similar waste.",
+        "bn": "ব্যবহৃত ডায়াপার, স্যানিটারি প্যাড, ট্যাম্পন, কনডম ও এ জাতীয় বর্জ্য।",
+        "hi": "इस्तेमाल किए डायपर, सैनिटरी पैड, टैम्पोन, कंडोम और ऐसा कचरा।"
+      },
+      "how": {
+        "en": "Wrap it securely (in the pouch it came with, or in newspaper), mark it if you can, and put it with dry waste. Never flush it or throw it in a drain.",
+        "bn": "ভালো করে মুড়ে নিন (সঙ্গে দেওয়া পাউচে বা খবরের কাগজে), সম্ভব হলে চিহ্ন দিন, এবং শুকনো বর্জ্যের সঙ্গে দিন। কখনও ফ্লাশ করবেন না বা নর্দমায় ফেলবেন না।",
+        "hi": "इसे अच्छी तरह लपेटें (साथ आए पाउच में या अख़बार में), हो सके तो निशान लगाएं, और सूखे कचरे के साथ दें। इसे कभी फ़्लश न करें, न नाली में फेंकें।"
+      },
+      "why": {
+        "en": "The SWM Rules ask for sanitary waste to be wrapped. It is separated, specially marked and sent for incineration, not recycling.",
+        "bn": "এসডব্লিউএম বিধি অনুযায়ী স্যানিটারি বর্জ্য মুড়ে দিতে হয়। এটি আলাদা করে চিহ্নিত করে পুড়িয়ে নষ্ট করা হয়, পুনর্ব্যবহার নয়।",
+        "hi": "एसडब्ल्यूएम नियमों के अनुसार सैनिटरी कचरा लपेटकर देना है। इसे अलग करके, निशान लगाकर जलाकर नष्ट किया जाता है, रीसायकल नहीं।"
+      },
+      "refs": [
+        "swm2016: Rule 3(1)(41), Rule 4(1)(b)",
+        "sbmu2: section 2.1 (p. 16), section 6.1 (pp. 45-46)"
+      ]
+    },
+    "domestic_hazardous": {
+      "bin": "red",
+      "title": {
+        "en": "Domestic hazardous waste",
+        "bn": "গৃহস্থালির বিপজ্জনক বর্জ্য",
+        "hi": "घरेलू खतरनाक कचरा"
+      },
+      "what": {
+        "en": "Batteries, CFL bulbs and tube lights, paint and pesticide cans, aerosol and spray cans, expired medicines and broken mercury thermometers.",
+        "bn": "ব্যাটারি, সিএফএল বাল্ব ও টিউব লাইট, রং ও কীটনাশকের কৌটো, স্প্রের কৌটো, মেয়াদোত্তীর্ণ ওষুধ এবং ভাঙা পারদ থার্মোমিটার।",
+        "hi": "बैटरी, सीएफएल बल्ब और ट्यूब लाइट, पेंट और कीटनाशक के डिब्बे, स्प्रे के डिब्बे, एक्सपायर दवाइयां और टूटे पारे वाले थर्मामीटर।"
+      },
+      "how": {
+        "en": "Keep it separate from all other waste, do not break or burn it, and never pour it into a drain. Hand it over separately to the waste collector, or deposit it at your municipality's domestic hazardous waste centre.",
+        "bn": "অন্য সব বর্জ্য থেকে আলাদা রাখুন, ভাঙবেন না বা পোড়াবেন না, নর্দমায় ঢালবেন না। আলাদাভাবে বর্জ্য সংগ্রহকারীকে দিন, অথবা পৌরসভার গৃহস্থালির বিপজ্জনক বর্জ্য কেন্দ্রে জমা দিন।",
+        "hi": "इसे बाकी सभी कचरे से अलग रखें, न तोड़ें न जलाएं, और नाली में कभी न डालें। इसे अलग से कचरा उठाने वाले को दें, या नगरपालिका के घरेलू खतरनाक कचरा केंद्र में जमा करें।"
+      },
+      "why": {
+        "en": "The SWM Rules list these as domestic hazardous waste. They must be kept apart because they are harmful to health and the environment.",
+        "bn": "এসডব্লিউএম বিধিতে এগুলি গৃহস্থালির বিপজ্জনক বর্জ্য হিসেবে তালিকাভুক্ত। স্বাস্থ্য ও পরিবেশের পক্ষে ক্ষতিকর বলে এগুলি আলাদা রাখতে হয়।",
+        "hi": "एसडब्ल्यूएम नियमों में ये घरेलू खतरनाक कचरे में गिने गए हैं। ये सेहत और पर्यावरण के लिए हानिकारक हैं, इसलिए इन्हें अलग रखना ज़रूरी है।"
+      },
+      "refs": [
+        "swm2016: Rule 3(1)(17), Rule 4(1)(a), Rule 15(i)",
+        "sbmu2: section 6.1 (p. 45)",
+        "niti: section 7.4"
+      ]
+    },
+    "home_medical": {
+      "bin": "yellow",
+      "review": "The SWM Rules 2016, Rule 3(1)(17), list used needles, syringes and contaminated gauze as domestic hazardous waste. The yellow 'biomedical' bin is the project's 4-bin scheme: confirm it with the department.",
+      "title": {
+        "en": "Household medical waste",
+        "bn": "গৃহস্থালির চিকিৎসা বর্জ্য",
+        "hi": "घरेलू चिकित्सा कचरा"
+      },
+      "what": {
+        "en": "Used needles and syringes, and cotton, gauze or bandages soiled with blood or pus.",
+        "bn": "ব্যবহৃত সুচ ও সিরিঞ্জ, এবং রক্ত বা পুঁজ লাগা তুলো, গজ বা ব্যান্ডেজ।",
+        "hi": "इस्तेमाल की हुई सुई और सिरिंज, और खून या मवाद लगी रुई, गॉज़ या पट्टी।"
+      },
+      "how": {
+        "en": "Put needles back in their cap or in a closed hard container, wrap soiled cotton and dressings, keep them separate and hand them over separately.",
+        "bn": "সুচ আবার ঢাকনায় বা শক্ত বন্ধ পাত্রে রাখুন, নোংরা তুলো ও ড্রেসিং মুড়ে নিন, আলাদা রেখে আলাদাভাবে দিন।",
+        "hi": "सुई को वापस ढक्कन में या किसी बंद सख़्त डिब्बे में रखें, गंदी रुई और ड्रेसिंग लपेटें, अलग रखें और अलग से दें।"
+      },
+      "why": {
+        "en": "Used needles and anything soiled with blood are risky for the people who handle waste, so they are kept separate.",
+        "bn": "ব্যবহৃত সুচ ও রক্ত লাগা জিনিস বর্জ্য সামলানো মানুষদের পক্ষে ঝুঁকিপূর্ণ, তাই আলাদা রাখা হয়।",
+        "hi": "इस्तेमाल की हुई सुई और खून लगी चीज़ें कचरा संभालने वालों के लिए जोखिम भरी हैं, इसलिए इन्हें अलग रखा जाता है।"
+      },
+      "refs": [
+        "swm2016: Rule 3(1)(17)",
+        "sbmu2: section 6.1 (p. 45)"
+      ]
+    },
+    "e_waste": {
+      "bin": null,
+      "title": {
+        "en": "E-waste",
+        "bn": "ই-বর্জ্য",
+        "hi": "ई-कचरा"
+      },
+      "where": {
+        "en": "♻️ Not in any household bin: an e-waste collection centre",
+        "bn": "♻️ কোনো ঘরের বিনে নয়: ই-বর্জ্য সংগ্রহ কেন্দ্রে",
+        "hi": "♻️ किसी घरेलू डिब्बे में नहीं: ई-कचरा संग्रह केंद्र में"
+      },
+      "what": {
+        "en": "Old phones, chargers, cables, earphones, computers, remotes and other electrical or electronic items.",
+        "bn": "পুরোনো ফোন, চার্জার, তার, ইয়ারফোন, কম্পিউটার, রিমোট ও অন্যান্য বৈদ্যুতিক বা ইলেকট্রনিক জিনিস।",
+        "hi": "पुराने फ़ोन, चार्जर, तार, ईयरफ़ोन, कंप्यूटर, रिमोट और दूसरी बिजली या इलेक्ट्रॉनिक चीज़ें।"
+      },
+      "how": {
+        "en": "Do not mix it with any other waste. Give it to an e-waste collection centre or an authorised e-waste collector.",
+        "bn": "অন্য কোনো বর্জ্যের সঙ্গে মেশাবেন না। ই-বর্জ্য সংগ্রহ কেন্দ্রে বা অনুমোদিত ই-বর্জ্য সংগ্রহকারীকে দিন।",
+        "hi": "इसे किसी दूसरे कचरे में न मिलाएं। इसे ई-कचरा संग्रह केंद्र या अधिकृत ई-कचरा संग्रहकर्ता को दें।"
+      },
+      "why": {
+        "en": "SBM-U 2.0 asks that e-waste is never mixed with other waste, so it can be handled at an e-waste collection centre.",
+        "bn": "এসবিএম-ইউ ২.০ অনুযায়ী ই-বর্জ্য অন্য বর্জ্যের সঙ্গে মেশানো যাবে না, যাতে ই-বর্জ্য সংগ্রহ কেন্দ্রে এর ব্যবস্থা করা যায়।",
+        "hi": "एसबीएम-यू 2.0 के अनुसार ई-कचरा दूसरे कचरे में नहीं मिलाना है, ताकि ई-कचरा संग्रह केंद्र में इसका निपटान हो सके।"
+      },
+      "refs": [
+        "sbmu2: section 6.1 (p. 45)"
+      ]
+    },
+    "c_and_d": {
+      "bin": null,
+      "title": {
+        "en": "Construction and demolition waste",
+        "bn": "নির্মাণ ও ভাঙার বর্জ্য",
+        "hi": "निर्माण और तोड़फोड़ का कचरा"
+      },
+      "where": {
+        "en": "🧱 Not in any household bin: keep it separately",
+        "bn": "🧱 কোনো ঘরের বিনে নয়: আলাদা করে রাখুন",
+        "hi": "🧱 किसी घरेलू डिब्बे में नहीं: अलग रखें"
+      },
+      "what": {
+        "en": "Bricks, concrete, cement, tiles, sand, plaster and other debris from building or repair work.",
+        "bn": "ইট, কংক্রিট, সিমেন্ট, টাইলস, বালি, প্লাস্টার ও নির্মাণ বা মেরামতির অন্য ধ্বংসাবশেষ।",
+        "hi": "ईंट, कंक्रीट, सीमेंट, टाइलें, रेत, प्लास्टर और निर्माण या मरम्मत का दूसरा मलबा।"
+      },
+      "how": {
+        "en": "Store it separately in your own premises and dispose of it as your municipality directs. Do not dump it on the road or in a drain.",
+        "bn": "নিজের জায়গায় আলাদা করে রাখুন এবং পৌরসভার নির্দেশ অনুযায়ী ফেলুন। রাস্তায় বা নর্দমায় ফেলবেন না।",
+        "hi": "इसे अपने परिसर में अलग रखें और नगरपालिका के निर्देश के अनुसार निपटाएं। सड़क या नाली में न डालें।"
+      },
+      "why": {
+        "en": "Construction and demolition waste is sorted and sent to a C&D processing plant, where it can become construction material again.",
+        "bn": "নির্মাণ ও ভাঙার বর্জ্য বাছাই করে সি অ্যান্ড ডি প্রক্রিয়াকরণ কেন্দ্রে পাঠানো হয়, যেখানে এটি আবার নির্মাণ সামগ্রী হতে পারে।",
+        "hi": "निर्माण और तोड़फोड़ का कचरा छांटकर सी एंड डी प्रोसेसिंग प्लांट भेजा जाता है, जहां यह फिर से निर्माण सामग्री बन सकता है।"
+      },
+      "refs": [
+        "swm2016: Rule 4(1)(c)",
+        "sbmu2: section 6.1 (p. 46)"
+      ]
+    }
+  }
+}

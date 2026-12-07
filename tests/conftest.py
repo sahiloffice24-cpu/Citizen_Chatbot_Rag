@@ -11,3 +11,4 @@ os.environ["ALLOW_LIVE_SUBMIT"] = "false"   # never file a real complaint from a
 os.environ["USE_DUMMY_DATA"] = "false"
 os.environ["TEST_CITIZEN_ID"] = ""          # no test login unless a test sets one
 os.environ["TEST_LOGIN_PIN"] = ""
+os.environ["IEC_LOG_PATH"] = ""             # do not write the unknown-item log during tests

@@ -12,7 +12,7 @@ from typing import Any
 import httpx
 from dotenv import load_dotenv
 
-from . import flows, i18n, quiz, rag, test_login
+from . import flows, i18n, iec, quiz, rag, test_login
 from .i18n import tr, trf
 from .api_client import call_api, submit_api
 from .api_registry import APIS
@@ -60,7 +60,7 @@ def _first_question_per_topic(limit: int = 4) -> list[str]:
 OUT_OF_SCOPE = (
     "I'm the Citizen App help assistant, so I can only answer questions about this app and its services: "
     "complaints, garbage vehicles and collection, public toilets, blood donors, your city, "
-    "how to reach the city, and districts and zones.\n\n"
+    "how to reach the city, districts and zones, and which bin your waste goes in.\n\n"
     "Please ask about one of these, tap Topics, or try:"
 )
 
@@ -271,27 +271,43 @@ async def _process_chat(
 ) -> dict:
     flow_state = flows.read_state(state)
     if state and flow_state is None:
-        if quiz.is_quiz_token(state):
+        expired_flow = quiz.token_flow(state)
+        if expired_flow == quiz.FLOW:
             return quiz.expired()
-        return {"answer": tr("That registration expired or could not be continued, so nothing was submitted. "
-                             "Please start again."), "answer_guide": "flow:expired"}
+        if expired_flow != iec.FLOW:  # an expired "what is it made of?" question is simply dropped
+            return {"answer": tr("That registration expired or could not be continued, so nothing was submitted. "
+                                 "Please start again."), "answer_guide": "flow:expired"}
     if flow_state and flow_state.get("flow") == quiz.FLOW:
         reply = quiz.continue_quiz(message, flow_state)
         if reply is not None:
             return reply
         flow_state = None  # a question instead of an answer: leave the quiz, answer it as usual
+    if flow_state and flow_state.get("flow") == iec.FLOW:
+        reply = iec.continue_material(message, flow_state)
+        if reply is not None:
+            return reply
+        flow_state = None  # not one of the material buttons: answer the message as usual
     if flow_state:
         return await _continue_flow(message, flow_state, photo)
     if flows.START_PREFIX.match(message):
         return await _start_flow("grievance", message)
     if quiz.is_start(message):
         return quiz.start()  # IEC waste quiz (app/quiz.py): only on quiz words
+    iec_reply = iec.answer(message)  # "where do I throw X?" (app/iec.py): only waste-disposal questions
+    if iec_reply:
+        return iec_reply
 
     chat_reply = rag.small_talk(message)
     if chat_reply:
         return {"answer": tr(chat_reply["reply"]), "answer_guide": chat_reply["id"]}
     match = understand(message)
     if not match:
+        late = iec.answer(message, allow_report=True)  # an item question worded like a complaint
+        if late:
+            return late
+        thing = iec.unknown_item(message)  # "where do I throw my yoga mat?": ask what it is made of
+        if thing:
+            return iec.ask_material(thing)
         return _not_understood(message)
     api_name, guide = match
     if guide.get("flow"):
