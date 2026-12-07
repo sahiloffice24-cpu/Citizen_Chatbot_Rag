@@ -215,3 +215,15 @@ def test_every_item_name_and_alias_is_recognised():
             if not reply or reply["answer_guide"] != f"iec:item:{item['id']}":
                 wrong.append((item["id"], phrase))
     assert not wrong
+
+
+# ---------- "where can i put X" (7 Dec 2026) ----------
+
+@pytest.mark.parametrize("message", ["where can i put pendrive", "memory card kothay felbo", "पेनड्राइव कहाँ फेंकें"])
+def test_pen_drive_is_e_waste(message):
+    assert iec.answer(message)["answer_guide"] == "iec:item:storage_device"
+
+
+def test_where_can_i_put_an_unknown_item_asks_its_material():
+    assert iec.unknown_item("where can i put my yoga mat") == "yoga mat"
+    assert iec.unknown_item("where can i keep my documents") is None   # storing, not throwing away

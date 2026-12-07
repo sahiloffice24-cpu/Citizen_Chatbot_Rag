@@ -205,6 +205,11 @@ _CUE_STEMS = {_stem(w) for w in QUESTION_CUES}
 _SEGREGATION_STEMS = {_stem(w) for w in SEGREGATION_WORDS}
 _WHERE_STEMS = {_stem(w) for w in WHERE_WORDS}
 _COMPLAINT_STEMS = {_stem(w) for w in COMPLAINT_CUES}
+# Words that ask for a place only ("where", not "how" or "which").
+_PLACE_STEMS = {_stem(w) for w in ("where", "kahan", "kaha", "kidhar", "kothay", "kothae", "kotha",
+                                   "কোথায়", "কোনটায়", "कहाँ", "कहां")}
+_PUT_STEMS = {_stem(w) for w in ("put", "dalu", "daalu", "dalna", "daalna", "dale", "daale",
+                                 "डालें", "डालूं", "डालूँ", "डालना", "डालू")}
 
 
 def _asks(tokens: list[str]) -> bool:
@@ -369,7 +374,11 @@ def asks_segregation(message: str) -> bool:
 def unknown_item(message: str) -> str | None:
     """For a message that asks where to throw something not in the catalogue: the thing's name."""
     tokens = _content(_tokens(message))
-    if not _has_intent(tokens, strong=True) or not _asks(tokens) or _reports_problem(tokens):
+    # "where do i throw X" (a strong word), or "where can i put / keep X" (a weak word with "where").
+    # "keep" is left out: "where can i keep my documents" is about storing, not throwing away.
+    where = bool(set(tokens) & _PLACE_STEMS) and bool(set(tokens) & _PUT_STEMS)
+    if not (_has_intent(tokens, strong=True) or where) \
+            or not _asks(tokens) or _reports_problem(tokens):
         return None
     rest = [t for t in tokens if t not in _QUESTION_STEMS and t not in _INTENT_STEMS and t not in _GENERAL_STEMS
             and t not in _BIN_STEMS and not (LATIN.match(t) and t.startswith(INTENT_PREFIXES))]

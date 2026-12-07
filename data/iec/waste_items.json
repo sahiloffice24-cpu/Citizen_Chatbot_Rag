@@ -2557,6 +2557,36 @@
    ]
   },
   {
+   "id": "storage_device",
+   "emoji": "💾",
+   "category": "e_waste",
+   "name": {
+    "en": "Pen drive, memory card or hard disk",
+    "bn": "পেনড্রাইভ, মেমোরি কার্ড বা হার্ড ডিস্ক",
+    "hi": "पेनड्राइव, मेमोरी कार्ड या हार्ड डिस्क"
+   },
+   "aliases": [
+    "pendrive",
+    "pen drive",
+    "usb drive",
+    "usb stick",
+    "flash drive",
+    "memory card",
+    "sd card",
+    "hard disk",
+    "hard drive",
+    "ssd",
+    "পেনড্রাইভ",
+    "পেন ড্রাইভ",
+    "মেমোরি কার্ড",
+    "হার্ড ডিস্ক",
+    "पेनड्राइव",
+    "पेन ड्राइव",
+    "मेमोरी कार्ड",
+    "हार्ड डिस्क"
+   ]
+  },
+  {
    "id": "tv",
    "emoji": "📺",
    "category": "e_waste",
