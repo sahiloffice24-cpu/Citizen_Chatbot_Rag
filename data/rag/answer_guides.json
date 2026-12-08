@@ -623,8 +623,13 @@
         "My city my idea",
         "Give a suggestion",
         "Share feedback about the city",
-        "I want to suggest something"
-      ]
+        "I want to suggest something",
+        "I want to give my idea",
+        "I have a new innovation idea",
+        "I want to suggest a service improvement",
+        "Submit citizen feedback"
+      ],
+      "flow": "city_idea"
     },
     {
       "id": "toilet_feedback",
@@ -635,8 +640,11 @@
         "Toilet feedback",
         "Rate the toilet",
         "Review a public toilet",
-        "How was the toilet"
-      ]
+        "How was the toilet",
+        "I want to give feedback on a toilet",
+        "Rate a public toilet"
+      ],
+      "flow": "toilet_feedback"
     },
     {
       "id": "bookings",

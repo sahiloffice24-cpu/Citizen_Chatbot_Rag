@@ -485,3 +485,163 @@ def blood_donor_body(state: dict, profile: dict) -> dict:
 def blood_donor_done(state: dict) -> str:
     return (trf("You are registered as a blood donor (blood group {group}). Thank you!", group=state["group"]) + "\n"
             + tr('You can see registered donors by asking "Show registered blood donors".'))
+
+
+# ---------- My City - My Idea ----------
+# The categories the team gave (2026-12-08). "Citizen Feedback" is spelt as in the API
+# document's example (section 5); the document does not list the other two, so confirm
+# their exact texts with the backend team.
+IDEA_CATEGORIES = ["Citizen Feedback", "Service related improvement", "New innovation idea"]
+SUBMIT = "Submit"
+IDEA_MAX_CHARS = 1000
+
+
+def start_city_idea(message: str) -> dict:
+    state = {"flow": "city_idea", "id": secrets.token_hex(8), "step": "category"}
+    return _next_idea_step(state)
+
+
+def _next_idea_step(state: dict, prefix: str = "") -> dict:
+    prefix = tr(prefix.strip()) + "\n" if prefix.strip() else ""
+    if not state.get("category"):
+        state["step"] = "category"
+        return _reply(prefix + tr("Let's share your idea for the city. What is it about?"), state,
+                      {"type": "choice", "options": IDEA_CATEGORIES + [CANCEL]})
+    if not state.get("remark"):
+        state["step"] = "description"
+        return _reply(prefix + tr("Please describe your idea or feedback."), state,
+                      {"type": "text", "placeholder": tr("Your idea"), "options": [CANCEL]})
+    state["step"] = "confirm"
+    summary = "\n".join([
+        tr("Please check your idea:"),
+        trf("Category: {category}", category=tr(state["category"])),
+        trf("Description: {remark}", remark=state["remark"]),
+        tr("Your name, mobile number and address are taken from your profile."),
+    ])
+    return _reply(prefix + summary, state, {"type": "confirm", "options": [SUBMIT, CANCEL]})
+
+
+def continue_city_idea(message: str, state: dict) -> tuple[str, dict] | dict:
+    step = state.get("step")
+    if _is_cancel(message, "description" if step == "description" else step):
+        return _cancelled()
+    text = message.strip()
+    if step == "category":
+        chosen = _pick(text, IDEA_CATEGORIES)
+        if chosen:
+            state["category"] = chosen
+            return _next_idea_step(state)
+        return _next_idea_step(state, "Please choose what your idea is about.\n")
+    if step == "description":
+        # Any real text is accepted ("good" is valid feedback); only an empty answer or
+        # one character, or no letters at all, is asked again.
+        if len(text) >= 2 and any(c.isalpha() for c in text):
+            state["remark"] = text[:IDEA_MAX_CHARS]
+            return _next_idea_step(state)
+        return _reply(tr("That was too short. Please write your idea or feedback in words."), state,
+                      {"type": "text", "placeholder": tr("Your idea"), "options": [CANCEL]})
+    if step == "confirm":
+        if _pick_exact(text, [SUBMIT]):
+            return "submit", state
+        return _next_idea_step(state, "Please tap Submit or Cancel.\n")
+    return _cancelled()
+
+
+def city_idea_body(state: dict, profile: dict) -> dict:
+    """The JSON body for POST /api/SmartCitizen/MyCityMyIdea."""
+    return {
+        "Address": profile.get("address", ""), "Category": state["category"],
+        "EmailId": profile.get("email", ""), "MobileNo": profile.get("mobile", ""),
+        "Name": profile.get("name", ""), "Remark": state["remark"],
+    }
+
+
+def city_idea_done(state: dict) -> str:
+    return tr("Thank you! Your idea has been submitted to the city.")
+
+
+# ---------- toilet feedback ----------
+TOILET_RATINGS = ["Good", "Average", "Poor"]
+MAX_TOILET_BUTTONS = 10
+
+
+def toilet_choices(toilets_payload: Any) -> list[list]:
+    """[toiletId, label] for each toilet in the toilet list API's answer (toiletLocDetails)."""
+    records = toilets_payload.get("toiletLocDetails") if isinstance(toilets_payload, dict) else None
+    out, seen = [], set()
+    for t in records or []:
+        if not isinstance(t, dict) or t.get("toiletId") in (None, ""):
+            continue
+        name = str(t.get("toiletName") or "").strip() or trf("Toilet {id}", id=t["toiletId"])
+        label = name if name not in seen else f"{name} – {str(t.get('toiletAddress') or '').strip()}"[:80]
+        seen.add(name)
+        out.append([t["toiletId"], label])
+    return out
+
+
+def start_toilet_feedback(message: str, toilets_payload: Any) -> dict:
+    choices = toilet_choices(toilets_payload)
+    if not choices:
+        return {"answer": tr("No public toilets are listed right now, so feedback cannot be given here."),
+                "answer_guide": "flow:toilet_feedback:no_toilets"}
+    state = {"flow": "toilet_feedback", "id": secrets.token_hex(8), "step": "toilet",
+             "toilets": choices[:MAX_TOILET_BUTTONS]}
+    named = _pick_shown(message, [{"label": l} for _, l in choices], "label") if len(message) > 3 else None
+    if named:
+        state["toilet"] = next([i, l] for i, l in choices if l == named)
+    return _next_toilet_step(state)
+
+
+def _next_toilet_step(state: dict, prefix: str = "") -> dict:
+    prefix = tr(prefix.strip()) + "\n" if prefix.strip() else ""
+    if not state.get("toilet"):
+        state["step"] = "toilet"
+        return _reply(prefix + tr("Which public toilet is your feedback about?"), state,
+                      {"type": "choice", "options": [l for _, l in state["toilets"]] + [CANCEL],
+                       "display": {l: l for _, l in state["toilets"]}})
+    if not state.get("rating"):
+        state["step"] = "rating"
+        return _reply(prefix + trf("How was {toilet}?", toilet=state["toilet"][1]), state,
+                      {"type": "choice", "options": TOILET_RATINGS + [CANCEL]})
+    state["step"] = "confirm"
+    summary = "\n".join([
+        tr("Please check your toilet feedback:"),
+        trf("Toilet: {toilet}", toilet=state["toilet"][1]),
+        trf("Rating: {rating}", rating=tr(state["rating"])),
+    ])
+    return _reply(prefix + summary, state, {"type": "confirm", "options": [SUBMIT, CANCEL]})
+
+
+def continue_toilet_feedback(message: str, state: dict) -> tuple[str, dict] | dict:
+    step = state.get("step")
+    if _is_cancel(message, step):
+        return _cancelled()
+    text = message.strip()
+    if step == "toilet":
+        labels = [l for _, l in state["toilets"]]
+        chosen = _pick(text, labels)
+        if chosen:
+            state["toilet"] = next([i, l] for i, l in state["toilets"] if l == chosen)
+            return _next_toilet_step(state)
+        return _next_toilet_step(state, "Please choose a toilet from the list.\n")
+    if step == "rating":
+        chosen = _pick_exact(text, TOILET_RATINGS)
+        if chosen:
+            state["rating"] = chosen
+            return _next_toilet_step(state)
+        return _next_toilet_step(state, "Please tap Good, Average or Poor.\n")
+    if step == "confirm":
+        if _pick_exact(text, [SUBMIT]):
+            return "submit", state
+        return _next_toilet_step(state, "Please tap Submit or Cancel.\n")
+    return _cancelled()
+
+
+def toilet_feedback_body(state: dict, profile: dict) -> dict:
+    """The JSON body for POST /api/SmartCitizen/ToiletFeedback."""
+    return {"Feedback": state["rating"], "ToiletId": state["toilet"][0], "WalletId": profile.get("walletId", "")}
+
+
+def toilet_feedback_done(state: dict) -> str:
+    return trf("Thank you! Your feedback ({rating}) for {toilet} has been submitted.",
+               rating=tr(state["rating"]), toilet=state["toilet"][1])

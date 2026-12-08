@@ -183,7 +183,16 @@ async def _start_flow(flow: str, message: str) -> dict:
         types, from_doc = await _grievance_types()
         return _types_tag(flows.start_grievance(message, types), from_doc)
     if profile is None:
-        return flows.needs_login()  # the donor questions depend on the profile (age, gender)
+        return flows.needs_login()  # the questions and the submit need the citizen's profile
+    if flow == "city_idea":
+        return flows.start_city_idea(message)
+    if flow == "toilet_feedback":
+        try:
+            toilets = await call_api("toilets")
+        except (httpx.HTTPError, ValueError):
+            return {"answer": tr("The public toilet list could not be loaded right now. Please try again later."),
+                    "answer_guide": "flow:toilet_feedback:unavailable", "api_used": _api_label("toilets")}
+        return flows.start_toilet_feedback(message, toilets)
     return flows.start_blood_donor(message, profile)
 
 
@@ -198,12 +207,25 @@ async def _continue_flow(message: str, state: dict, photo: tuple[str, bytes, str
     else:
         if profile is None:
             return flows.needs_login()
-        step = flows.continue_blood_donor(message, state, profile)
+        step = OTHER_FLOWS[state["flow"]](message, state, profile)
         if isinstance(step, dict):
             return step
     if profile is None:
         return flows.needs_login()  # confirmed, but no logged-in citizen: nothing is submitted
     return await _submit(state, profile, photo, types)
+
+
+OTHER_FLOWS = {
+    "blood_donor": flows.continue_blood_donor,
+    "city_idea": lambda message, state, profile: flows.continue_city_idea(message, state),
+    "toilet_feedback": lambda message, state, profile: flows.continue_toilet_feedback(message, state),
+}
+# Flows that send a JSON body: (API, body builder, thank-you text).
+JSON_SUBMITS = {
+    "blood_donor": ("blood_donor_registration", flows.blood_donor_body, flows.blood_donor_done),
+    "city_idea": ("city_idea_submit", flows.city_idea_body, flows.city_idea_done),
+    "toilet_feedback": ("toilet_feedback_submit", flows.toilet_feedback_body, flows.toilet_feedback_done),
+}
 
 
 async def _submit(state: dict, profile: dict, photo: tuple[str, bytes, str] | None, types: Any) -> dict:
@@ -216,9 +238,10 @@ async def _submit(state: dict, profile: dict, photo: tuple[str, bytes, str] | No
         return flows.next_grievance_step(
             state, flows.grievance_categories(types), "Please attach the photo, or submit without one.")
 
-    api_name = "grievance_submit" if grievance else "blood_donor_registration"
+    api_name, make_body, done_text = (("grievance_submit", None, None) if grievance
+                                      else JSON_SUBMITS[state["flow"]])
     form = flows.grievance_form(state, profile) if grievance else None
-    body = None if grievance else flows.blood_donor_body(state, profile)
+    body = None if grievance else make_body(state, profile)
     result: dict = {"api_used": _api_label(api_name), "answer_guide": f"flow:{state['flow']}:submitted"}
     if not flows.live_submit_allowed():
         result["answer"] = tr("Submitting is switched off on this server (ALLOW_LIVE_SUBMIT is not set), "
@@ -241,7 +264,7 @@ async def _submit(state: dict, profile: dict, photo: tuple[str, bytes, str] | No
                 + tr('Please ask "What is my complaint status?" before trying again.' if grievance
                      else "Please check in the Citizen App before trying again."))
             return result
-    result["answer"] = flows.grievance_done(response, bool(photo)) if grievance else flows.blood_donor_done(state)
+    result["answer"] = flows.grievance_done(response, bool(photo)) if grievance else done_text(state)
     return flows.remember_submitted(state, result)
 
 
@@ -419,6 +442,8 @@ def _keyword_target(answer_guide: str | None) -> str | None:
         return "register_complaint"
     if answer_guide.startswith("flow:blood_donor"):
         return "blood_donor_register"
+    if answer_guide.startswith(("flow:city_idea", "flow:toilet_feedback")):
+        return answer_guide.split(":")[1]  # the guide's id is the flow's name
     if answer_guide.startswith("flow:iec_material"):
         return "not_understood"
     return answer_guide
@@ -514,4 +539,7 @@ async def _answer_guide(
         else:
             # Offer to register it right here: the chip sends the problem back as a registration.
             with_suggestions(result, [f"Register a complaint: {message.strip()[:200]}"], [tr("Register this complaint")])
+    if api_name == "toilets" and flows.toilet_choices(payload):
+        # Feedback is the usual next step after seeing the list ("I want to give feedback for this").
+        with_suggestions(result, ["I want to give feedback on a toilet"], [tr("Give feedback on a toilet")])
     return result

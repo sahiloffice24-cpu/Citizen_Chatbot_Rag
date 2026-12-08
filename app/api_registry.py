@@ -109,6 +109,22 @@ APIS = {
         "params": None,
         "headers": {"AppId": "1"},
     },
+    # API doc section 5 ("Successfully tested"). JSON body: Address, Category, EmailId,
+    # MobileNo, Name, Remark. Used by the My City - My Idea flow (app/flows.py).
+    "city_idea_submit": {
+        "method": "POST",
+        "path": "/api/SmartCitizen/MyCityMyIdea",
+        "params": None,
+        "headers": {"AppId": "1"},
+    },
+    # API doc section 8 ("Successfully tested"). JSON body: Feedback ("Good" in the doc's
+    # example), ToiletId, WalletId. Used by the toilet feedback flow.
+    "toilet_feedback_submit": {
+        "method": "POST",
+        "path": "/api/SmartCitizen/ToiletFeedback",
+        "params": None,
+        "headers": {"AppId": "1"},
+    },
     "collection_history": {
         "method": "GET",
         "path": None,

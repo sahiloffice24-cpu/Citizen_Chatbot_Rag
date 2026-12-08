@@ -276,3 +276,90 @@ def test_clear_cancel_still_works_while_typing(word):
 def test_soft_cancel_words_still_work_on_buttons():
     *_, last = conversation("register a complaint", "stop")
     assert last["answer_guide"] == "flow:cancelled"
+
+
+# ---------- My City - My Idea ----------
+
+def test_city_idea_submits_category_and_description():
+    replies = conversation("I want to give my idea", "New innovation idea",
+                           "Put solar lights in every park", "Submit")
+    assert [r["answer_guide"] for r in replies[:3]] == [
+        "flow:city_idea:category", "flow:city_idea:description", "flow:city_idea:confirm"]
+    sent = fake_api.SENT[-1]
+    assert sent["api"] == "city_idea_submit"
+    body = sent["json"]
+    assert body["Category"] == "New innovation idea" and body["Remark"] == "Put solar lights in every park"
+    assert body["MobileNo"] == "9000000001" and body["Name"]
+    assert "idea has been submitted" in replies[-1]["answer"]
+
+
+def test_city_idea_offers_the_three_categories():
+    first = say("My city my idea")
+    assert first["input"]["options"] == flows.IDEA_CATEGORIES + [flows.CANCEL]
+
+
+def test_city_idea_needs_submit_and_can_be_cancelled():
+    replies = conversation("I want to give my idea", "Citizen Feedback", "More dustbins near the market", "yes")
+    assert replies[-1]["answer_guide"] == "flow:city_idea:confirm" and not fake_api.SENT
+    cancelled = conversation("I want to give my idea", "Cancel")[-1]
+    assert cancelled["answer_guide"] == "flow:cancelled" and not fake_api.SENT
+
+
+def test_city_idea_needs_login(monkeypatch):
+    monkeypatch.setattr(chat, "_profile", lambda: asyncio.sleep(0, None))
+    assert say("I want to give my idea")["answer_guide"] != "flow:city_idea:category"
+
+
+# ---------- toilet feedback ----------
+
+def test_toilet_feedback_submits_the_rating():
+    replies = conversation("I want to give feedback on a toilet", "Sealdah Station Toilet", "Poor", "Submit")
+    assert [r["answer_guide"] for r in replies[:3]] == [
+        "flow:toilet_feedback:toilet", "flow:toilet_feedback:rating", "flow:toilet_feedback:confirm"]
+    sent = fake_api.SENT[-1]
+    assert sent["api"] == "toilet_feedback_submit"
+    assert sent["json"]["ToiletId"] == 2 and sent["json"]["Feedback"] == "Poor" and sent["json"]["WalletId"]
+    assert "Sealdah Station Toilet" in replies[-1]["answer"]
+
+
+def test_toilet_feedback_lists_toilets_from_the_api():
+    options = say("Toilet feedback")["input"]["options"]
+    assert "Esplanade Public Toilet" in options and options[-1] == flows.CANCEL
+
+
+def test_toilet_rating_only_accepts_the_buttons():
+    replies = conversation("Toilet feedback", "Esplanade Public Toilet", "it was okay I guess")
+    assert replies[-1]["answer_guide"] == "flow:toilet_feedback:rating" and not fake_api.SENT
+
+
+def test_toilet_feedback_submitted_twice_files_once():
+    replies = conversation("Toilet feedback", "Esplanade Public Toilet", "Good", "Submit")
+    again = say("Submit", replies[-2]["state"])
+    assert len(fake_api.SENT) == 1 and again["answer"] == replies[-1]["answer"]
+
+
+def test_city_idea_accepts_a_short_word_like_good():
+    replies = conversation("i  want to give new idea", "Citizen Feedback", "good")
+    assert replies[-1]["answer_guide"] == "flow:city_idea:confirm"
+
+
+def test_city_idea_too_short_asks_again_in_one_line():
+    reply = conversation("I want to give my idea", "Citizen Feedback", "?")[-1]
+    assert reply["answer_guide"] == "flow:city_idea:description"
+    assert reply["answer"] == "That was too short. Please write your idea or feedback in words."
+
+
+@pytest.mark.parametrize("message", ["toilet feed back", "i want to give feed back on toilet",
+                                     "yes i want to give feed back for this"])
+def test_feed_back_in_two_words_starts_toilet_feedback(message):
+    assert say(message)["answer_guide"] == "flow:toilet_feedback:toilet"
+
+
+def test_feeding_worms_is_still_the_composting_answer():
+    assert say("what to feed earthworms")["answer_guide"].startswith("faq:")
+
+
+def test_toilet_list_offers_a_feedback_button():
+    reply = say("show public toilets")
+    assert reply["suggestions"] == ["I want to give feedback on a toilet"]
+    assert say(reply["suggestions"][0])["answer_guide"] == "flow:toilet_feedback:toilet"

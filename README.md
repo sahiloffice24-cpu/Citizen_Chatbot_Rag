@@ -39,14 +39,17 @@ The API used, the answer guide and the source are not shown to citizens. To see 
 
 Without an API key every question shows "API returned HTTP 401" (except complaint status, which is not called); see *API access note* below.
 
-## Registering a complaint or a blood donor in the chat
+## Registering a complaint, a blood donor, an idea or toilet feedback in the chat
 
-The chat can now register a complaint (`POST /api/Grievance/submit`) and register a blood donor (`POST /api/SmartCitizen/BloodDonorRegistration`), step by step (`app/flows.py`):
+The chat can now register a complaint (`POST /api/Grievance/submit`), register a blood donor (`POST /api/SmartCitizen/BloodDonorRegistration`), submit a My City – My Idea (`POST /api/SmartCitizen/MyCityMyIdea`) and give toilet feedback (`POST /api/SmartCitizen/ToiletFeedback`), step by step (`app/flows.py`):
 
 - **Complaint:** "I want to register a complaint", or tap **Register a complaint: ...** under a reported problem. The issue (`ComplaintTypeId`) is filled in from the problem described, or chosen from buttons; then a landmark (or Skip); then a summary with **Submit with photo / Submit without photo / Cancel**. The reply gives the complaint number and expected resolution time from the API response.
 - **Blood donor:** "I want to register as a blood donor". Blood group (buttons), last donation date (date picker or "Never donated"), a summary, then **Register**. Age comes from the profile's date of birth; donors must be 18 to 65 and 90 days past their last donation (`DONOR_*` in `app/flows.py`: confirm these with the health department).
+- **My City – My Idea:** "I want to give my idea". Category (buttons: Citizen Feedback / Service related improvement / New innovation idea), a description, a summary, then **Submit**. Sent as JSON `Address, Category, EmailId, MobileNo, Name, Remark`, with name, mobile, email and address from the profile.
+- **Toilet feedback:** "I want to give feedback on a toilet". The toilet (buttons from the live toilet list, `toilets` API), a rating (**Good / Average / Poor**), a summary, then **Submit**. Sent as JSON `Feedback, ToiletId, WalletId`.
+- **These two APIs are in the API document** (sections 5 and 8, both "Successfully tested"); paths, headers and fields match it. The document's examples show `"Category": "Citizen Feedback"` and `"Feedback": "Good"` only: confirm with the backend team the texts for the other two categories and that "Average" and "Poor" are accepted.
 - **Without the Grievance API key** (live list returns 401), the complaint buttons use the complaint types from the API document (`data/api_doc/grievance_types.json`: Door-to-Door Waste Collection, issues 101-105), with a note saying so.
-- **Without login** the citizen can still choose the issue, describe it and see the summary; the final Submit replies that login is needed and sends nothing. Blood donor registration still needs login from the start (age and gender come from the profile).
+- **Without login** the citizen can still choose the issue, describe it and see the summary; the final Submit replies that login is needed and sends nothing. Blood donor registration, ideas and toilet feedback need login from the start.
 - **Identity comes from the login profile**, never from the chat: name, mobile, address, house ID, zone. Until then registration replies that login is needed, until the server can verify the app's login token (the API document has no endpoint for that yet).
 - **Nothing is submitted without the summary being confirmed.** "cancel" stops at any step. The same Submit sent twice files once.
 - **Live submission is off** unless `ALLOW_LIVE_SUBMIT=true`, because a real submit files a real complaint. While it is off, nothing is sent and the reply shows exactly what would be sent (`request_preview`, visible with `?debug=1`).
@@ -147,7 +150,7 @@ The answer layer is in `app/rag.py`. Its knowledge is in two files in `data/rag/
 Besides the API answers, the chatbot also handles:
 - **Problem reports** such as "garbage not collected" or "the drain is blocked". The answer names the matching complaint issue and category from `grievance_types`, then lists all categories.
 - **Things the app can't do yet** (login, payments, notifications, personal details, bookings). These get a direct reply and no API is called.
-- **Submit features from the API document** (register as a blood donor, request blood from a donor, My City – My Idea, toilet feedback). These POST APIs need the app's login and walletId, so the chatbot does not call them: it tells the citizen where in the Citizen App to do it. Submitting a complaint is handled the same way through the complaint answers.
+- **Requesting blood from a donor.** This POST API needs the app's login and walletId, so the chatbot does not call it: it tells the citizen where in the Citizen App to do it. Complaints, blood donor registration, ideas and toilet feedback are done in the chat (see above).
 - **Garbage collection history of my house** ("When was my house last scanned?", "Show my garbage collection history"). There is **no API for this in the API document**, so `collection_history` in `app/api_registry.py` is a placeholder with no URL. It says the feature is not available yet and calls nothing. When the backend team provides the real endpoint, set its `path` and check the response field names against the answer templates in `data/rag/answer_guides.json`.
 - **Greetings, thanks and "help"**, answered from `small_talk` in `answer_guides.json`.
 - **Anything else** gets "Sorry, I didn't understand", with the closest questions suggested.

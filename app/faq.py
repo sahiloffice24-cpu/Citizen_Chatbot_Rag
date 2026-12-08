@@ -79,7 +79,8 @@ def _words(text: str) -> list[str]:
     """Meaning words of a text: lower case, filler words dropped, synonyms mapped, endings removed."""
     kb = rag.knowledge()
     out = []
-    for word in rag.WORD_RE.findall(text.lower()):
+    # The chatbot's known phrases first: "feed back" is feedback, not feeding worms.
+    for word in rag.WORD_RE.findall(rag._phrases(text.lower(), kb)):
         if word in rag.STOPWORDS or word in FILLERS or len(word) < 2:
             continue
         # The chatbot's own synonyms first ("kachra" -> garbage), never its typo correction:

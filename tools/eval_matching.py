@@ -27,6 +27,8 @@ def family(guide: str | None) -> str | None:
         return "register_complaint"
     if guide.startswith("flow:blood_donor"):
         return "blood_donor_register"
+    if guide.startswith(("flow:city_idea", "flow:toilet_feedback")):
+        return guide.split(":")[1]  # the guide's id is the flow's name
     if guide.startswith("flow:iec_material") or guide.startswith("flow:clarify"):
         return "not_understood"
     return guide

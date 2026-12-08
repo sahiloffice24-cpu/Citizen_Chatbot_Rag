@@ -45,6 +45,8 @@ SUBMIT_RESPONSES = {
                  "dueDate": "2026-12-09T12:00:00"},
     },
     "blood_donor_registration": {"code": 200, "status": "Success", "message": "Blood Donor Registration Successfully Done"},
+    "city_idea_submit": {"code": 200, "status": "Success", "message": "Submitted successfully"},
+    "toilet_feedback_submit": {"code": 200, "status": "Success", "message": "Submitted successfully"},
 }
 
 
