@@ -691,10 +691,26 @@
       return out.slice(0, limit);
     }
 
+    // The logged-in citizen's first name (from /me), so the welcome greets them by name.
+    var firstName = null, welcomeText = null;
+    function greetText(text) {
+      if (!firstName) return text;
+      const mark = text.indexOf("!");  // "Hello! 👋 ..." -> "Hello Sahil! 👋 ..."
+      return mark > 0 && mark <= 20 ? text.slice(0, mark) + " " + firstName + text.slice(mark) : firstName + ", " + text;
+    }
+    function loadName() {
+      return fetch("/me", { headers: loginHeaders() }).then(r => r.json()).then(me => {
+        firstName = me.first_name || null;
+        if (welcomeText) welcomeText.textContent = greetText(t("WELCOME"));
+      }).catch(() => { /* no name: the plain greeting stays */ });
+    }
+
     function welcome() {
       started = true;
       log.appendChild(el("div", "day", t("Today")));
-      const hello = el("div", "msg bot", t("WELCOME"));
+      const hello = el("div", "msg bot");
+      welcomeText = document.createTextNode(greetText(t("WELCOME")));
+      hello.appendChild(welcomeText);
       // Two services and two awareness (IEC) starters, so citizens see both sides of the bot.
       const ideas = firstQuestionPerTopic(2);
       const awareness = ["Where do I throw a battery?", "Play waste quiz"];
@@ -851,6 +867,8 @@
       }
       $("welcome").textContent = value ? "Welcome back, " + value.name.split(" ")[0] : "Welcome back";
       loginBtn.title = value ? "Logged in as " + value.name : "Test login";
+      if (changed) firstName = null;
+      loadName();  // greet the (new) citizen by name, or nobody after logging out
       if (fresh && changed) resetChat();
     }
     function openAccount() {
@@ -900,6 +918,7 @@
       loginBtn.disabled = !info.enabled;
       if (testLogin && info.citizen_id !== testLogin.citizen_id) setLogin(null);
       else if (testLogin) setLogin(testLogin, false);
+      else loadName();  // TEST_CITIZEN_ID on this computer: logged in without the login box
       // Ask on page load, like the app's own login screen (not inside the Android app's chat-only mode).
       if (info.enabled && !testLogin && !document.documentElement.classList.contains("embed")) openLogin();
     }).catch(() => { loginBtn.disabled = true; });

@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from . import embed, i18n, test_login
 from .api_client import close_client
-from .chat import QUESTIONS, process_chat
+from .chat import QUESTIONS, first_name, process_chat
 
 
 @asynccontextmanager
@@ -84,6 +84,13 @@ async def test_login_start(request: TestLoginRequest, http: Request):
     device = http.client.host if http.client else "unknown"
     status, body = await test_login.login(request.citizen_id, request.pin, device)
     return JSONResponse(body, status_code=status)
+
+
+@app.get("/me")
+async def me(http: Request):
+    """The logged-in citizen's first name, so the chat can greet them by name (None if nobody)."""
+    _mark(http)
+    return {"first_name": await first_name()}
 
 
 @app.post("/chat")

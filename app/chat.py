@@ -125,6 +125,21 @@ async def _profile() -> dict | None:
     return citizen_profile() or await test_login.profile()
 
 
+async def first_name() -> str | None:
+    """The logged-in citizen's first name, to greet them; None when nobody is logged in."""
+    profile = await _profile()
+    parts = str((profile or {}).get("name") or "").split()
+    return parts[0].title() if parts else None
+
+
+def greet(text: str, name: str | None) -> str:
+    """"Hello! 👋 ..." -> "Hello Sahil! 👋 ...": the name goes before the greeting's "!"."""
+    if not name:
+        return text
+    mark = text.find("!")
+    return text[:mark] + f" {name}" + text[mark:] if 0 < mark <= 20 else f"{name}, {text}"
+
+
 PROFILE_FIELDS = [
     ("name", "Name"), ("mobile", "Mobile"), ("email", "Email"), ("houseId", "House ID"),
     ("address", "Address"), ("areaName", "Area"), ("wardName", "Ward"), ("zoneName", "Zone"),
@@ -311,7 +326,10 @@ async def _process_chat(
 
     chat_reply = rag.small_talk(message)
     if chat_reply:
-        return {"answer": tr(chat_reply["reply"]), "answer_guide": chat_reply["id"]}
+        answer = tr(chat_reply["reply"])
+        if chat_reply["id"] == "greeting":
+            answer = greet(answer, await first_name())  # "Hello Sahil! 👋 ..."
+        return {"answer": answer, "answer_guide": chat_reply["id"]}
     match = understand(message)
     if not match:
         late = iec.answer(message, allow_report=True)  # an item question worded like a complaint
