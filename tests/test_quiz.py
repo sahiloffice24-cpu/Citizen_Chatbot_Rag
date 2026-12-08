@@ -14,8 +14,7 @@ CATEGORIES = json.loads((IEC_DIR / "waste_categories.json").read_text(encoding="
 
 
 @pytest.fixture(autouse=True)
-def dummy_mode(monkeypatch):
-    monkeypatch.setenv("USE_DUMMY_DATA", "true")
+def fixed_random(monkeypatch):
     monkeypatch.setattr(quiz, "_rng", random.Random(7))
 
 

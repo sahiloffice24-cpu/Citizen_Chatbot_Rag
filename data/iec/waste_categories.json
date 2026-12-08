@@ -204,16 +204,11 @@
       ]
     },
     "e_waste": {
-      "bin": null,
+      "bin": "red",
       "title": {
         "en": "E-waste",
         "bn": "ই-বর্জ্য",
         "hi": "ई-कचरा"
-      },
-      "where": {
-        "en": "♻️ Not in any household bin: an e-waste collection centre",
-        "bn": "♻️ কোনো ঘরের বিনে নয়: ই-বর্জ্য সংগ্রহ কেন্দ্রে",
-        "hi": "♻️ किसी घरेलू डिब्बे में नहीं: ई-कचरा संग्रह केंद्र में"
       },
       "what": {
         "en": "Old phones, chargers, cables, earphones, computers, remotes and other electrical or electronic items.",
@@ -221,9 +216,9 @@
         "hi": "पुराने फ़ोन, चार्जर, तार, ईयरफ़ोन, कंप्यूटर, रिमोट और दूसरी बिजली या इलेक्ट्रॉनिक चीज़ें।"
       },
       "how": {
-        "en": "Do not mix it with any other waste. Give it to an e-waste collection centre or an authorised e-waste collector.",
-        "bn": "অন্য কোনো বর্জ্যের সঙ্গে মেশাবেন না। ই-বর্জ্য সংগ্রহ কেন্দ্রে বা অনুমোদিত ই-বর্জ্য সংগ্রহকারীকে দিন।",
-        "hi": "इसे किसी दूसरे कचरे में न मिलाएं। इसे ई-कचरा संग्रह केंद्र या अधिकृत ई-कचरा संग्रहकर्ता को दें।"
+        "en": "Put it in the red bin, separate from all other waste. Do not break it open or burn it.",
+        "bn": "লাল বিনে রাখুন, অন্য সব বর্জ্য থেকে আলাদা করে। খুলে ভাঙবেন না বা পোড়াবেন না।",
+        "hi": "इसे लाल डिब्बे में डालें, बाकी सभी कचरे से अलग। इसे खोलकर न तोड़ें और न जलाएं।"
       },
       "why": {
         "en": "SBM-U 2.0 asks that e-waste is never mixed with other waste, so it can be handled at an e-waste collection centre.",
@@ -232,19 +227,15 @@
       },
       "refs": [
         "sbmu2: section 6.1 (p. 45)"
-      ]
+      ],
+      "review": "Bin colour chosen for this project's 4-bin scheme on 2026-12-08: the source documents name no household bin for this waste. Confirm with the department."
     },
     "c_and_d": {
-      "bin": null,
+      "bin": "blue",
       "title": {
         "en": "Construction and demolition waste",
         "bn": "নির্মাণ ও ভাঙার বর্জ্য",
         "hi": "निर्माण और तोड़फोड़ का कचरा"
-      },
-      "where": {
-        "en": "🧱 Not in any household bin: keep it separately",
-        "bn": "🧱 কোনো ঘরের বিনে নয়: আলাদা করে রাখুন",
-        "hi": "🧱 किसी घरेलू डिब्बे में नहीं: अलग रखें"
       },
       "what": {
         "en": "Bricks, concrete, cement, tiles, sand, plaster and other debris from building or repair work.",
@@ -252,9 +243,9 @@
         "hi": "ईंट, कंक्रीट, सीमेंट, टाइलें, रेत, प्लास्टर और निर्माण या मरम्मत का दूसरा मलबा।"
       },
       "how": {
-        "en": "Store it separately in your own premises and dispose of it as your municipality directs. Do not dump it on the road or in a drain.",
-        "bn": "নিজের জায়গায় আলাদা করে রাখুন এবং পৌরসভার নির্দেশ অনুযায়ী ফেলুন। রাস্তায় বা নর্দমায় ফেলবেন না।",
-        "hi": "इसे अपने परिसर में अलग रखें और नगरपालिका के निर्देश के अनुसार निपटाएं। सड़क या नाली में न डालें।"
+        "en": "Put small amounts in the blue bin. Keep large amounts separately in your own premises and dispose of them as your municipality directs. Do not dump it on the road or in a drain.",
+        "bn": "অল্প পরিমাণ নীল বিনে রাখুন। বেশি পরিমাণ হলে নিজের জায়গায় আলাদা করে রাখুন এবং পৌরসভার নির্দেশ অনুযায়ী ফেলুন। রাস্তায় বা নর্দমায় ফেলবেন না।",
+        "hi": "थोड़ी मात्रा नीले डिब्बे में डालें। ज़्यादा मात्रा हो तो अपने परिसर में अलग रखें और नगरपालिका के निर्देश के अनुसार निपटाएं। सड़क या नाली में न डालें।"
       },
       "why": {
         "en": "Construction and demolition waste is sorted and sent to a C&D processing plant, where it can become construction material again.",
@@ -264,7 +255,8 @@
       "refs": [
         "swm2016: Rule 4(1)(c)",
         "sbmu2: section 6.1 (p. 46)"
-      ]
+      ],
+      "review": "Bin colour chosen for this project's 4-bin scheme on 2026-12-08: the source documents name no household bin for this waste. Confirm with the department."
     }
   }
 }

@@ -1,3 +1,4 @@
+import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -5,13 +6,15 @@ from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from . import i18n, test_login
+from . import embed, i18n, test_login
 from .api_client import close_client
 from .chat import QUESTIONS, process_chat
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    # Load the meaning model (app/embed.py) in the background, so the first question is fast.
+    threading.Thread(target=embed.warm_up, daemon=True).start()
     yield
     await close_client()  # close pooled connections to the API servers on shutdown
 

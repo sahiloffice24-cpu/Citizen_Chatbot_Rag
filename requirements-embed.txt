@@ -1,0 +1,5 @@
+# Optional: matching by meaning (app/embed.py). Without these the chatbot uses keyword matching only.
+# CPU-only torch is enough: pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch
+transformers
+huggingface_hub

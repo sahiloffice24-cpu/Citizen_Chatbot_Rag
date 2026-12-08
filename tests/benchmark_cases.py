@@ -6,6 +6,10 @@ Add every misunderstood real question here (with the right answer) after fixing 
 """
 CASES = [
     ('i want to regeester the comaplin', 'register_complaint'),  # reported by a tester
+    ('i want to comaplin', 'register_complaint'),  # "i want to comaplin" listed the types instead (2026-12-08)
+    ('i want to complian', 'register_complaint'),  # "i want to comaplin" listed the types instead (2026-12-08)
+    ('i want to compalin', 'register_complaint'),  # "i want to comaplin" listed the types instead (2026-12-08)
+    ('i wnat to complain', 'register_complaint'),  # "i want to comaplin" listed the types instead (2026-12-08)
     ('give my grevince history ?', 'complaint_status'),  # "grievance history" got City Info (2026-12-04)
     ('my complaint history', 'complaint_status'),  # "grievance history" got City Info (2026-12-04)
     ('grievance history', 'complaint_status'),  # "grievance history" got City Info (2026-12-04)

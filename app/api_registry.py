@@ -90,10 +90,9 @@ APIS = {
         "headers": {"AppId": "1"},
         "header_params": ["Id"],
     },
-    # NOT in the API document: a placeholder so "when was my garbage collected?" can be
-    # demoed with dummy data (data/dummy_api/collection_history.json). path is None until
-    # the backend team provides the real house-scan / collection-history endpoint; until
-    # then live mode replies that it is not available and calls nothing.
+    # NOT in the API document: a placeholder for "when was my garbage collected?". path is
+    # None until the backend team provides the real house-scan / collection-history
+    # endpoint; until then the chatbot replies that it is not available and calls nothing.
     # --- Submit APIs (API doc 4.2 and 6.1). Used only by the registration flows in
     # app/flows.py, after the citizen confirms. Never cached, never retried.
     # multipart/form-data with an optional imageFile.

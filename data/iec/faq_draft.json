@@ -1,0 +1,906 @@
+{
+  "_about": "DRAFT waste-management FAQ for the document RAG. Not used by the chatbot yet. Every answer was drafted only from the quoted text of an official document; 'pdf_page' is the page number in the PDF file (not the printed page number). Check quotes with: python tools/verify_faq_sources.py D:\\IEC. Nothing here is approved: the department must review each entry (status -> approved) before citizens see it.",
+  "status": "draft",
+  "languages_note": "English answers only in this batch. Bengali and Hindi answers to be added after the English text is approved; example questions already include Hinglish/Bengali wordings for matching.",
+  "anchor_words_about": "Words only the FAQ uses. A message naming one is matched against the FAQ before the rest of the chatbot. Add a word here only if no complaint, API or waste-item question uses it.",
+  "anchor_words": [
+    "compost",
+    "composting",
+    "vermicompost",
+    "vermicomposting",
+    "earthworm",
+    "kenchua",
+    "khad",
+    "কম্পোস্ট",
+    "কেঁচো",
+    "leachate",
+    "maggot",
+    "mould",
+    "mold",
+    "fungus",
+    "ছত্রাক",
+    "accelerator",
+    "micron",
+    "polythene",
+    "thickness",
+    "banned",
+    "ban",
+    "নিষিদ্ধ",
+    "single"
+  ],
+  "documents": {
+    "owm_home": {
+      "title": "Biodegradable Waste Management at Home - A Guidebook",
+      "publisher": "MoHUA (SBM-U 2.0) with GIZ",
+      "date": "September 2022",
+      "file": "OWM_at_Home_A_Guidebook_English.pdf"
+    },
+    "pwm_2021": {
+      "title": "Plastic Waste Management (Amendment) Rules, 2021 (G.S.R. 571(E))",
+      "publisher": "Ministry of Environment, Forest and Climate Change",
+      "date": "12 August 2021",
+      "file": "Plastic Waste Management Rules, 2016, (Second Amendments), 2021.pdf",
+      "caution": "Later amendments to the Plastic Waste Management Rules exist. Check the current consolidated rules before approving these entries."
+    }
+  },
+  "entries": [
+    {
+      "id": "wet_waste_examples",
+      "topic": "segregation",
+      "questions": [
+        "What is biodegradable waste?",
+        "Examples of organic waste",
+        "what counts as wet waste",
+        "geela kachra kya hota hai",
+        "জৈব বর্জ্য কী"
+      ],
+      "answer": {
+        "en": "Biodegradable (organic) waste is waste that microorganisms can break down. Examples: fruits, vegetables, bones, leaves, cooked food, flowers and egg shells."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 13,
+          "quotes": [
+            "Examples of organic waste are fruits, vegetables, bones, leaves, cooked food, flowers, egg shells etc."
+          ]
+        }
+      ],
+      "status": "draft",
+      "waste_category": "wet"
+    },
+    {
+      "id": "wet_waste_at_home_options",
+      "topic": "composting",
+      "questions": [
+        "How can I manage kitchen waste at home?",
+        "What can I do with food waste at home?",
+        "ghar pe geela kachra kaise manage karein",
+        "বাড়িতে রান্নাঘরের বর্জ্য কী করব"
+      ],
+      "answer": {
+        "en": "Kitchen and other biodegradable waste can be managed at home by composting it or by installing a home biogas system."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 13,
+          "quotes": [
+            "This waste can be easily managed at home either by composting or by installation of a biogas system."
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "what_is_composting",
+      "topic": "composting",
+      "questions": [
+        "What is composting?",
+        "What is aerobic composting?",
+        "compost kya hai",
+        "কম্পোস্ট কী",
+        "meaning of composting"
+      ],
+      "answer": {
+        "en": "Composting is the controlled breakdown of organic waste by microorganisms in the presence of air (oxygen). It recycles the nutrients in the waste into compost for soil."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 14,
+          "quotes": [
+            "Aerobic Composting is decomposition of organic waste by microorganisms in a controlled manner in presence of oxygen, which results in recycling of nutrients from waste."
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "why_compost_at_home",
+      "topic": "composting",
+      "questions": [
+        "Why should I compost at home?",
+        "Benefits of home composting",
+        "ghar pe compost karne ka fayda",
+        "বাড়িতে কম্পোস্ট করার সুবিধা"
+      ],
+      "answer": {
+        "en": "Using kitchen waste for compost or biogas at home can cut the waste the city has to handle by almost half, reducing costs and the load on municipal systems."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 15,
+          "quotes": [
+            "it will reduce the amount of waste to be managed by the city’s municipal systems by almost half"
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "greens_and_browns",
+      "topic": "composting",
+      "questions": [
+        "What are greens and browns in compost?",
+        "What should I add to compost?",
+        "compost me kaunsi cheezein daalein",
+        "কম্পোস্টে কী দেব",
+        "what can go in compost"
+      ],
+      "answer": {
+        "en": "Compost needs a mix of 'greens' and 'browns'. Greens (nitrogen-rich, wet) add moisture: fruit and vegetable peels, used tea and coffee powder, leftover cooked food, green garden trimmings, used flowers. Browns (carbon-rich, dry) soak up extra moisture: dry leaves, cocopeat, straw, sawdust or paper, twigs, crushed cardboard."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 18,
+          "quotes": [
+            "the carbon-rich content (C) i.e. browns and the nitrogen-rich content (N) i.e. greens",
+            "Browns reduce excessive moisture and provide carbon content to the compost.",
+            "Greens provide moisture and nitrogen content required in the compost pile.",
+            "1. Dry leaves (60:1)",
+            "6. Crushed cardboard (350:1)",
+            "1. Fruit including peels (35:1)",
+            "3. Used coffee and tea powder (20:1)",
+            "4. Leftover cooked food (20:1)"
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "compost_moisture_check",
+      "topic": "composting",
+      "questions": [
+        "How wet should compost be?",
+        "How do I check compost moisture?",
+        "compost kitna geela hona chahiye",
+        "কম্পোস্ট কতটা ভেজা থাকবে"
+      ],
+      "answer": {
+        "en": "Squeeze a handful of the compost pile: one or two drops of water should come out. That means it is neither too dry nor too wet (about 55-65% moisture)."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 18,
+          "quotes": [
+            "The right moisture content for the compost pile is around 55-65%. To test this, if a handful of organic waste pile is squeezed, one to two drops of water may ooze out."
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "compost_accelerator",
+      "topic": "composting",
+      "questions": [
+        "How can I make compost faster?",
+        "What is a compost accelerator?",
+        "compost jaldi kaise bane",
+        "কম্পোস্ট তাড়াতাড়ি কীভাবে হবে"
+      ],
+      "answer": {
+        "en": "Add microbes to speed up composting. They are found in cow dung, buttermilk or curd, and old compost and soil (microbial cocopeat blocks and solutions are also sold in the market)."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 19,
+          "quotes": [
+            "it is always good to accelerate the decomposition process using microbes under controlled conditions",
+            "1. Cow dung",
+            "2. Buttermilk / Curd",
+            "3. Old compost and soil"
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "compost_safety",
+      "topic": "composting",
+      "questions": [
+        "Is composting safe?",
+        "Do I need gloves for composting?",
+        "compost karte waqt kya safety rakhein"
+      ],
+      "answer": {
+        "en": "Wear gloves while handling organic waste, and a mask while turning the compost."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 19,
+          "quotes": [
+            "Please do remember to use gloves while handling organic waste and a mask while turning the compost batch"
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "compost_small_flat",
+      "topic": "composting",
+      "questions": [
+        "How can I compost in a flat without a garden?",
+        "composting in apartment balcony",
+        "flat me compost kaise karein",
+        "ফ্ল্যাটে কম্পোস্ট কীভাবে করব"
+      ],
+      "answer": {
+        "en": "Earthen pot composting suits flats and houses without a garden. It needs at least two pots; stacked pots take about 2 square feet. It costs roughly ₹1000-₹3000 depending on the size of the pots."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 22,
+          "quotes": [
+            "Pot composting is one of the natural composting method that can be used at home, especially apartments and houses that have no gardens / land.",
+            "Pot composting requires at least two or more pots"
+          ]
+        },
+        {
+          "doc": "owm_home",
+          "pdf_page": 23,
+          "quotes": [
+            "Stacked pots: 2 square feet"
+          ]
+        },
+        {
+          "doc": "owm_home",
+          "pdf_page": 25,
+          "quotes": [
+            "`1000 - `3000"
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "pot_composting_steps",
+      "topic": "composting",
+      "questions": [
+        "How do I do pot composting?",
+        "steps for composting in a pot",
+        "matke me compost kaise banaye",
+        "মাটির পাত্রে কম্পোস্ট কীভাবে করব",
+        "how to make compost at home",
+        "how to start composting"
+      ],
+      "answer": {
+        "en": "1) Put browns at the bottom of the pot. 2) Chop food waste to 3-4 cm and drain off liquids like curry or water. 3) Layer the food with browns (at least half as much browns as food). 4) Cover with a lid or cardboard to keep fruit flies away. 5) Turn the pile every 4-5 days. A 20-litre pot fills in about 20-30 days at 1-1.5 kg a day; then start the second pot."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 24,
+          "quotes": [
+            "food particles should not be larger than 3-4 cms",
+            "Liquids from the food such as curry and / or water should be drained out."
+          ]
+        },
+        {
+          "doc": "owm_home",
+          "pdf_page": 25,
+          "quotes": [
+            "Browns should be at least half of the food waste",
+            "cover the pot with a lid or put a cardboard sheet to prevent fruit flies",
+            "Turn the pile once every 4-5 days.",
+            "The organic waste in the first pot is likely to get filled in 20-30 days assuming a 20 liter pot is used and 1-1.5 kgs of waste is added per day."
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "drum_composting_apartments",
+      "topic": "composting",
+      "questions": [
+        "Composting for an apartment building",
+        "drum composting for society",
+        "society me compost kaise karein",
+        "আবাসনে একসাথে কম্পোস্ট"
+      ],
+      "answer": {
+        "en": "Drum composting handles larger amounts and can serve an apartment community of 7-10 households by adding more drums. The closed drum keeps rodents out. The waste must be turned every day. It costs roughly ₹5000-₹10000."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 28,
+          "quotes": [
+            "can be scaled easily for a community (generally apartments) that has 7-10 households by increasing the number of drums",
+            "the organic waste and compost is better protected from rodents"
+          ]
+        },
+        {
+          "doc": "owm_home",
+          "pdf_page": 30,
+          "quotes": [
+            "Waste has to be turned in the drum every day",
+            "`5000 - `10000"
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "pipe_composting",
+      "topic": "composting",
+      "questions": [
+        "What is pipe composting?",
+        "cheapest way to compost at home",
+        "sabse sasta compost tarika",
+        "সবচেয়ে সস্তা কম্পোস্ট পদ্ধতি"
+      ],
+      "answer": {
+        "en": "Pipe composting is one of the simplest and cheapest methods for small households (about ₹2000). PVC pipes with holes are fixed in the soil or a large pot; one pipe fills in about 2 weeks. It does not work in very sandy or rocky ground."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 34,
+          "quotes": [
+            "Pipe composting is one of the simplest and cheapest composting methods for small households."
+          ]
+        },
+        {
+          "doc": "owm_home",
+          "pdf_page": 37,
+          "quotes": [
+            "Generally it may take upto 2 weeks to fill one pipe.",
+            "Pipe composting will not work if the soil is too loose (sandy) or if the ground is too rocky",
+            "`2000"
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "vermicomposting_basics",
+      "topic": "composting",
+      "questions": [
+        "What is vermicomposting?",
+        "composting with earthworms",
+        "kenchua khad kaise banaye",
+        "কেঁচো সার কীভাবে বানাব"
+      ],
+      "answer": {
+        "en": "In vermicomposting, earthworms turn organic waste into black, nutrient-rich compost. It takes about 40-60 days. Earthworms cost about ₹1000 per kg from a local nursery."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 40,
+          "quotes": [
+            "Vermicomposting is a process in which earthworms convert organic waste into black, nutrient-rich compost."
+          ]
+        },
+        {
+          "doc": "owm_home",
+          "pdf_page": 14,
+          "quotes": [
+            "Vermicomposting process takes about 40-60 days depending on size of units and amount of worms feeding on food."
+          ]
+        },
+        {
+          "doc": "owm_home",
+          "pdf_page": 45,
+          "quotes": [
+            "Earthworms `1000/KG (from local nursery)"
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "vermicomposting_avoid",
+      "topic": "composting",
+      "questions": [
+        "What should not go into vermicompost?",
+        "what not to feed earthworms",
+        "kenchua ko kya nahi dena",
+        "কেঁচোকে কী খাওয়াব না"
+      ],
+      "answer": {
+        "en": "Do not give earthworms non-vegetarian, oily, salty or spicy food, onion, garlic or citrus fruits; these can harm them. Do not add too much water either, or the unit will start to smell."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 43,
+          "quotes": [
+            "Avoid non vegetarian, oily, salty and spicy food, onion, garlic, citrus fruits because they can harm the earth worms."
+          ]
+        },
+        {
+          "doc": "owm_home",
+          "pdf_page": 46,
+          "quotes": [
+            "Don’t add excessive water because the unit will start smelling."
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "dry_leaves_compost",
+      "topic": "composting",
+      "questions": [
+        "What do I do with dry leaves?",
+        "Can I burn dry leaves?",
+        "sukhe patte ka kya karein",
+        "শুকনো পাতা কী করব"
+      ],
+      "answer": {
+        "en": "Dry leaves can be turned into nutrient-rich garden soil in a leaf composter (a wire-mesh cylinder, about ₹5000). Compost or mulch can be taken out from the bottom after about 90 days. Keep the composter away from heat or fire, because leaves catch fire easily."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 48,
+          "quotes": [
+            "Leaf composting is an excellent way to create a nutrient rich garden soil from leaf litter"
+          ]
+        },
+        {
+          "doc": "owm_home",
+          "pdf_page": 51,
+          "quotes": [
+            "You can take out the prepared mulch from bottom gate after 90 days.",
+            "`5000"
+          ]
+        },
+        {
+          "doc": "owm_home",
+          "pdf_page": 52,
+          "quotes": [
+            "Do not place the container near heat or fire sources since leaves can easily catch fire."
+          ]
+        }
+      ],
+      "notes": "The guidebook does not state a rule on burning leaves. A 'do not burn' answer needs the SWM Rules 2026 or local bye-laws.",
+      "status": "draft",
+      "waste_category": "garden"
+    },
+    {
+      "id": "compost_chop_drain",
+      "topic": "composting_faq",
+      "questions": [
+        "Should I cut kitchen waste before composting?",
+        "Do I need to drain liquid from food waste?",
+        "kachra kaat ke daalna hai kya"
+      ],
+      "answer": {
+        "en": "Yes. Chop it into small pieces (3-4 cm) so it breaks down faster, and drain off liquid so the compost does not get too wet."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 54,
+          "quotes": [
+            "Chopping organic waste into small pieces (i.e., 3-4 cms), increases surface area and accelerates the decomposition process while draining liquid from the waste ensures that the compost pile is not too wet."
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "compost_too_wet",
+      "topic": "composting_faq",
+      "questions": [
+        "My compost is too wet",
+        "too much moisture in compost",
+        "compost bahut geela ho gaya",
+        "কম্পোস্ট খুব ভিজে গেছে"
+      ],
+      "answer": {
+        "en": "Add browns (such as dry leaves) to soak up the extra moisture, and turn the pile at least once every 4 days for air."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 54,
+          "quotes": [
+            "Adding browns in the compost pile will ensure that excess moisture is absorbed. Also, turn the pile regularly (at least once in 4 days) for proper aeration."
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "compost_meat_dairy",
+      "topic": "composting_faq",
+      "questions": [
+        "Can I compost meat?",
+        "Can I put dairy in compost?",
+        "chicken fish waste compost me daal sakte hain",
+        "মাছ মাংস কম্পোস্টে দেওয়া যায়",
+        "can I put chicken bones in compost",
+        "can I compost bones",
+        "non veg waste in compost"
+      ],
+      "answer": {
+        "en": "Do not put raw meat in a home compost: it smells, attracts pests and rodents and can carry germs. Cooked meat can go in small amounts, mixed with browns and turned regularly. Dairy items (cheese, butter, paneer) only in small amounts, in larger bins, with plenty of browns."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 54,
+          "quotes": [
+            "Raw meat should not be put into a home compost pile because it can smell, attract pests and rodents and potentially harbour pathogens.",
+            "Cooked meat can be put in the compost in small quantities but it should be mixed with browns and turned regularly.",
+            "You can add them in small quantities in the compost pile",
+            "Dairy items should be put only in larger compost bins"
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "compost_citrus",
+      "topic": "composting_faq",
+      "questions": [
+        "Can I compost lemon and orange peels?",
+        "citrus peels in compost",
+        "nimbu ka chilka compost me",
+        "লেবুর খোসা কম্পোস্টে",
+        "orange peel in compost"
+      ],
+      "answer": {
+        "en": "Yes, but limit citrus peels because they are acidic. When adding a larger amount, also add a teaspoon of baking soda."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 54,
+          "quotes": [
+            "you can limit the quantity of citrus fruit in the compost pile and / or add a teaspoon of baking soda whenever larger quantities of these types of food are added in the compost bin."
+          ]
+        }
+      ],
+      "notes": "For vermicomposting the guidebook says to avoid citrus completely (see vermicomposting_avoid).",
+      "status": "draft"
+    },
+    {
+      "id": "compost_pet_faeces",
+      "topic": "composting_faq",
+      "questions": [
+        "Can I compost dog poop?",
+        "pet waste in compost",
+        "kutte ki potty compost me",
+        "পোষ্যের মল কম্পোস্টে"
+      ],
+      "answer": {
+        "en": "No. Pet faeces can contain bacteria, viruses and parasites harmful to people, so it should not go into the compost."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 54,
+          "quotes": [
+            "it can also contain bacteria, virus, pathogens and parasites harmful to humans",
+            "Therefore, it should not be put into the compost pile."
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "compost_hard_items",
+      "topic": "composting_faq",
+      "questions": [
+        "Can I compost eggshells?",
+        "Can I compost coconut husk?",
+        "anda ka chilka compost",
+        "ডিমের খোসা কম্পোস্ট"
+      ],
+      "answer": {
+        "en": "Eggshells: dry them in the open, crush them, then add. Coconut fibre: soak in water for a day, then add. Hard items such as mango seeds, corn cobs and bones that are only partly composted can go into the next cycle; they may need 3-4 cycles."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 55,
+          "quotes": [
+            "Eggshells should be left in the open for drying and then crushed and added in the compost pile.",
+            "Coconut fibre has to be soaked in water for a day and then added to the compost pile",
+            "may require 3-4 composting cycles to fully compost"
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "compost_fungus",
+      "topic": "composting_faq",
+      "questions": [
+        "There is fungus on my compost",
+        "white mould on compost",
+        "compost me fungus",
+        "কম্পোস্টে ছত্রাক"
+      ],
+      "answer": {
+        "en": "White fungus is normal and shows the compost is working. If the pile is smelly, slimy or mushy, it has too much water and too little air: add browns and turn it well. Wear a mask and gloves when turning compost with mould."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 55,
+          "quotes": [
+            "White fungus is nothing to be worried about and is a sign that your composting process is working well.",
+            "if your compost pile is smelly, slimy / mushy, then it could be a sign of too much water and limited air in compost bin. In such cases, add browns to your compost and turn the pile well.",
+            "please wear a mask and use hand gloves while turning compost that has fungus / moulds on them"
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "compost_fruit_flies",
+      "topic": "composting_faq",
+      "questions": [
+        "Fruit flies around my compost",
+        "flies in compost bin",
+        "compost pe makkhi",
+        "কম্পোস্টে মাছি",
+        "flies on compost bin",
+        "how to stop flies in compost"
+      ],
+      "answer": {
+        "en": "Keep the container covered with a lid, mosquito net or cotton cloth, and always cover the top of the pile with browns. You can also put 4-5 pieces of camphor on the container."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 55,
+          "quotes": [
+            "Always cover the container with a lid, mosquito net or a cotton cloth.",
+            "Always layer the top of the compost pile with browns",
+            "Add four to five pieces of camphor and keep it on the container."
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "compost_maggots",
+      "topic": "composting_faq",
+      "questions": [
+        "There are maggots in my compost",
+        "worms in compost bin",
+        "compost me keede",
+        "কম্পোস্টে পোকা"
+      ],
+      "answer": {
+        "en": "Maggots are normal and help composting. To reduce them: chop the waste small and turn the pile, always layer waste with browns, do not let the pile get too wet, and add an accelerator so the pile heats up (most maggots die above 45°C)."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 55,
+          "quotes": [
+            "Maggots are there in all compost piles and great for the composting process",
+            "Most maggots die above 45°C.",
+            "Cut organic waste into small pieces and turn the pile well.",
+            "Don’t get your compost pile too wet."
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "compost_smell",
+      "topic": "composting_faq",
+      "questions": [
+        "My compost smells bad",
+        "how to stop compost odour",
+        "compost se badbu aa rahi hai",
+        "কম্পোস্ট থেকে গন্ধ বেরোচ্ছে",
+        "compost is smelling",
+        "smelly compost",
+        "কম্পোস্টে গন্ধ"
+      ],
+      "answer": {
+        "en": "A bad smell means the compost is not getting enough air. Do not press the pile down, turn it often, and keep the right mix of greens and browns."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 56,
+          "quotes": [
+            "Compost batch typically odour bad due to anaerobic conditions.",
+            "Turn the pile frequently.",
+            "it is important that appropriate C:N ratio is maintained while feeding organic waste into the container"
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "compost_irregular_use",
+      "topic": "composting_faq",
+      "questions": [
+        "I travel often, can I still compost?",
+        "We don't make food waste every day",
+        "roz kachra nahi banta to compost ho sakta hai"
+      ],
+      "answer": {
+        "en": "Yes, with ordinary (aerobic) composting, as long as you keep the moisture and greens-browns balance right and turn the pile regularly. Vermicomposting and biogas need waste regularly, because the worms and microbes need feeding."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 56,
+          "quotes": [
+            "Aerobic composting units can handle infrequent inputs of organic waste as long as C:N ratio and moisture are maintained, and the waste pile is turned regularly.",
+            "Biogas unit and vermicomposting will need regular input of organic waste"
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "compost_ready",
+      "topic": "composting_faq",
+      "questions": [
+        "How do I know my compost is ready?",
+        "how long does compost take",
+        "compost kab taiyar hota hai",
+        "কম্পোস্ট কখন তৈরি হয়",
+        "how many days for compost to be ready",
+        "compost ready in how many days"
+      ],
+      "answer": {
+        "en": "Compost is usually ready in about 60 days. Ready compost is dark brown to black, crumbly, smells like moist soil, and has shrunk to about half the original volume."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 56,
+          "quotes": [
+            "Compost is typically ready in 60 days under aerobic and vermicomposting techniques.",
+            "There will be a 40-50% reduction in volume",
+            "The compost colour should vary between dark brown to black.",
+            "Fully done compost smells like moist soil.",
+            "Compost has a wonderful crumbly texture."
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "compost_after_ready",
+      "topic": "composting_faq",
+      "questions": [
+        "What to do with compost after it is ready?",
+        "how to use compost",
+        "taiyar compost ka use kaise karein",
+        "তৈরি কম্পোস্ট কী করব",
+        "how to use compost for plants"
+      ],
+      "answer": {
+        "en": "Take it out and dry it in the shade for 10-12 hours, then store it in a bag or bin in a cool, dry place. Use it for your garden or plants, give it to neighbours, spread it in parks or common gardens, or add some to the next batch to speed it up."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 56,
+          "quotes": [
+            "Compost should be taken out of the container and dried in shade for 10-12 hours.",
+            "stored in a cool dry place in a bag, sack or bin",
+            "Distributed to friends and neighbours to promote organic waste recycling.",
+            "Reused back in the next composting cycle as an accelerator."
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "compost_leachate",
+      "topic": "composting_faq",
+      "questions": [
+        "What do I do with compost liquid?",
+        "What is leachate?",
+        "compost ka paani",
+        "কম্পোস্টের জল কী করব"
+      ],
+      "answer": {
+        "en": "The liquid (leachate) is rich in nutrients but strong. Mix 1 part leachate with at least 3 parts water before using it for trees and plants."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 56,
+          "quotes": [
+            "it will need to be diluted with water in the ratio of at least 1:3 (1 part leachate: 3 parts water) before it is used as manure for trees and plants."
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "plastic_carry_bag_thickness",
+      "topic": "plastic",
+      "questions": [
+        "What is the allowed plastic bag thickness?",
+        "Are thin plastic bags banned?",
+        "polythene kitne micron ka allowed hai",
+        "পাতলা প্লাস্টিক ব্যাগ নিষিদ্ধ"
+      ],
+      "answer": {
+        "en": "Plastic carry bags must be at least 120 microns thick from 31 December 2022 (75 microns from 30 September 2021). Non-woven plastic carry bags must be at least 60 GSM."
+      },
+      "sources": [
+        {
+          "doc": "pwm_2021",
+          "pdf_page": 1,
+          "quotes": [
+            "seventy five microns in thickness with effect from the 30th September, 2021and one hundred and twenty (120) microns in thickness with effect from the 31st December, 2022"
+          ]
+        },
+        {
+          "doc": "pwm_2021",
+          "pdf_page": 2,
+          "quotes": [
+            "non-woven plastic carry bag shall not be less than 60 Gram Per Square Meter (GSM)"
+          ]
+        }
+      ],
+      "notes": "Check later amendments before approving.",
+      "status": "draft"
+    },
+    {
+      "id": "plastic_banned_items",
+      "topic": "plastic",
+      "questions": [
+        "Which single-use plastic items are banned?",
+        "Is plastic straw banned?",
+        "kaun sa plastic ban hai",
+        "কোন প্লাস্টিক নিষিদ্ধ",
+        "plastic ban",
+        "is plastic cutlery banned"
+      ],
+      "answer": {
+        "en": "Since 1 July 2022, these single-use plastic items are banned (making, selling and using): ear buds with plastic sticks, plastic balloon sticks, plastic flags, candy and ice-cream sticks, thermocol decoration; plastic plates, cups, glasses, forks, spoons, knives, straws, trays, stirrers; wrapping film around sweet boxes, invitation cards and cigarette packets; plastic or PVC banners under 100 microns. The cutlery and packaging items are allowed if made of compostable plastic."
+      },
+      "sources": [
+        {
+          "doc": "pwm_2021",
+          "pdf_page": 2,
+          "quotes": [
+            "shall be prohibited with effect from the 1st July, 2022",
+            "ear buds with plastic sticks, plastic sticks for balloons, plastic flags, candy sticks, ice-cream sticks, polystyrene [Thermocol] for decoration",
+            "plates, cups, glasses, cutlery such as forks, spoons, knives, straw, trays, wrapping or packing films around sweet boxes, invitation cards, and cigarette packets, plastic or PVC banners less than 100 micron, stirrers",
+            "The provisions of sub-rule (2) (b) shall not apply to commodities made of compostable plastic."
+          ]
+        }
+      ],
+      "notes": "Check later amendments before approving.",
+      "status": "draft"
+    }
+  ]
+}

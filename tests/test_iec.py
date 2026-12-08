@@ -9,11 +9,6 @@ from app.questions import QUESTIONS
 from tests.benchmark_cases import CASES
 
 
-@pytest.fixture(autouse=True)
-def dummy_mode(monkeypatch):
-    monkeypatch.setenv("USE_DUMMY_DATA", "true")
-
-
 def say(message, state=None, lang=None):
     return asyncio.run(chat.process_chat(message, state=state, lang=lang))
 
@@ -54,14 +49,26 @@ def test_item_answer_has_bin_why_how_and_source():
     lines = reply["answer"].splitlines()
     assert lines[0] == "🔋 Used battery → 🔴 Red bin (hazardous waste)"
     assert any(l.startswith("Why: ") for l in lines) and any(l.startswith("How: ") for l in lines)
-    assert lines[-1].startswith("Source: SWM Rules 2016, Rule 3(1)(17)")
+    assert "Source" not in reply["answer"]  # not shown to citizens, kept for review:
+    assert reply["source"].startswith("Source: SWM Rules 2016, Rule 3(1)(17)")
     assert reply["sample_content"] is True and "not yet approved" in reply["note"]
     assert reply["suggestions"] == [iec.QUIZ_START]
 
 
-def test_e_waste_goes_in_no_bin():
+def test_e_waste_goes_in_the_red_bin():
     answer = iec.answer("where do i throw my old charger")["answer"]
-    assert "Not in any household bin: an e-waste collection centre" in answer
+    assert answer.splitlines()[0].endswith("→ 🔴 Red bin (hazardous waste)")
+    assert "household bin" not in answer
+
+
+def test_rubble_goes_in_the_blue_bin():
+    assert iec.answer("where do i throw bricks")["answer"].splitlines()[0].endswith("→ 🔵 Blue bin (dry waste)")
+
+
+def test_every_category_uses_one_of_the_four_bins():
+    cat = iec.catalogue()
+    assert set(cat["bins"]) == {"green", "blue", "red", "yellow"}
+    assert {k: c.get("bin") for k, c in cat["categories"].items() if c.get("bin") not in cat["bins"]} == {}
 
 
 def test_sanitary_waste_is_wrapped():
@@ -69,9 +76,9 @@ def test_sanitary_waste_is_wrapped():
 
 
 def test_banned_plastic_says_so_with_its_rule():
-    answer = iec.answer("where do i throw a plastic straw")["answer"]
-    assert "banned from 1 July 2022" in answer
-    assert "Plastic Waste (Amendment) Rules 2021, Rule 4(2)" in answer
+    reply = iec.answer("where do i throw a plastic straw")
+    assert "banned from 1 July 2022" in reply["answer"]
+    assert "Plastic Waste (Amendment) Rules 2021, Rule 4(2)" in reply["source"]
 
 
 def test_item_tip_is_shown():

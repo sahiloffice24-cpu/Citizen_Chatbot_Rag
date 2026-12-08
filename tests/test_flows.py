@@ -1,7 +1,8 @@
 """Registration conversations: register a complaint, register as a blood donor.
 
-Dummy mode throughout, except where live mode is the point of the test. No test ever
-reaches a real submit API: that would file a real complaint.
+A made-up logged-in citizen and a fake submit API (tests/fake_api.py) throughout, except
+where no login or submitting switched off is the point of the test. No test ever reaches
+a real submit API: that would file a real complaint.
 """
 import asyncio
 import time
@@ -10,13 +11,13 @@ from datetime import date, timedelta
 import pytest
 
 from app import chat, flows
+from tests import fake_api
 
 PHOTO = ("problem.jpg", b"\xff\xd8\xff fake jpeg", "image/jpeg")
 
 
 @pytest.fixture(autouse=True)
-def dummy_mode(monkeypatch):
-    monkeypatch.setenv("USE_DUMMY_DATA", "true")
+def citizen_and_submit(logged_in, fake_submit):
     flows._submitted.clear()
 
 
@@ -54,7 +55,7 @@ def test_full_complaint_with_photo():
         "Submit with photo", photo_on="Submit with photo")
     assert "Complaint number: SWM" in done["answer"] and "photo was attached" in done["answer"]
     assert "state" not in done
-    form = done["request_preview"]
+    form = fake_api.SENT[-1]["form"]
     assert form["ComplaintTypeId"] == 101           # the API document's "Waste not collected"
     assert form["Landmark"] == "near the temple"
     assert form["MobileNo"] == "9000000001"         # from the profile, not from the chat
@@ -75,9 +76,9 @@ def test_description_then_landmark_then_submit():
     replies = conversation("register a complaint", "Drainage", "Blocked drain",
                            "water everywhere on the road", "Skip", "Submit without photo")
     done = replies[-1]
-    assert done["request_preview"]["Description"] == "water everywhere on the road"
-    assert done["request_preview"]["ComplaintTypeId"] == 401
-    assert done["request_preview"]["Landmark"] == ""
+    assert fake_api.SENT[-1]["form"]["Description"] == "water everywhere on the road"
+    assert fake_api.SENT[-1]["form"]["ComplaintTypeId"] == 401
+    assert fake_api.SENT[-1]["form"]["Landmark"] == ""
 
 
 def test_submit_with_photo_but_no_photo_asks_again():
@@ -117,15 +118,15 @@ def test_expired_state_is_rejected(monkeypatch):
 
 def test_live_mode_without_login_submits_nothing(monkeypatch):
     """No login: the complaint buttons still work, but Submit asks for login and sends nothing."""
-    monkeypatch.setenv("USE_DUMMY_DATA", "false")
 
     async def must_not_call(*args, **kwargs):
         raise AssertionError("no API may be called")
 
     async def types():
-        from app.mock_data import mock_response
+        from tests.fake_api import response as mock_response
         return mock_response("grievance_types"), False
 
+    monkeypatch.setattr(chat, "citizen_profile", lambda: None)  # not logged in
     monkeypatch.setattr(chat, "submit_api", must_not_call)
     monkeypatch.setattr(chat, "call_api", must_not_call)
     monkeypatch.setattr(chat, "_grievance_types", types)
@@ -140,7 +141,6 @@ def test_live_mode_without_login_submits_nothing(monkeypatch):
 def test_complaint_buttons_use_the_api_document_types_when_live_api_fails(monkeypatch):
     """No Grievance API key yet (HTTP 401): the types from the API document are offered."""
     import httpx
-    monkeypatch.setenv("USE_DUMMY_DATA", "false")
 
     async def unauthorized(*args, **kwargs):
         request = httpx.Request("GET", "https://example.test")
@@ -154,14 +154,14 @@ def test_complaint_buttons_use_the_api_document_types_when_live_api_fails(monkey
 
 
 def test_live_submit_is_off_unless_allowed(monkeypatch):
-    """Even with a logged-in citizen, live mode submits nothing without ALLOW_LIVE_SUBMIT."""
+    """Even with a logged-in citizen, nothing is submitted without ALLOW_LIVE_SUBMIT."""
+    monkeypatch.setenv("ALLOW_LIVE_SUBMIT", "false")
     replies = conversation("Register a complaint: the drain is blocked", "Skip")
     state = replies[-1]["state"]
-    monkeypatch.setenv("USE_DUMMY_DATA", "false")
     monkeypatch.setattr(chat, "citizen_profile", lambda: {"name": "Test User", "mobile": "9000000002"})
 
     async def types():
-        from app.mock_data import mock_response
+        from tests.fake_api import response as mock_response
         return mock_response("grievance_types"), False
 
     async def must_not_call(*args, **kwargs):
@@ -171,13 +171,14 @@ def test_live_submit_is_off_unless_allowed(monkeypatch):
     monkeypatch.setattr(chat, "submit_api", must_not_call)
     result = say("Submit without photo", state)
     assert "switched off" in result["answer"]
+    assert result["request_preview"]["Description"]  # what would have been sent, for checking
 
 
 # ---------- blood donor ----------
 
 def test_blood_donor_registration():
     *_, done = conversation("I want to register as a blood donor", "O+", "Never donated", "Register")
-    body = done["request_preview"]
+    body = fake_api.SENT[-1]["json"]
     assert body["BD_BGType"] == "O+" and body["BD_LastBD_Date"] == ""
     assert body["BD_Gender"] == "Male" and body["BD_Mobile_No"] == "9000000001"
     assert body["walletId"]
@@ -236,7 +237,7 @@ def test_question_about_complaint_types_does_not_start_registration():
 def test_blood_donor_confirm_needs_the_register_button(reply):
     *_, last = conversation("I want to register as a blood donor", "O+", "Never donated", reply)
     assert last["answer_guide"] == "flow:blood_donor:confirm"  # asked again, nothing registered
-    assert "request_preview" not in last and not flows._submitted
+    assert not fake_api.SENT and not flows._submitted
 
 
 @pytest.mark.parametrize("reply", ["register", "  REGISTER ", "1", "নিবন্ধন করুন", "पंजीकरण करें"])

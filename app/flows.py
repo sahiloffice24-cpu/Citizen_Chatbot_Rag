@@ -346,17 +346,6 @@ def grievance_form(state: dict, profile: dict) -> dict:
     }
 
 
-def dummy_grievance_response() -> dict:
-    """Shaped like the API document's successful response; the numbers are made up."""
-    now = datetime.now()
-    return {
-        "code": 200, "status": "Success",
-        "message": "Complaint submitted successfully. Your grievance will be resolved within 24 Hours.",
-        "data": {"complaintId": int(now.timestamp()) % 100000, "complaintNo": "SWM" + now.strftime("%Y%m%d%H%M%S%f")[:17],
-                 "currentLevel": "ULB", "dueDate": (now + timedelta(hours=24)).isoformat(timespec="seconds")},
-    }
-
-
 def grievance_done(response: dict, with_photo: bool) -> str:
     data = response.get("data") or {}
     number = data.get("complaintNo") or data.get("complaintId") or "(number not returned)"
@@ -491,10 +480,6 @@ def blood_donor_body(state: dict, profile: dict) -> dict:
         "BD_LastBD_Date": state["last"] or "", "BD_Mobile_No": profile.get("mobile", ""),
         "BD_Name": profile.get("name", ""), "walletId": profile.get("walletId", ""),
     }
-
-
-def dummy_blood_donor_response() -> dict:
-    return {"code": 200, "status": "Success", "message": "Blood Donor Registration Successfully Done"}
 
 
 def blood_donor_done(state: dict) -> str:

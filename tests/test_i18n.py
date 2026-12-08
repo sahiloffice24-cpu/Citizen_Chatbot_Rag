@@ -15,11 +15,6 @@ DEVANAGARI = re.compile(r"[ऀ-ॿ]")
 ROOT = Path(__file__).resolve().parent.parent
 
 
-@pytest.fixture(autouse=True)
-def dummy_mode(monkeypatch):
-    monkeypatch.setenv("USE_DUMMY_DATA", "true")
-
-
 def say(message, lang=None, state=None):
     return asyncio.run(chat.process_chat(message, state=state, lang=lang))
 
@@ -30,7 +25,7 @@ def test_bengali_question_gets_a_bengali_answer():
     assert BENGALI.search(result["answer"])
 
 
-def test_hindi_question_gets_a_hindi_answer():
+def test_hindi_question_gets_a_hindi_answer(logged_in):
     result = say("मेरी शिकायत की स्थिति")
     assert result["lang"] == "hi" and result["answer_guide"] == "complaint_status"
     assert DEVANAGARI.search(result["answer"])
@@ -69,7 +64,7 @@ def test_registration_buttons_show_bengali_but_send_english():
     assert second["answer_guide"] == "flow:grievance:issue"
 
 
-def test_whole_blood_registration_in_hindi():
+def test_whole_blood_registration_in_hindi(logged_in, fake_submit):
     state, last = None, None
     for message in ("I want to register as a blood donor", "O+", "कभी नहीं", "Register"):
         last = say(message, lang="hi", state=state)

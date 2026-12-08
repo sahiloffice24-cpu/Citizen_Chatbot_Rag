@@ -15,7 +15,6 @@ PROFILE = {"code": 200, "status": "Success", "message": "Citizen Details Found",
 
 @pytest.fixture(autouse=True)
 def live_with_test_citizen(monkeypatch):
-    monkeypatch.setenv("USE_DUMMY_DATA", "false")
     monkeypatch.setenv("TEST_CITIZEN_ID", "42")
     monkeypatch.setenv("TEST_WALLET_ID", "W-42")
     flows._submitted.clear()
@@ -25,7 +24,7 @@ def live_with_test_citizen(monkeypatch):
         calls.append((name, params))
         if name == "citizen_details":
             return PROFILE
-        from app.mock_data import mock_response
+        from tests.fake_api import response as mock_response
         return mock_response(name)
 
     monkeypatch.setattr(test_login, "call_api", fake_call_api)

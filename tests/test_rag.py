@@ -1,16 +1,12 @@
-"""Tests for the dummy API data and the RAG answer layer."""
+"""Tests for the RAG answer layer. API responses come from tests/fixtures/api (tests only)."""
 import asyncio
 
 import pytest
 
 from app import chat, rag
-from app.mock_data import mock_response
+from app.api_registry import APIS
 from app.questions import QUESTIONS
-
-
-@pytest.fixture(autouse=True)
-def dummy_mode(monkeypatch):
-    monkeypatch.setenv("USE_DUMMY_DATA", "true")
+from tests.fake_api import response as mock_response
 
 
 def ask(message, lat=None, lon=None):
@@ -18,16 +14,15 @@ def ask(message, lat=None, lon=None):
 
 
 @pytest.mark.parametrize("question", [q["question"] for q in QUESTIONS])
-def test_every_question_has_dummy_data_and_a_guide(question):
+def test_every_question_has_an_answer_and_a_guide(logged_in, question):
     result = ask(question)
-    assert result["dummy_data"] is True
     assert result["answer_guide"]
     assert result["answer"] and result["answer"] != rag.NO_DATA
 
 
-def test_every_api_has_a_dummy_file_and_a_guide():
+def test_every_api_has_a_test_fixture_and_a_guide():
     guided = {g["api"] for g in rag.load_guides()}
-    for api in {q["api"] for q in QUESTIONS}:
+    for api in {q["api"] for q in QUESTIONS if APIS[q["api"]]["path"]}:  # placeholders call nothing
         assert mock_response(api) is not None, api
         assert api in guided, api
 
@@ -43,7 +38,7 @@ def test_every_api_has_a_dummy_file_and_a_guide():
     ("Find O+ donors", "blood_donors_group"),
     ("Show registered blood donors.", "blood_donors_all"),
 ])
-def test_retrieval_picks_the_right_guide(message, guide):
+def test_retrieval_picks_the_right_guide(logged_in, message, guide):
     assert ask(message)["answer_guide"] == guide
 
 
@@ -64,23 +59,21 @@ def test_nearest_toilets_sorted_by_distance():
 
 
 def test_nearest_toilets_without_location_says_so():
-    """Live behaviour (no dummy home location): ask the citizen to share their location."""
+    """No location shared: ask the citizen to share it."""
     message = "Where is the nearest public toilet?"
     guide = rag.retrieve("toilets", message)
     answer = rag.render("toilets", mock_response("toilets"), message, None, guide)["answer"]
     assert "location is not available" in answer
 
 
-def test_pending_only_hides_resolved():
+def test_pending_only_hides_resolved(logged_in):
     answer = ask("Is my complaint still pending?")["answer"]
     assert "In Progress" in answer and "Resolved" not in answer
 
 
-def test_live_mode_still_does_not_call_status_without_login(monkeypatch):
-    monkeypatch.setenv("USE_DUMMY_DATA", "false")
+def test_status_is_not_called_without_login():
     result = ask("What is my complaint status?")
     assert "not called" in result["answer"]
-    assert "dummy_data" not in result
 
 
 # Differently-worded questions: synonyms, typos, Hinglish. Add a line when a
@@ -236,7 +229,6 @@ def test_greeting_with_a_question_still_answers_the_question():
 
 
 def test_unsupported_feature_replies_without_calling_an_api(monkeypatch):
-    monkeypatch.setenv("USE_DUMMY_DATA", "false")
     result = ask("pay my property tax")
     assert result["answer_guide"] == "payments"
     assert "api_used" not in result and "can't" in result["answer"]
@@ -442,22 +434,7 @@ def test_collection_questions(message, guide):
     assert chat.understand(message)[1]["id"] == guide
 
 
-def test_last_collection_from_placeholder_dummy_data():
-    result = ask("when was my garbage last collected")
-    assert result["answer_guide"] == "collection_latest"
-    assert "29-11-2026" in result["answer"] and "28-11-2026" not in result["answer"]
-    assert "Placeholder data" in result["note"]
-    assert "placeholder" in result["api_used"]
-
-
-def test_collection_history_lists_every_day_including_missed():
-    answer = ask("show my garbage collection history")["answer"]
-    assert answer.count("-11-2026") == 5
-    assert "Not collected – House was locked" in answer
-
-
-def test_collection_history_in_live_mode_calls_nothing(monkeypatch):
-    monkeypatch.setenv("USE_DUMMY_DATA", "false")
+def test_collection_history_calls_nothing_until_the_api_exists(monkeypatch):
 
     async def must_not_call(*args, **kwargs):
         raise AssertionError("placeholder API must not be called")
@@ -488,7 +465,6 @@ def test_documented_submit_features_point_to_the_app(message, guide):
 
 
 def test_submit_features_never_call_an_api(monkeypatch):
-    monkeypatch.setenv("USE_DUMMY_DATA", "false")
     for message in ("I want to register as a blood donor", "toilet feedback", "I have an idea for my city"):
         result = ask(message)
         assert "api_used" not in result and "Citizen App" in result["answer"]
@@ -508,22 +484,15 @@ def test_nearest_vehicle_sorted_by_live_coordinates():
 
 
 def test_nearest_vehicle_without_location_says_so():
-    """Live behaviour (no dummy home location): every vehicle, and a request for location."""
+    """No location shared: every vehicle, and a request for location."""
     guide = rag.retrieve("garbage_vehicles", "nearest garbage van")
     answer = rag.render("garbage_vehicles", mock_response("garbage_vehicles"), "nearest garbage van", None, guide)["answer"]
     assert "Allow location access" in answer and answer.count("WB-") == 3
 
 
-@pytest.mark.parametrize("message", ["wheere is my van ?", "nearest garbage van", "where is my garbage van"])
-def test_dummy_mode_measures_from_the_demo_home_and_shows_only_the_nearest(message):
-    answer = ask(message)["answer"]
-    assert answer.count("WB-") == 1 and "WB-02-CD-5678" in answer and "km away" in answer
-    assert "Dummy location" in answer and "Park Street" in answer
-
-
-def test_real_location_wins_over_the_demo_home():
+def test_shared_location_finds_the_nearest_van():
     answer = ask("nearest garbage van", 22.5850, 88.3100)["answer"]
-    assert "WB-03-EF-9012" in answer and "Dummy location" not in answer
+    assert "WB-03-EF-9012" in answer
 
 
 @pytest.mark.parametrize("vehicle", [
@@ -612,7 +581,9 @@ def test_typo_of_an_app_word_gets_did_you_mean_not_the_scope_reply():
 @pytest.mark.parametrize("message", ["complaint types", "garbage not collected", "register a complaint"])
 def test_odd_complaint_type_data_from_the_live_api_does_not_crash(monkeypatch, payload, message):
     """Found in a stress test: a category with "issues": null crashed the server (HTTP 500)."""
-    monkeypatch.setattr(chat, "dummy_data_enabled", lambda: True)
-    monkeypatch.setattr(chat, "mock_response", lambda api: payload)
+    async def odd(*args, **kwargs):
+        return payload
+
+    monkeypatch.setattr(chat, "call_api", odd)
     result = ask(message)
     assert result["answer"]

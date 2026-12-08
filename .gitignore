@@ -10,3 +10,6 @@ venv/
 
 # Unknown-item log written by the chatbot (app/iec.py)
 logs/
+
+# Embedding model (download with: python -m tools.download_model) and its vector cache
+models/

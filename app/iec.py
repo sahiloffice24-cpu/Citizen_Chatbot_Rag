@@ -437,9 +437,9 @@ def item_answer(item: dict) -> dict:
     if item.get("banned"):
         parts.append(tr(BANNED_TEXT))
         refs.append(BANNED_REF)
-    parts.append(_sources(refs))
     reply = {"answer": "\n\n".join(parts[:1]) + "\n\n" + "\n".join(parts[1:]),
-             "answer_guide": f"iec:item:{item['id']}", "iec_category": item["category"]}
+             "answer_guide": f"iec:item:{item['id']}", "iec_category": item["category"],
+             "source": _sources(refs)}  # kept for review, not shown in the answer
     if item.get("review"):
         reply["iec_review"] = item["review"]  # for reviewers; the app does not show it
     return _chips(_tag(reply))
@@ -455,8 +455,9 @@ def category_answer(key: str, lead: str = "") -> dict:
     category = catalogue()["categories"][key]
     parts = [lead, f'{_text(category["title"])} → {_where(category)}', _text(category["what"]),
              f'{tr("How:")} {_text(category["how"])}', f'{tr("Why:")} {_text(category["why"])}',
-             _examples([key]), _sources(category.get("refs", []))]
-    reply = {"answer": "\n".join(p for p in parts if p), "answer_guide": f"iec:category:{key}", "iec_category": key}
+             _examples([key])]
+    reply = {"answer": "\n".join(p for p in parts if p), "answer_guide": f"iec:category:{key}", "iec_category": key,
+             "source": _sources(category.get("refs", []))}
     return _chips(_tag(reply))
 
 
@@ -472,8 +473,9 @@ def bin_answer(colour: str) -> dict:
         refs += [r for r in c.get("refs", []) if r not in refs]
     if any(cat["categories"][k].get("wrapped") for k in keys):
         lines.append(tr("Sanitary waste goes in this bin only when wrapped separately."))
-    lines += [_examples(keys), _sources(refs)]
-    return _chips(_tag({"answer": "\n".join(l for l in lines if l), "answer_guide": f"iec:bin:{colour}"}))
+    lines.append(_examples(keys))
+    return _chips(_tag({"answer": "\n".join(l for l in lines if l), "answer_guide": f"iec:bin:{colour}",
+                        "source": _sources(refs)}))
 
 
 def segregation_answer() -> dict:
@@ -489,8 +491,8 @@ def segregation_answer() -> dict:
     lines.append(tr("Hand each one over separately to the waste collector. Do not throw, burn or bury waste on the "
                     "street, in drains or in water bodies."))
     lines.append(tr('Ask me about any item, for example: "Where do I throw a battery?"'))
-    lines.append(_sources(["swm2016: Rule 4(1), Rule 4(2)", "sbmu2: section 2.1 (p. 16)"]))
-    return _chips(_tag({"answer": "\n".join(lines), "answer_guide": "iec:segregation"}))
+    return _chips(_tag({"answer": "\n".join(lines), "answer_guide": "iec:segregation",
+                        "source": _sources(["swm2016: Rule 4(1), Rule 4(2)", "sbmu2: section 2.1 (p. 16)"])}))
 
 
 # ---------- unknown items: ask what it is made of ----------

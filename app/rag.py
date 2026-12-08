@@ -40,6 +40,8 @@ SYNONYMS_PATH = RAG_DIR / "synonyms.json"
 NO_DATA = "No information was found."
 # Below this match score the chatbot says it is not sure and suggests questions.
 MIN_SCORE = 0.3
+# Words too broad to carry a match alone when the rest of the question is unknown.
+BROAD = {"garbage", "waste"}
 NEAR_ME = re.compile(r"\b(near|nearest|nearby|closest|close|around|paas)\b", re.IGNORECASE)
 # The citizen asks about something of their own ("my van", "mera gadi").
 # Words: English letters, Bengali and Devanagari (Hindi) script, including vowel signs.
@@ -310,15 +312,35 @@ def _split(word: str, kb: dict, depth: int = 0) -> list[str] | None:
     return None
 
 
-def words(text: str, kb: dict | None = None) -> list[str]:
-    """The message's words, with run-together words split apart."""
-    kb = kb or knowledge()
-    text = text.lower()
+def _phrases(text: str, kb: dict) -> str:
+    """Known phrases ("want to complain") replaced by their meaning word."""
     for phrase, canonical in kb.get("phrases", ()):
         if phrase in text:
             # Not \b: Python does not count Hindi/Bengali vowel signs (the "ी" of "करनी")
             # as word characters, so \b never matched a phrase ending in one.
             text = re.sub(_NOT_IN_WORD_BEFORE + re.escape(phrase) + _NOT_IN_WORD_AFTER, canonical, text)
+    return text
+
+
+def words(text: str, kb: dict | None = None) -> list[str]:
+    """The message's words, with run-together words split apart."""
+    kb = kb or knowledge()
+    text = _phrases(text.lower(), kb)
+    # A phrase with a misspelled word ("i want to comaplin"): correct the spelling and
+    # look for phrases again, so it means the same as "i want to complain".
+    fixed = []
+    for word in WORD_RE.findall(text):
+        ok, correction = (False, None) if _known(word, kb) or len(word) < 4 else _correct(word, kb)
+        if not ok and not _known(word, kb) and len(word) >= 4:
+            # Phrase words are often filler words, which spelling correction skips ("wnat" -> want).
+            # Two letters swapped is the commonest typo: prefer a word with the same letters.
+            close = [w for w in STOPWORD_LIST if len(w) == len(word) and sorted(w) == sorted(word)]
+            close = close or difflib.get_close_matches(word, STOPWORD_LIST, n=1, cutoff=0.75)
+            ok, correction = bool(close), (close[0] if close else None)
+        fixed.append(correction if ok and correction else word)
+    retried = _phrases(" ".join(fixed), kb)
+    if retried != " ".join(fixed):
+        text = retried
     out = []
     for word in WORD_RE.findall(text):
         # A misspelled word is corrected, not split: "knowlodge" is not "know lodge".
@@ -400,8 +422,11 @@ def _analyze(text: str, kb: dict) -> dict:
 def _trusted(shared: set[str], q: dict) -> bool:
     """A match must rest on at least one strong word, or on two guessed words with
     nothing unexplained ("blod donar" yes; "tell me a story" -> stray, no)."""
-    if shared & q["strong"]:
-        return True
+    strong = shared & q["strong"]
+    if strong:
+        # "waste" alone cannot carry a match when another word is
+        # unexplained ("tell me dry waste management tips" is not "Garbage" vans).
+        return not (strong <= BROAD and q["unknown"])
     return len(shared & q["guessed"]) >= 2 and not q["unknown"]
 
 
@@ -841,7 +866,7 @@ def _records(api_name: str, payload: Any) -> list[dict]:
         for r in records:
             r["issue_names"] = ", ".join(i["issueNameEn"] for i in issue_list(r) if i.get("issueNameEn"))
     if api_name == "grievance_status":
-        # The live API's field names (checked 2026-12-04) differ from the dummy file's.
+        # The live API's field names (checked 2026-12-04) differ from the names the answer templates use.
         for r in records:
             for ours, live in (("grievanceId", "complaintNo"), ("issueName", "complaintType"),
                                ("submittedOn", "complaintDate"), ("remark", "remarks")):

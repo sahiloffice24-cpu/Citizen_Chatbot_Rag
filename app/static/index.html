@@ -15,7 +15,7 @@
       --brand: #0284c7; --brand-2: #38bdf8; --accent: #0284c7; --accent-ink: #ffffff; --chip: #e0f2fe; --bot: #ffffff;
       --brand-grad: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 45%, #0284c7 100%);
       --user-grad: linear-gradient(135deg, #0ea5e9, #0284c7);
-      --badge: #f59e0b; --desk: linear-gradient(160deg, #e0f2fe 0%, #f0f9ff 55%, #ecfeff 100%);
+      --desk: linear-gradient(160deg, #e0f2fe 0%, #f0f9ff 55%, #ecfeff 100%);
       --bezel: #1e3a5f; --shadow: 0 24px 60px rgba(2, 132, 199, .22);
       --tile-1: #e0f2fe; --tile-2: #dcfce7; --tile-3: #fef3c7; --tile-4: #ffe4e6; --tile-5: #ede9fe;
       --tile-1-ink: #0284c7; --tile-2-ink: #15803d; --tile-3-ink: #b45309; --tile-4-ink: #e11d48; --tile-5-ink: #7c3aed;
@@ -145,7 +145,6 @@
     .note { margin-top: 8px; padding: 6px 10px; border-left: 3px solid var(--accent); background: var(--chip); border-radius: 0 8px 8px 0; font-size: 13px; white-space: normal; }
     .meta { margin-top: 8px; font-size: 11px; color: var(--muted); white-space: normal; }
     .meta code { background: var(--chip); padding: 1px 5px; border-radius: 4px; word-break: break-all; }
-    .badge { display: inline-block; padding: 0 7px; border-radius: 999px; background: var(--badge); color: #fff; font-size: 10.5px; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; white-space: normal; }
     .chip { padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--chip); cursor: pointer; font-size: 13px; text-align: left; }
     .chip-primary { background: var(--user-grad); border-color: #0ea5e9; color: #fff; font-weight: 600; }
@@ -603,6 +602,8 @@
       return box;
     }
 
+    const DEBUG = new URLSearchParams(location.search).has("debug");
+
     function scrollDown() { log.scrollTop = log.scrollHeight; }
 
     // Chips send `values` (what the bot matches on) and show `labels` (the citizen's language).
@@ -643,18 +644,21 @@
         activeControls = inputControls(data.input);
         bubble.appendChild(activeControls);
       }
-      if (data.request_preview) {
-        // Dummy mode: show exactly what would be sent to the API, for testing.
+      if (DEBUG && data.request_preview) {
+        // Submitting switched off: what would have been sent to the API, for testing.
         const details = el("details", "preview");
         details.append(el("summary", "", t("What would be sent to the API")),
                        el("pre", "", JSON.stringify(data.request_preview, null, 2)));
         bubble.appendChild(details);
       }
-      const meta = el("div", "meta");
-      meta.append("API: ", el("code", "", data.api_used || (data.answer_guide ? "none (direct reply)" : "none")));
-      if (data.answer_guide) meta.append(" · guide: ", el("code", "", data.answer_guide));
-      if (data.dummy_data) meta.append(" ", el("span", "badge", "Dummy data"));
-      bubble.appendChild(meta);
+      if (DEBUG) {
+        // Technical line (API, guide, source): only for testing, open the page with ?debug=1
+        const meta = el("div", "meta");
+        meta.append("API: ", el("code", "", data.api_used || (data.answer_guide ? "none (direct reply)" : "none")));
+        if (data.answer_guide) meta.append(" · guide: ", el("code", "", data.answer_guide));
+        if (data.source) meta.append(el("div", "", data.source));
+        bubble.appendChild(meta);
+      }
       scrollDown();
     }
 

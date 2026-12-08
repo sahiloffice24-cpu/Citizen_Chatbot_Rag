@@ -1,0 +1,278 @@
+"""Waste-management FAQ answers from official documents (the document RAG, no AI model).
+
+data/iec/faq_draft.json holds question–answer entries drafted from official PDFs. Each
+entry has example questions (English, Hinglish, Bengali), a short answer and its
+source (document, PDF page, exact quote; check with tools/verify_faq_sources.py).
+
+A message is matched against every example question (TF-IDF cosine over meaning words,
+the same idea as app/rag.py) and answered only when:
+  - the best entry scores at least MIN_SCORE and shares a specific word with it
+    (not only "waste" or "home"), and
+  - it is clearly ahead of the next entry; when two entries are close, the citizen
+    gets "Did you mean" buttons instead of a guess.
+The answer is the stored text, shown word for word with its source. Nothing is generated.
+
+Only messages the rest of the chatbot did not understand reach this module (see
+app/chat.py), so complaints, the APIs and the waste item guide answer exactly as before.
+"""
+import difflib
+import json
+import math
+import re
+from functools import lru_cache
+from pathlib import Path
+
+from . import rag
+from .i18n import get_lang, tr
+
+IEC_DIR = Path(__file__).resolve().parent.parent / "data" / "iec"
+FAQ_PATH = IEC_DIR / "faq_draft.json"  # entries with exact quotes (tools/verify_faq_sources.py)
+# Every FAQ file the chatbot reads. faq_iec_dataset.json: converted from Datasets/ by
+# tools/convert_iec_dataset.py (page references, quotes still to be added).
+FAQ_FILES = (FAQ_PATH, IEC_DIR / "faq_iec_dataset.json")
+
+MIN_SCORE = 0.5
+# The best entry must beat the next one by this much to be answered outright.
+MARGIN = 0.08
+# A FAQ entry replaces the chatbot's matched guide only when it scores at least this much
+# and beats the guide's score by OVERRIDE_MARGIN (see better_than).
+OVERRIDE_MIN = 0.6
+OVERRIDE_MARGIN = 0.15
+DRAFT_NOTE = "Waste guidance drafted from official documents, not yet approved by the department."
+ENGLISH_ONLY_NOTE = "This answer is available in English only for now."
+
+# Hinglish and Benglish filler words, on top of the chatbot's own filler words.
+FILLERS = {
+    "se", "aa", "raha", "rahi", "rahe", "ho", "gaya", "gayi", "karein", "kare", "karu", "karna", "kaise", "kab",
+    "me", "mein", "pe", "par", "kar", "sakte", "sakta", "sakti", "hain", "tha", "thi", "ko", "bhi", "ab", "toh",
+    "to", "ek", "kuch", "koi", "hota", "hoti", "hote", "jata", "jati", "chahiye", "kitna", "kitne", "kitni",
+    "dena", "daal", "dalna", "daalna", "kya", "kyun", "kyon", "ki", "ka", "ke", "na", "nahi", "nai",
+    "ami", "amar", "ki", "kore", "korbo", "korte", "hobe", "ache", "kibhabe", "keno", "theke", "diye",
+    "i", "im", "ive", "dont", "doesnt", "very", "much", "many", "so", "also", "just", "should", "shall",
+    "when", "there", "from", "into", "not", "no",
+}
+# Words too general to answer on alone: "waste at home" is not a composting question.
+GENERIC = {"waste", "garbage", "home", "house", "ghar", "bari", "thing", "item", "help", "information", "info",
+           # everyday words: "what day is today" is not a composting question
+           "day", "today", "every", "often", "bad", "good", "stop", "check", "step", "before", "after", "without",
+           "allow", "count", "build", "white", "safe", "cut", "single", "use", "make", "add", "put", "why",
+           # "waste management tips" is too general to pick one answer
+           "management", "manage", "tip", "idea", "advice"}
+
+LATIN = re.compile(r"^[a-z]+$")
+BENGALI_ENDINGS = ("গুলো", "গুলি", "দের", "টার", "টির", "টা", "টি", "ের", "রা", "কে", "তে", "য়", "র", "ে")
+
+
+def _stem(word: str) -> str:
+    if LATIN.match(word):
+        for ending, keep in (("ness", ""), ("ies", "y"), ("ing", ""), ("ed", ""), ("es", ""), ("s", "")):
+            if word.endswith(ending) and len(word) - len(ending) >= 3:
+                return word[: -len(ending)] + keep
+        return word
+    for ending in BENGALI_ENDINGS:
+        if word.endswith(ending) and len(word) - len(ending) >= 2:
+            return word[: -len(ending)]
+    return word
+
+
+def _words(text: str) -> list[str]:
+    """Meaning words of a text: lower case, filler words dropped, synonyms mapped, endings removed."""
+    kb = rag.knowledge()
+    out = []
+    for word in rag.WORD_RE.findall(text.lower()):
+        if word in rag.STOPWORDS or word in FILLERS or len(word) < 2:
+            continue
+        # The chatbot's own synonyms first ("kachra" -> garbage), never its typo correction:
+        # its vocabulary is about complaints and vans, not composting.
+        word = kb["synonyms"].get(word, word)
+        out.append(_stem(word))
+    return out
+
+
+@lru_cache(maxsize=2)
+def _load(mtimes: tuple[float, ...]) -> dict:
+    entries, documents, anchor_words, draft = [], {}, [], False
+    for path in FAQ_FILES:
+        if not path.exists():
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        documents.update(data.get("documents", {}))
+        anchor_words += data.get("anchor_words", [])
+        draft = draft or data.get("status") != "approved"
+        # Records written for IEC teams or municipalities stay in the file but are not answered.
+        entries += [e for e in data.get("entries", []) if e.get("questions") and e.get("answer", {}).get("en")
+                    and e.get("audience", "citizen") == "citizen"]
+    examples = [(entry, set(_words(q))) for entry in entries for q in entry["questions"]]
+    df: dict[str, int] = {}
+    for _, words in examples:
+        for w in words:
+            df[w] = df.get(w, 0) + 1
+    n = len(examples) or 1
+    anchors = {w for phrase in anchor_words for w in _words(phrase)}
+    # Words the rest of the chatbot also uses ("toilet", "time", "garbage") cannot carry a
+    # FAQ match alone: "toilt" is a typo of toilet, not a question about pet waste.
+    main = rag.knowledge()
+    shared_vocab = set(main["vocab"]) | set(main["synonyms"]) | set(main["synonyms"].values())
+    return {
+        "anchors": anchors,
+        "specific": {w for w in df if w not in shared_vocab} | anchors,
+        "entries": entries,
+        "by_id": {e["id"]: e for e in entries},
+        "documents": documents,
+        "draft": draft,
+        "examples": examples,
+        "idf": {w: math.log(1 + n / c) for w, c in df.items()},
+        "vocab": sorted(w for w in df if LATIN.match(w) and len(w) >= 4),
+    }
+
+
+def knowledge() -> dict | None:
+    """The FAQ index, rebuilt when a file changes; None if there is no FAQ file."""
+    if not any(p.exists() for p in FAQ_FILES):
+        return None
+    return _load(tuple(p.stat().st_mtime if p.exists() else 0.0 for p in FAQ_FILES))
+
+
+def _correct(words: list[str], kb: dict) -> list[str]:
+    """Fix a misspelled word against the FAQ's own words ("compst" -> compost, "magots" -> maggot)."""
+    out = []
+    for w in words:
+        if w not in kb["idf"] and LATIN.match(w) and len(w) >= 5:
+            match = difflib.get_close_matches(w, kb["vocab"], n=1, cutoff=0.8)
+            if match and abs(len(match[0]) - len(w)) <= 1:  # "friend" is not a typo of "friendly"
+                w = match[0]
+        out.append(w)
+    return out
+
+
+def _similarity(question: set[str], example: set[str], idf: dict[str, float]) -> float:
+    if not question or not example:
+        return 0.0
+
+    def weight(word: str) -> float:
+        return idf.get(word, 1.0) ** 2  # a word no entry uses still counts against the match
+
+    shared = sum(weight(w) for w in question & example)
+    return shared / math.sqrt(sum(map(weight, question)) * sum(map(weight, example)))
+
+
+def rank(message: str, anchored: bool = False) -> list[tuple[float, dict]]:
+    """FAQ entries for this message, best first, each with its best example's score.
+    An example counts only if it shares a specific (not generic) word with the message;
+    with `anchored`, only if it shares one of the FAQ's own anchor words ("compost")."""
+    kb = knowledge()
+    if not kb:
+        return []
+    question = set(_correct(_words(message), kb))
+    if anchored and not question & kb["anchors"]:
+        return []
+    best: dict[str, float] = {}
+    for entry, example in kb["examples"]:
+        shared = question & example
+        if not (shared - GENERIC) & kb["specific"] or (anchored and not shared & kb["anchors"]):
+            continue
+        score = _similarity(question, example, kb["idf"])
+        if score > best.get(entry["id"], 0.0):
+            best[entry["id"]] = score
+    return sorted(((s, kb["by_id"][i]) for i, s in best.items()), key=lambda p: p[0], reverse=True)
+
+
+def _source_line(entry: dict, documents: dict) -> str:
+    # The same document cited for several pages: name it once.
+    merged: dict[str, list[str]] = {}
+    for src in entry.get("sources", []):
+        doc = documents.get(src["doc"], {})
+        label = doc.get("title", src["doc"])
+        if doc.get("publisher") or doc.get("date"):
+            label += " (" + ", ".join(x for x in (doc.get("publisher"), doc.get("date")) if x) + ")"
+        # pdf_page: checked page of the PDF file; pages: the reference the dataset gives ("p.84 Rule 5(1)(b)").
+        page = f"{tr('PDF page')} {src['pdf_page']}" if src.get("pdf_page") else src.get("pages", "")
+        pages = merged.setdefault(label, [])
+        if page and page not in pages:
+            pages.append(page)
+    return "📄 " + tr("Source:") + " " + " · ".join(f"{label}, {', '.join(pages)}" for label, pages in merged.items())
+
+
+def entry_answer(entry: dict) -> dict:
+    kb = knowledge()
+    lang = get_lang()
+    text = entry["answer"].get(lang) or entry["answer"]["en"]
+    notes = []
+    if kb["draft"] or entry.get("status") != "approved":
+        notes.append(tr(DRAFT_NOTE))
+    if lang != "en" and not entry["answer"].get(lang):
+        notes.append(tr(ENGLISH_ONLY_NOTE))
+    if entry.get("waste_category"):
+        # The bin in this project's 4-bin scheme (data/iec/waste_categories.json); the
+        # document text above is quoted as it is and names no bin colour.
+        from . import iec
+        category = iec.catalogue()["categories"].get(entry["waste_category"])
+        if category:
+            text += "\n\n🗑️ " + tr("Your bin:") + " " + iec._where(category)
+    action = entry.get("citizen_action") or {}
+    if action.get(lang) or action.get("en"):
+        text += "\n\n✅ " + tr("What you can do:") + " " + (action.get(lang) or action["en"])
+    reply = {
+        "answer": text,
+        "source": _source_line(entry, kb["documents"]),  # kept for review, not shown in the answer
+        "answer_guide": f"faq:{entry['id']}",
+        "faq_sources": entry.get("sources", []),
+    }
+    if notes:
+        reply["note"] = " ".join(notes)
+        reply["sample_content"] = True
+    # Two more questions on the same topic, as buttons.
+    related = [e["questions"][0] for e in kb["entries"] if e.get("topic") == entry.get("topic") and e is not entry][:2]
+    if related:
+        reply["suggestions"] = related
+        reply["suggestion_labels"] = [tr(q) for q in related]
+    return reply
+
+
+QUESTION = re.compile(
+    r"\?|^\s*(can|could|is|are|am|was|what|whats|why|how|should|do|does|did|where|which|who|when|will|would|"
+    r"isn'?t|aren'?t|kya|kaise|kyun|kyon|kab|kitna|kitne|কি|কী|কেন|কীভাবে|কোথায়|क्या|कैसे|क्यों|कहाँ)\b",
+    re.IGNORECASE)
+
+
+def better_than(message: str, guide_score: float, guide: dict | None = None) -> dict | None:
+    """A FAQ reply when a FAQ entry clearly fits better than the chatbot's best guide
+    ("What is special care waste?" is not a question about van locations), else None.
+
+    Used after app/rag.py has matched a guide: the FAQ must score at least OVERRIDE_MIN
+    and beat the guide's score by OVERRIDE_MARGIN, so questions that fit a guide well
+    (complaints, vans, toilets) keep their answers. A problem report ("people throw garbage
+    in the drain") stays a complaint; only a question ("can I throw waste in drains?") may
+    get the rule instead."""
+    if guide and guide.get("id") == "report_problem" and not QUESTION.search(message):
+        return None
+    ranked = rank(message)
+    if not ranked:
+        return None
+    best_score, _ = ranked[0]
+    if best_score < OVERRIDE_MIN or best_score < guide_score + OVERRIDE_MARGIN:
+        return None
+    return answer(message)
+
+
+def answer(message: str, anchored: bool = False) -> dict | None:
+    """A FAQ reply for this message, a "did you mean" reply when two entries are close, or None.
+
+    anchored=True is used before the rest of the chatbot: it answers only messages naming
+    one of the FAQ's anchor words (data/iec/faq_draft.json "anchor_words"), words no other
+    part of the chatbot uses, so "garbage not collected" still reaches complaints."""
+    ranked = [(s, e) for s, e in rank(message, anchored) if s >= MIN_SCORE]
+    if not ranked:
+        return None
+    best_score, best = ranked[0]
+    close = [e for s, e in ranked[1:3] if best_score - s < MARGIN]
+    if not close:
+        return entry_answer(best)
+    options = [best["questions"][0]] + [e["questions"][0] for e in close]
+    shown = [tr(q) for q in options]
+    return {
+        "answer": tr("Did you mean:") + "\n" + "\n".join(f"{i}. {q}" for i, q in enumerate(shown, 1)),
+        "answer_guide": "faq:did_you_mean",
+        "suggestions": options,
+        "suggestion_labels": shown,
+    }

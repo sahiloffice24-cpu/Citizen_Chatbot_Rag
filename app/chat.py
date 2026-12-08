@@ -1,32 +1,25 @@
-"""Chat flow: question -> API -> data (dummy or live) -> RAG answer layer.
+"""Chat flow: question -> API -> live data -> RAG answer layer.
 
   detect_api()        which API answers the question
-  mock_data / client  where the raw data comes from (USE_DUMMY_DATA switch)
+  api_client          calls the live API
   rag.render()        how the data is reframed into the displayed answer
 """
 import json
-import os
 from pathlib import Path
 from typing import Any
 
 import httpx
 from dotenv import load_dotenv
 
-from . import flows, i18n, iec, quiz, rag, test_login
+from . import embed, faq, flows, i18n, iec, learn, quiz, rag, test_login
 from .i18n import tr, trf
 from .api_client import call_api, submit_api
 from .api_registry import APIS
-from .mock_data import DEMO_CITIZEN, DEMO_PROFILE, mock_response
 from .questions import QUESTION_LOOKUP, QUESTIONS, normalize
 
 load_dotenv()
 
-__all__ = ["QUESTIONS", "detect_api", "dummy_data_enabled", "process_chat"]
-
-
-def dummy_data_enabled() -> bool:
-    """USE_DUMMY_DATA=true in .env answers every question from data/dummy_api/."""
-    return os.getenv("USE_DUMMY_DATA", "false").strip().lower() in {"1", "true", "yes"}
+__all__ = ["QUESTIONS", "detect_api", "process_chat"]
 
 
 def understand(message: str) -> tuple[str, dict] | None:
@@ -73,9 +66,19 @@ def with_suggestions(reply: dict, values: list[str], labels: list[str] | None = 
     return reply
 
 
+# Offered when an unclear question is about waste but names nothing more specific.
+WASTE_STARTERS = ["How do I segregate my waste?", "How to make compost at home?"]
+
+
 def _not_understood(message: str) -> dict:
     # Close to something the app does, but not clear: offer the closest questions.
     ideas = [] if rag.out_of_scope(message) else rag.suggestions(message)
+    if ideas:
+        # Close waste FAQ questions first ("meat compost"), then the app's own questions.
+        close = [e["questions"][0] for _, e in faq.rank(message)[:2]]
+        if not close and "garbage" in rag._tokens(message, rag.knowledge()):
+            close = WASTE_STARTERS  # "waste management tips": awareness answers, not only van services
+        ideas = list(dict.fromkeys(close + ideas))[:4]
     if ideas:
         shown = [tr(q) for q in ideas]
         return with_suggestions({
@@ -86,9 +89,6 @@ def _not_understood(message: str) -> dict:
     # Not about the app at all (or not words): say what this chatbot is for.
     return with_suggestions({"answer": tr(OUT_OF_SCOPE), "answer_guide": "out_of_scope"}, _first_question_per_topic())
 
-
-# APIs that answer about the logged-in citizen's own things.
-CITIZEN_SPECIFIC = {"grievance_status", "collection_history"}
 
 NOT_AVAILABLE_YET = (
     "House-wise garbage collection history is not available yet: the API for it has not been "
@@ -108,11 +108,11 @@ def _api_label(api_name: str) -> str:
 def citizen_profile() -> dict | None:
     """The logged-in citizen's profile, used to fill registration forms.
 
-    Dummy mode: the made-up demo citizen. Live: None until the app's login token can be
-    verified by this server (the API document has no endpoint for that yet); then this
-    should look the citizen up with GetCitizenById. Never built from what is typed in chat.
+    None until the app's login token can be verified by this server (the API document
+    has no endpoint for that yet); then this should look the citizen up with
+    GetCitizenById. Never built from what is typed in chat.
     """
-    return dict(DEMO_PROFILE) if dummy_data_enabled() else None
+    return None
 
 
 API_DOC_GRIEVANCE_TYPES = Path(__file__).resolve().parent.parent / "data" / "api_doc" / "grievance_types.json"
@@ -139,7 +139,7 @@ def _profile_answer(profile: dict) -> dict:
               "api_used": _api_label("citizen_details")}
     if profile.get("test_login"):
         result["note"] = trf("Test login: shown as citizen ID {id}. For testing only.", id=test_login.citizen_id())
-    return _dummy_tag(result)
+    return result
 
 
 async def _grievance_types() -> tuple[Any, bool]:
@@ -148,25 +148,17 @@ async def _grievance_types() -> tuple[Any, bool]:
     When the live API cannot be reached (for example, no Grievance API key yet), the
     complaint flow still shows its buttons, using the types from the API document.
     """
-    if dummy_data_enabled():
-        return mock_response("grievance_types"), False
     try:
         return await call_api("grievance_types"), False
     except (httpx.HTTPError, ValueError):
         return json.loads(API_DOC_GRIEVANCE_TYPES.read_text(encoding="utf-8")), True
 
 
-def _dummy_tag(reply: dict) -> dict:
-    if dummy_data_enabled():
-        reply["dummy_data"] = True
-    return reply
-
-
 def _types_tag(reply: dict, from_doc: bool) -> dict:
     # Only while the type buttons are on screen (choosing the category or the issue).
     if from_doc and reply.get("answer_guide") in ("flow:grievance:category", "flow:grievance:issue"):
         reply["note"] = tr(API_DOC_TYPES_NOTE)
-    return _dummy_tag(reply)
+    return reply
 
 
 async def _start_flow(flow: str, message: str) -> dict:
@@ -177,7 +169,7 @@ async def _start_flow(flow: str, message: str) -> dict:
         return _types_tag(flows.start_grievance(message, types), from_doc)
     if profile is None:
         return flows.needs_login()  # the donor questions depend on the profile (age, gender)
-    return _dummy_tag(flows.start_blood_donor(message, profile))
+    return flows.start_blood_donor(message, profile)
 
 
 async def _continue_flow(message: str, state: dict, photo: tuple[str, bytes, str] | None) -> dict:
@@ -193,7 +185,7 @@ async def _continue_flow(message: str, state: dict, photo: tuple[str, bytes, str
             return flows.needs_login()
         step = flows.continue_blood_donor(message, state, profile)
         if isinstance(step, dict):
-            return _dummy_tag(step)
+            return step
     if profile is None:
         return flows.needs_login()  # confirmed, but no logged-in citizen: nothing is submitted
     return await _submit(state, profile, photo, types)
@@ -206,22 +198,18 @@ async def _submit(state: dict, profile: dict, photo: tuple[str, bytes, str] | No
     grievance = state["flow"] == "grievance"
     if grievance and state.get("with_photo") and photo is None:
         state.pop("with_photo", None)
-        return _dummy_tag(flows.next_grievance_step(
-            state, flows.grievance_categories(types), "Please attach the photo, or submit without one."))
+        return flows.next_grievance_step(
+            state, flows.grievance_categories(types), "Please attach the photo, or submit without one.")
 
     api_name = "grievance_submit" if grievance else "blood_donor_registration"
     form = flows.grievance_form(state, profile) if grievance else None
     body = None if grievance else flows.blood_donor_body(state, profile)
     result: dict = {"api_used": _api_label(api_name), "answer_guide": f"flow:{state['flow']}:submitted"}
-    if dummy_data_enabled():
-        response = flows.dummy_grievance_response() if grievance else flows.dummy_blood_donor_response()
-        result["dummy_data"] = True
-        result["note"] = tr("Dummy mode: nothing was sent to the municipality, and the number is made up.")
-        # So the Android and backend teams can check exactly what would be sent.
-        result["request_preview"] = form if grievance else body
-    elif not flows.live_submit_allowed():
+    if not flows.live_submit_allowed():
         result["answer"] = tr("Submitting is switched off on this server (ALLOW_LIVE_SUBMIT is not set), "
                               "so nothing was submitted.")
+        # So the Android and backend teams can check exactly what would be sent.
+        result["request_preview"] = form if grievance else body
         return result
     else:
         try:
@@ -256,6 +244,12 @@ async def process_chat(
     token = i18n.set_lang(reply_lang)
     try:
         result = await _process_chat(message, latitude, longitude, state, photo)
+        if not state and not photo and embed.ready():
+            # Matching by meaning helps where keywords were unsure or clearly off (app/embed.py).
+            result = await _with_meaning(message, result, latitude, longitude)
+        if result.get("answer_guide") in ("not_understood", "faq:did_you_mean") and "state" not in result:
+            # Not sure: ask back and remember the choice, so staff can teach this wording (app/learn.py).
+            result = learn.ask(message, result)
     finally:
         i18n.reset(token)
     result["lang"] = reply_lang
@@ -274,7 +268,7 @@ async def _process_chat(
         expired_flow = quiz.token_flow(state)
         if expired_flow == quiz.FLOW:
             return quiz.expired()
-        if expired_flow != iec.FLOW:  # an expired "what is it made of?" question is simply dropped
+        if expired_flow not in (iec.FLOW, learn.FLOW):  # an expired question back is simply dropped
             return {"answer": tr("That registration expired or could not be continued, so nothing was submitted. "
                                  "Please start again."), "answer_guide": "flow:expired"}
     if flow_state and flow_state.get("flow") == quiz.FLOW:
@@ -287,12 +281,30 @@ async def _process_chat(
         if reply is not None:
             return reply
         flow_state = None  # not one of the material buttons: answer the message as usual
+    if flow_state and flow_state.get("flow") == learn.FLOW:
+        message, direct, target = learn.continue_choice(message, flow_state)  # "Did you mean": the chip chosen
+        if direct:
+            return direct
+        if target:
+            reply = await answer_target(target, message, latitude, longitude)
+            if reply:
+                return reply
+        flow_state = None
     if flow_state:
         return await _continue_flow(message, flow_state, photo)
+    taught = learn.known_target(message)  # a wording staff approved from earlier choices (app/learn.py)
+    if taught:
+        reply = await answer_target(taught, message, latitude, longitude)
+        if reply:
+            return reply
+    message = learn.known_wording(message)
     if flows.START_PREFIX.match(message):
         return await _start_flow("grievance", message)
     if quiz.is_start(message):
         return quiz.start()  # IEC waste quiz (app/quiz.py): only on quiz words
+    faq_reply = faq.answer(message, anchored=True)  # "my compost smells": names a FAQ-only word (app/faq.py)
+    if faq_reply:
+        return faq_reply
     iec_reply = iec.answer(message)  # "where do I throw X?" (app/iec.py): only waste-disposal questions
     if iec_reply:
         return iec_reply
@@ -308,8 +320,127 @@ async def _process_chat(
         thing = iec.unknown_item(message)  # "where do I throw my yoga mat?": ask what it is made of
         if thing:
             return iec.ask_material(thing)
+        if not rag.out_of_scope(message):
+            # Waste FAQ from official documents (app/faq.py): composting, plastic rules...
+            # Only reached when nothing above understood the message.
+            faq_reply = faq.answer(message)
+            if faq_reply:
+                return faq_reply
         return _not_understood(message)
     api_name, guide = match
+    if not QUESTION_LOOKUP.get(normalize(message)) and not guide.get("flow"):
+        # A waste FAQ entry that fits clearly better than a weak guide match
+        # ("What is special care waste?" is not about van locations). app/faq.py
+        ranked = rag.understand(message)
+        override = faq.better_than(message, ranked[0][0] if ranked else 0.0, guide)
+        if override:
+            return override
+    return await _answer_guide(message, api_name, guide, latitude, longitude)
+
+
+# ---------- answering a known target (an answer_guide value) ----------
+
+def _guide(target: str) -> dict | None:
+    return next((g for g in rag.load_guides() if g["id"] == target), None)
+
+
+def _item(target: str) -> dict | None:
+    return next((i for i in iec.catalogue()["items"] if f"iec:item:{i['id']}" == target), None)
+
+
+def target_label(target: str) -> str | None:
+    """A question that stands for this answer, shown on a "Did you mean" chip."""
+    if target.startswith("faq:"):
+        entry = faq.knowledge().get("by_id", {}).get(target[4:])
+        return entry["questions"][0] if entry else None
+    if target.startswith("iec:item:"):
+        item = _item(target)
+        return f"Where do I throw {item['name']['en'].lower()}?" if item else None
+    if target.startswith("iec:category:"):
+        category = iec.catalogue()["categories"].get(target[13:])
+        return f"What is {category['title']['en'].lower()}?" if category else None
+    if target == "iec:segregation":
+        return "How do I segregate my waste?"
+    guide = _guide(target)
+    return guide["examples"][0] if guide and guide.get("examples") else None
+
+
+def _usable(target: str, message: str, guides: dict | None = None) -> bool:
+    """A guide that needs something in the question (a blood group, "near me") only then."""
+    guide = (guides or {g["id"]: g for g in rag.load_guides()}).get(target)
+    if guide is None:
+        return True  # a waste answer: always usable
+    return rag._condition_met(guide.get("when"), message)
+
+
+async def answer_target(target: str, message: str, latitude: float | None = None,
+                        longitude: float | None = None) -> dict | None:
+    """The answer for a target chosen by meaning, a chip or staff, for this message."""
+    if target.startswith("faq:"):
+        entry = faq.knowledge().get("by_id", {}).get(target[4:])
+        return faq.entry_answer(entry) if entry else None
+    if target.startswith("iec:item:"):
+        item = _item(target)
+        return iec.item_answer(item) if item else None
+    if target.startswith("iec:category:"):
+        key = target[13:]
+        return iec.category_answer(key) if key in iec.catalogue()["categories"] else None
+    if target == "iec:segregation":
+        return iec.segregation_answer()
+    guide = _guide(target)
+    if guide and _usable(target, message):
+        return await _answer_guide(message, guide["api"], guide, latitude, longitude)
+    return None
+
+
+def _keyword_target(answer_guide: str | None) -> str | None:
+    """What the keyword answer stands for: flows by the guide that starts them."""
+    if not answer_guide:
+        return None
+    if answer_guide.startswith("flow:grievance"):
+        return "register_complaint"
+    if answer_guide.startswith("flow:blood_donor"):
+        return "blood_donor_register"
+    if answer_guide.startswith("flow:iec_material"):
+        return "not_understood"
+    return answer_guide
+
+
+async def _with_meaning(message: str, result: dict, latitude: float | None, longitude: float | None) -> dict:
+    """Keyword matching stays in charge; meaning answers where it was unsure, and asks
+    back where the two disagree (embed.decide)."""
+    keyword = _keyword_target(result.get("answer_guide"))
+    if QUESTION_LOOKUP.get(normalize(message)) or learn.known_target(message):
+        return result  # a listed or staff-approved question: already exact
+    if keyword not in embed.UNSURE and (keyword is None or target_label(keyword) is None):
+        return result  # small talk, the quiz, a flow step: not a matching question
+    guides = {g["id"]: g for g in rag.load_guides()}
+    ranked = [r for r in embed.rank(message, limit=None) if _usable(r[1], message, guides)]
+    action, picked = embed.decide(keyword, ranked)
+    if action == "answer":
+        reply = await answer_target(picked[0], message, latitude, longitude)
+        if reply:
+            reply["matched_by"] = "meaning"
+            return reply
+    elif action == "ask":
+        options = [(t, target_label(t)) for t in picked]
+        options = [(t, label) for t, label in options if label]
+        if options:
+            shown = [tr(label) for _, label in options]
+            reply = with_suggestions({
+                "answer": tr("I'm not sure I understood. Did you mean:") + "\n"
+                + "\n".join(f"{i}. {q}" for i, q in enumerate(shown, 1)),
+                "answer_guide": "did_you_mean",
+                "matched_by": "meaning",
+            }, [label for _, label in options], shown)
+            return learn.ask(message, reply, [t for t, _ in options])
+    return result
+
+
+async def _answer_guide(
+    message: str, api_name: str | None, guide: dict, latitude: float | None, longitude: float | None
+) -> dict:
+    """The answer for one guide: start its flow, give its direct reply, or call its API."""
     if guide.get("flow"):
         return await _start_flow(guide["flow"], message)
     if guide["id"] == "citizen_details":
@@ -326,53 +457,34 @@ async def _process_chat(
         result["note"] = known["note"]
     location = (latitude, longitude) if latitude is not None and longitude is not None else None
 
-    demo_location = False
-    if dummy_data_enabled():
-        result["dummy_data"] = True
-        if location is None and guide.get("prepare") == "sort_by_distance":
-            # Dummy mode only: measure from the demo citizen's made-up home, so the
-            # distance answer can be seen without sharing a real location.
-            location, demo_location = DEMO_CITIZEN["location"], True
-        if api_name in CITIZEN_SPECIFIC:
-            result["note"] = trf("Dummy data: shown as if {name} is logged in.", name=DEMO_CITIZEN["name"])
-        if not APIS[api_name]["path"]:
-            result["note"] = trf(
-                "Placeholder data, shown as if {name} is logged in. "
-                "The API document has no API for this yet, so live mode cannot answer it.", name=DEMO_CITIZEN["name"])
-        payload = mock_response(api_name)
-    else:
-        if not APIS[api_name]["path"]:
-            # Placeholder API: nothing to call until the backend team provides it.
-            result["answer"] = tr(NOT_AVAILABLE_YET)
-            result["answer_guide"] = guide["id"]
+    if not APIS[api_name]["path"]:
+        # Placeholder API: nothing to call until the backend team provides it.
+        result["answer"] = tr(NOT_AVAILABLE_YET)
+        result["answer_guide"] = guide["id"]
+        return result
+    params = None
+    if api_name == "grievance_status":
+        # Citizen-specific: needs the logged-in citizen's registered mobile number,
+        # never a number typed in the chat.
+        profile = await _profile()
+        if not profile or not profile.get("mobile"):
+            result["answer"] = tr(
+                "Complaint status can only be checked for the logged-in citizen. "
+                "This page has no citizen login yet, so the status API was not called.")
             return result
-        params = None
-        if api_name == "grievance_status":
-            # Citizen-specific: needs the logged-in citizen's registered mobile number,
-            # never a number typed in the chat.
-            profile = await _profile()
-            if not profile or not profile.get("mobile"):
-                result["answer"] = tr(
-                    "Complaint status can only be checked for the logged-in citizen. "
-                    "This page has no citizen login yet, so the status API was not called.")
-                return result
-            params = {"mobileNo": profile["mobile"]}
-        try:
-            payload = await call_api(api_name, params)
-        except httpx.HTTPStatusError as error:
-            result["answer"] = trf("Unable to retrieve the information right now (API returned HTTP {code}).",
-                                   code=error.response.status_code)
-            return result
-        except (httpx.RequestError, ValueError):
-            result["answer"] = tr("Unable to retrieve the information right now.")
-            return result
+        params = {"mobileNo": profile["mobile"]}
+    try:
+        payload = await call_api(api_name, params)
+    except httpx.HTTPStatusError as error:
+        result["answer"] = trf("Unable to retrieve the information right now (API returned HTTP {code}).",
+                               code=error.response.status_code)
+        return result
+    except (httpx.RequestError, ValueError):
+        result["answer"] = tr("Unable to retrieve the information right now.")
+        return result
 
     rendered = rag.render(api_name, payload, message, location, guide)
     result["answer"] = rendered["answer"]
-    if demo_location:
-        result["answer"] += "\n\n" + trf(
-            "(Dummy location: the distance is measured from a sample home at {place}, "
-            "because your location is not shared.)", place=DEMO_CITIZEN["place"])
     result["answer_guide"] = rendered["guide"]
     if rendered.get("note") and "note" not in result:
         result["note"] = rendered["note"]

@@ -35,9 +35,9 @@ Answers:
 - **No data:** "No information was found."
 - **Data:** formatted from the actual API response.
 
-The API used is always shown under the answer.
+The API used, the answer guide and the source are not shown to citizens. To see them under each answer while testing, open the page with `?debug=1`.
 
-Without an API key every question shows "API returned HTTP 401" (except complaint status, which is not called); see *API access note* below. To try the chatbot without the key, set `USE_DUMMY_DATA=true` in `.env`: every API is then answered from the made-up files in `data/dummy_api/`, and answers show a "Dummy data" badge.
+Without an API key every question shows "API returned HTTP 401" (except complaint status, which is not called); see *API access note* below.
 
 ## Registering a complaint or a blood donor in the chat
 
@@ -47,9 +47,9 @@ The chat can now register a complaint (`POST /api/Grievance/submit`) and registe
 - **Blood donor:** "I want to register as a blood donor". Blood group (buttons), last donation date (date picker or "Never donated"), a summary, then **Register**. Age comes from the profile's date of birth; donors must be 18 to 65 and 90 days past their last donation (`DONOR_*` in `app/flows.py`: confirm these with the health department).
 - **Without the Grievance API key** (live list returns 401), the complaint buttons use the complaint types from the API document (`data/api_doc/grievance_types.json`: Door-to-Door Waste Collection, issues 101-105), with a note saying so.
 - **Without login** the citizen can still choose the issue, describe it and see the summary; the final Submit replies that login is needed and sends nothing. Blood donor registration still needs login from the start (age and gender come from the profile).
-- **Identity comes from the login profile**, never from the chat: name, mobile, address, house ID, zone. In dummy mode this is the made-up `DEMO_PROFILE` in `app/mock_data.py`. In live mode registration replies that login is needed, until the server can verify the app's login token (the API document has no endpoint for that yet).
+- **Identity comes from the login profile**, never from the chat: name, mobile, address, house ID, zone. Until then registration replies that login is needed, until the server can verify the app's login token (the API document has no endpoint for that yet).
 - **Nothing is submitted without the summary being confirmed.** "cancel" stops at any step. The same Submit sent twice files once.
-- **Live submission is off** unless `ALLOW_LIVE_SUBMIT=true`, because a real submit files a real complaint. In dummy mode nothing is sent, the complaint number is made up, and the reply shows exactly what would be sent (`request_preview`).
+- **Live submission is off** unless `ALLOW_LIVE_SUBMIT=true`, because a real submit files a real complaint. While it is off, nothing is sent and the reply shows exactly what would be sent (`request_preview`, visible with `?debug=1`).
 
 API changes for the app: `/chat` replies during a registration carry `state` (send it back unchanged with the next message) and `input` (`choice` buttons, `text` prompt, `date` picker, or the final `confirm` with `photo_option`). "Submit with photo" goes to `POST /chat/photo` as multipart (`message`, `state`, `photo`; JPEG/PNG/WebP/HEIC up to 5 MB). Servers behind a load balancer must share `CHAT_STATE_SECRET`.
 
@@ -92,6 +92,29 @@ A game in the chat (`app/quiz.py`): the bot shows an item ("🍌 Banana peel"), 
 - **Content:** the same item list as the IEC answers (`data/iec/waste_items.json`); each item's bin comes from its category. Items marked `"quiz": false` are left out.
 - **⚠️ Sample content, not approved.** Written from the SWM Rules 2016, the Bio-Medical Waste Rules 2016 and Swachh Bharat guidance. Every quiz reply carries `sample_content: true` and a note saying so, until the file's `status` is set to `approved`. Items marked `review` differ between rules or cities (syringes, expired medicines, bandages): check them first. The department must also confirm the local bin colours.
 
+## Waste FAQ from official documents (draft content)
+
+Questions about composting and plastic rules are answered from `data/iec/faq_draft.json` (`app/faq.py`). No AI model is used: the answer is stored text, shown word for word with its source.
+
+```
+my compost smells bad
+A bad smell means the compost is not getting enough air. Do not press the pile down, turn it often,
+and keep the right mix of greens and browns.
+📄 Source: Biodegradable Waste Management at Home - A Guidebook (MoHUA (SBM-U 2.0) with GIZ, September 2022), PDF page 56
+```
+
+- **Entries:** each has example questions (English, Hinglish, Bengali), a short English answer, and its sources: document, PDF page and the **exact quotes** the answer was drafted from. 31 entries so far: home composting (MoHUA/GIZ guidebook, 2022) and single-use plastic rules (Plastic Waste Management Amendment Rules, 2021).
+- **Check the quotes:** `python tools/verify_faq_sources.py D:\IEC` confirms that every quote is on its cited page (needs `pip install pypdf`; the chatbot itself does not). `tests/test_faq.py` runs the same check when the PDFs are on the computer.
+- **When it answers:** a message naming one of the FAQ's `anchor_words` (compost, vermicompost, earthworm, maggot, leachate, micron, banned…) is matched against the FAQ **before** the rest of the chatbot. Any other message reaches the FAQ only if nothing else understood it, and then only through a word no other part of the chatbot uses. Complaints, the APIs and the waste item guide answer exactly as before (all earlier tests and the benchmark still pass).
+- **Close matches:** when two entries score about the same, the citizen gets "Did you mean" buttons instead of a guess.
+- **Second file, `data/iec/faq_iec_dataset.json`:** 92 records converted from `Datasets/IEC_Knowledge_Dataset.json` by `python tools/convert_iec_dataset.py` (rerun after the dataset changes). The dataset's Question, Answer and Citizen_Action are kept word for word; the converter adds other wordings (Hinglish, Bengali) and marks 27 records `audience: official` (IEC methods, international and city case studies), which the chatbot does not answer. These records have **page references, not quotes** (`verification: page_reference`) until they are checked against the PDFs.
+- **Better than a weak match:** when the chatbot's usual matcher picks a guide with low confidence and a FAQ entry fits clearly better (score ≥ 0.6 and 0.15 above the guide), the FAQ answers ("What is special care waste?" no longer shows van locations). A problem report that is not a question ("people throw garbage in the drain") always stays a complaint.
+- **Adding entries:** edit the JSON; no code change or restart. Add a word to `anchor_words` only if no complaint, API or waste-item question uses it.
+
+⚠️ **Not approved.** Every FAQ answer carries `sample_content: true` and a "not yet approved" note until the department reviews it and the file's `status` becomes `approved`. Bengali and Hindi answers are still to be written (the bot says "English only for now"). The plastic entries must be checked against later amendments. Segregation and bin answers wait for the **Solid Waste Management Rules 2026**, which replaced the 2016 rules on 1 April 2026.
+
+Known issues found while testing, **not changed** (they are how the chatbot already behaved): "what counts as wet waste" starts the blood-donor flow, and "geela kachra kya hota hai" / "How can I manage kitchen waste at home?" answer with garbage vehicles.
+
 ## Test login (testing only)
 
 Until the app's login exists, the chatbot can act as a real citizen (`app/test_login.py`). The profile is loaded live with `GetCitizenById` and used for "my info", complaint status (with the profile's mobile number) and both registrations. Two ways, both off unless set in `.env`:
@@ -125,7 +148,7 @@ Besides the API answers, the chatbot also handles:
 - **Problem reports** such as "garbage not collected" or "the drain is blocked". The answer names the matching complaint issue and category from `grievance_types`, then lists all categories.
 - **Things the app can't do yet** (login, payments, notifications, personal details, bookings). These get a direct reply and no API is called.
 - **Submit features from the API document** (register as a blood donor, request blood from a donor, My City – My Idea, toilet feedback). These POST APIs need the app's login and walletId, so the chatbot does not call them: it tells the citizen where in the Citizen App to do it. Submitting a complaint is handled the same way through the complaint answers.
-- **Garbage collection history of my house** ("When was my house last scanned?", "Show my garbage collection history"). There is **no API for this in the API document**, so `collection_history` in `app/api_registry.py` is a placeholder with no URL. With `USE_DUMMY_DATA=true` it answers from the made-up `data/dummy_api/collection_history.json` (marked "Placeholder data"); in live mode it says the feature is not available yet and calls nothing. When the backend team provides the real endpoint, set its `path` and check the response field names against the dummy file.
+- **Garbage collection history of my house** ("When was my house last scanned?", "Show my garbage collection history"). There is **no API for this in the API document**, so `collection_history` in `app/api_registry.py` is a placeholder with no URL. It says the feature is not available yet and calls nothing. When the backend team provides the real endpoint, set its `path` and check the response field names against the answer templates in `data/rag/answer_guides.json`.
 - **Greetings, thanks and "help"**, answered from `small_talk` in `answer_guides.json`.
 - **Anything else** gets "Sorry, I didn't understand", with the closest questions suggested.
 
@@ -201,7 +224,7 @@ These come from the supplied *West Bengal Citizen App API Integration Documentat
 | zone_list | Which zones are there? | Mock-tested; **not tested live** (401, API key needed; JSON shape unconfirmed) |
 | notifications | Show my notifications | Not available: not documented |
 | SWM charges | What is my pending charge? | Not available: not documented |
-| collection history | When was my garbage collected? | Placeholder: dummy data only; not documented, no live API |
+| collection history | When was my garbage collected? | Placeholder: not documented, no live API yet |
 | VBD | What is VBD? / VBD status | Not available: not documented |
 
 Run the tests:
@@ -211,6 +234,8 @@ cd D:\ChatBot\Citizen_Chat_Bot\chatbot
 python -m pip install -r requirements.txt
 python -m pytest tests -q
 ```
+
+The tests never call the live API and never submit anything. API answers come from fixed sample responses in `tests/fixtures/api/` (made-up names and numbers, used only by the tests), and submitting goes to a stand-in that records what would be sent (`tests/fake_api.py`). The chatbot itself always uses the live API.
 
 ## API access note
 
@@ -227,7 +252,7 @@ The header names can be overridden with `REWARD_API_KEY_HEADER` / `GRIEVANCE_API
 
 ## Before going live: known risks (not fixed yet)
 
-Found in a code review on 3 Dec 2026. None of these affect dummy mode. Each one matters once the server is public and `ALLOW_LIVE_SUBMIT=true`.
+Found in a code review on 3 Dec 2026. Each one matters once the server is public and `ALLOW_LIVE_SUBMIT=true`.
 
 **1. Duplicate submits across servers (medium).** "The same Submit sent twice files once" is remembered only in the memory of one server process (`_submitted` in `app/flows.py`). Two quick taps that reach different servers or workers, or that arrive before the first submit has finished, can file the same complaint twice.
 *Fix:* keep submitted conversation ids in a shared store such as Redis, and claim the id before calling the API. Or ask the backend team whether `POST /api/Grievance/submit` rejects duplicates itself.
@@ -320,6 +345,66 @@ Question types (answer templates):
 ### Build order
 
 1. `faq.json` format + matcher support + stricter "don't know" rule + failed-question log + tests.
-2. Waste item catalogue, category rules and templates, with clearly marked placeholder data in dummy mode until the real content arrives.
+2. Waste item catalogue, category rules and templates, with clearly marked sample content until the real content arrives.
 3. Guided fallback for unknown items.
 4. Embedding model only if the logs show it is needed.
+
+## Learning new wordings by asking back
+
+When the chatbot is not sure what a question means, it asks the citizen to choose ("Did you mean: ...", plus **None of these**). Each choice is saved in `logs/learning.jsonl` (set `LEARN_LOG_PATH`; empty turns it off). Long numbers such as phone numbers are masked, and no location is kept.
+
+Staff review the choices:
+
+```
+python -m tools.review_learning                 # wordings citizens chose, most chosen first
+python -m tools.review_learning --approve 1 3   # teach wordings 1 and 3
+```
+
+An approved wording goes to `data/learned/approved_wordings.json`, and from then on the chatbot answers it directly. It learns **wordings only, never answers**. "None of these" questions are listed separately; they need new approved content. Nothing is learned without staff approval, so wrong or deliberate choices cannot change the chatbot. A wording that citizens matched to different answers is not offered for approval.
+
+## Matching by meaning (embeddings)
+
+Keyword matching misses questions that use different words ("i want to give blood", "must i pay for garbage collection"). A small multilingual model, [intfloat/multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) (MIT licence), compares questions by meaning. It runs on this server: no API key, no cost per question, and questions never leave the server.
+
+**Keyword matching stays in charge** ([app/embed.py](app/embed.py) `decide`):
+
+- Keywords unsure, meaning clearly sure: answer by meaning.
+- Keywords and meaning disagree: replace the keyword answer only when meaning is clearly better, otherwise ask back ("Did you mean ...") with both answers as chips.
+- A complaint is never replaced, only asked about.
+- Off-topic questions score low and are ignored.
+
+Answers given by meaning carry `"matched_by": "meaning"`. Chips chosen after asking back are logged for staff review (see "Learning new wordings by asking back").
+
+**Setup (once per server):**
+
+```
+pip install -r requirements-embed.txt
+python -m tools.download_model                 # from Hugging Face: about 470 MB into models/ (not in git)
+python -m tools.download_model --from <dir>    # or from your own copy, with no internet
+python -m tools.download_model --check         # check the installed files
+```
+
+**Safety:**
+
+- **Free:** MIT licence, no API key, no cost per question.
+- **No internet at runtime:** the Hugging Face libraries run in offline mode with telemetry off, and the model is read only from `models/`. Citizen questions never leave the server. A test blocks the network and checks that loading and answering still work.
+- **Pinned version:** only the version in [data/embed_model.json](data/embed_model.json) is used, and only if every file matches its SHA-256 there. A missing or changed file means the model is not used: the chatbot falls back to keyword matching and logs the reason.
+- **Cannot run code:** only the `safetensors` format (numbers only) is loaded, never with remote code. The vector cache is also loaded as plain numbers only.
+- **Production:** download once, keep the folder on your own storage, and install every server with `--from`. Servers then never contact Hugging Face.
+- **Changing the model:** download the new version, re-run `tools/eval_matching`, then update `data/embed_model.json` in a reviewed commit.
+
+Without the model, or with `EMBED_ENABLED=false`, the chatbot uses keyword matching alone. Each server needs about 1 GB more RAM. The first start builds the stored-question vectors (about a minute) and caches them in `models/cache/`. After that, a question takes about 50 ms on CPU.
+
+**Measuring.** [tests/eval_questions.py](tests/eval_questions.py) has questions worded differently from the stored examples: DEV for tuning, TEST held out.
+
+```
+python -m tools.eval_matching --test --keyword-only   # keyword matching alone
+python -m tools.eval_matching --test                  # with matching by meaning
+```
+
+| Held-out TEST (65 questions) | Correct | Asked back | Wrong |
+|---|---|---|---|
+| Keyword only | 51 (78%) | 5 (8%) | 9 (14%) |
+| Keyword + meaning | 51 (78%) | 9 (14%) | **5 (8%)** |
+
+When it asks back, the right answer was among the choices 7 times out of 9. The thresholds in `app/embed.py` were tuned for this model on DEV. Re-measure after changing the model or adding many stored questions.
