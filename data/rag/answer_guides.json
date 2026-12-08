@@ -21,7 +21,7 @@
         "{categoryNameEn}"
       ],
       "empty": "No complaint categories are available right now.",
-      "tip": "To raise one, open Complaints in the app and choose the category."
+      "tip": "You can register a complaint right here: tap Register a complaint below. You can also use Complaints in the app."
     },
     {
       "id": "cleanliness_issues",
@@ -37,19 +37,19 @@
         "{categoryNameEn}: {issue_names}"
       ],
       "empty": "No cleanliness issue types are available right now.",
-      "tip": "To report one, open Complaints in the app and choose the issue."
+      "tip": "To report one here, tap Register a complaint below. You can also use Complaints in the app."
     },
     {
       "id": "report_problem",
       "api": "grievance_types",
       "prepare": "match_issue",
-      "intro": "{match_line}You can report it in the app under one of these {count} complaint categories:",
+      "intro": "{match_line}It comes under one of these {count} complaint categories:",
       "item": [
         "{categoryNameEn}: {issue_names}",
         "{categoryNameEn}"
       ],
       "empty": "No complaint categories are available right now.",
-      "tip": "To report it, open Complaints in the app and choose the category and issue.",
+      "tip": "To register it here, tap the button below. You can also use Complaints in the app.",
       "examples": [
         "Garbage has not been collected",
         "Garbage not collected from my street",
@@ -83,7 +83,7 @@
       "id": "register_complaint",
       "api": null,
       "flow": "grievance",
-      "reply": "To register a complaint, open Complaints in the Citizen App.",
+      "reply": "I can register a complaint for you here: say \"I want to register a complaint\". You can also use Complaints in the Citizen App.",
       "examples": [
         "Register a complaint",
         "I want to register a complaint",
@@ -584,7 +584,7 @@
     {
       "id": "blood_donor_register",
       "api": null,
-      "reply": "To register as a blood donor, open Blood Donor in the Citizen App and choose Register. You will need your blood group, age and the date you last donated. This chatbot cannot register you itself.",
+      "reply": "I can register you as a blood donor here: say \"I want to register as a blood donor\". You will need your blood group and the date you last donated. You can also use Blood Donor in the Citizen App.",
       "examples": [
         "How do I register as a blood donor?",
         "I want to become a blood donor",
@@ -616,7 +616,7 @@
     {
       "id": "city_idea",
       "api": null,
-      "reply": "You can share an idea or suggestion for your city in My City – My Idea in the Citizen App. This chatbot cannot submit it for you.",
+      "reply": "You can share an idea for your city right here: say \"I want to give my idea\". You can also use My City – My Idea in the Citizen App.",
       "examples": [
         "I have an idea for my city",
         "Submit a suggestion for the city",
@@ -634,7 +634,7 @@
     {
       "id": "toilet_feedback",
       "api": null,
-      "reply": "To give feedback on a public toilet, open Toilet Locator in the Citizen App, choose the toilet and tap Feedback. To report a dirty toilet as a complaint, ask \"Which issues can I report?\".",
+      "reply": "You can give feedback on a public toilet right here: say \"I want to give feedback on a toilet\". To report a dirty toilet as a complaint, ask \"Which issues can I report?\".",
       "examples": [
         "Give feedback on a public toilet",
         "Toilet feedback",

@@ -539,6 +539,11 @@ async def _answer_guide(
         else:
             # Offer to register it right here: the chip sends the problem back as a registration.
             with_suggestions(result, [f"Register a complaint: {message.strip()[:200]}"], [tr("Register this complaint")])
+    if rendered["guide"] in ("complaint_types", "cleanliness_issues"):
+        # The tip says "tap Register a complaint below": registering is done in the chat.
+        with_suggestions(result, ["I want to register a complaint"], [tr("Register a complaint")])
+    if api_name == "blood_donors":
+        with_suggestions(result, ["I want to register as a blood donor"], [tr("Register as a blood donor")])
     if api_name == "toilets" and flows.toilet_choices(payload):
         # Feedback is the usual next step after seeing the list ("I want to give feedback for this").
         with_suggestions(result, ["I want to give feedback on a toilet"], [tr("Give feedback on a toilet")])

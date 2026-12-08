@@ -363,3 +363,34 @@ def test_toilet_list_offers_a_feedback_button():
     reply = say("show public toilets")
     assert reply["suggestions"] == ["I want to give feedback on a toilet"]
     assert say(reply["suggestions"][0])["answer_guide"] == "flow:toilet_feedback:toilet"
+
+
+# ---------- answers point to the chat, with a button ----------
+
+@pytest.mark.parametrize("question", ["What complaint types are available?",
+                                      "What types of cleanliness issues can I report?"])
+def test_complaint_lists_offer_registering_here(question):
+    reply = say(question)
+    assert "tap Register a complaint below" in reply["answer"]
+    assert reply["suggestions"] == ["I want to register a complaint"]
+    assert say(reply["suggestions"][0])["answer_guide"].startswith("flow:grievance")
+
+
+def test_reported_problem_says_tap_the_button():
+    reply = say("Garbage has not been collected")
+    assert "tap the button below" in reply["answer"] and reply["suggestions"]
+    assert "open Complaints in the app and choose" not in reply["answer"]
+
+
+def test_blood_donor_list_offers_registering_here():
+    reply = say("Show registered blood donors")
+    assert reply["suggestions"] == ["I want to register as a blood donor"]
+    assert say(reply["suggestions"][0])["answer_guide"].startswith("flow:blood_donor")
+
+
+def test_no_answer_still_says_the_chatbot_cannot_do_what_it_now_does():
+    from pathlib import Path
+    text = Path("data/rag/answer_guides.json").read_text(encoding="utf-8")
+    for old in ["This chatbot cannot register you", "This chatbot cannot submit it",
+                "open Complaints in the app and choose"]:
+        assert old not in text

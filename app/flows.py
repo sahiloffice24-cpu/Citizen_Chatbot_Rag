@@ -151,9 +151,9 @@ def _pick_exact(message: str, options: list[str]) -> str | None:
 
 def needs_login() -> dict:
     return {
-        "answer": tr("Registering needs you to be logged in, so your name, mobile number and address "
+        "answer": tr("This needs you to be logged in, so your name, mobile number and address "
                      "can be filled in safely. Login is not connected to this chat yet, so nothing was submitted. "
-                     "You can register in the Citizen App instead."),
+                     "You can do this in the Citizen App instead."),
         "answer_guide": "flow:needs_login",
     }
 
