@@ -1,0 +1,7 @@
+# Binary files: never change their line endings
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.safetensors binary
+*.pt binary
