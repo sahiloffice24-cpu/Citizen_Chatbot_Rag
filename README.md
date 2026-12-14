@@ -54,38 +54,33 @@ The chat can now register a complaint (`POST /api/Grievance/submit`), register a
 - **Nothing is submitted without the summary being confirmed.** "cancel" stops at any step. The same Submit sent twice files once.
 - **Live submission is off** unless `ALLOW_LIVE_SUBMIT=true`, because a real submit files a real complaint. While it is off, nothing is sent and the reply shows exactly what would be sent (`request_preview`, visible with `?debug=1`).
 
-API changes for the app: `/chat` replies during a registration carry `state` (send it back unchanged with the next message) and `input` (`choice` buttons, `text` prompt, `date` picker, or the final `confirm` with `photo_option`). "Submit with photo" goes to `POST /chat/photo` as multipart (`message`, `state`, `photo`; JPEG/PNG/WebP/HEIC up to 5 MB). Servers behind a load balancer must share `CHAT_STATE_SECRET`.
+API changes for the app: `/chat` replies during a registration carry `state` (send it back unchanged with the next message) and `input` (`choice` buttons, `text` prompt, `date` picker, or the final `confirm` with `photo_option`). "Submit with photo" goes to `POST /chat/photo` as multipart (`message`, `state`, `photo`; JPEG only, as the Grievance API document gives `imageFile`; up to 5 MB). Servers behind a load balancer must share `CHAT_STATE_SECRET`.
 
 Open questions for the backend team: how the chatbot server verifies the app's login token; where `walletId`, `DistrictId`, `Pincode`, `ZoneId` and `WardId` come from (not in `GetCitizenById`); whether the photo is required; what `BD_LastBD_Date` should be for someone who never donated.
 
-## Waste IEC answers: "Where do I throw X?" (sample content)
+## Waste IEC answers: "Where do I throw X?" (approved guidance)
 
 Citizens can ask about any household item, in English, Bengali, Hindi, Hinglish or Benglish, and get the bin, **why**, **how** and the **source** (`app/iec.py`):
 
 ```
 where can i put my old shoes?      (also "purana juta kothay felbo", "পুরোনো জুতো কোথায় ফেলব", "पुराने जूते कहाँ फेंकें")
 👟 Old shoes or chappals → 🔵 Blue bin (dry waste)
-Why: Shoes are made of rubber, leather, cloth or plastic, which do not rot like food.
-How: Keep it dry and hand it over with dry waste. If the item can still be used, give it to someone who needs it instead.
-Source: SWM Rules 2016, Rule 3(1)(19) · SBM-U 2.0 guidelines, section 6.1 (p. 45)
+Why: Footwear made of rubber, leather, or synthetic material does not rot and goes in dry waste.
+How: Keep it clean and dry and put it in the blue bin. Donate clothes or items that can still be used. ...
+Tip: Donate shoes that can still be worn.
 ```
 
-- **Items:** 110 household items in `data/iec/waste_items.json`, with names and spoken variants in all three languages. Small spelling mistakes are corrected ("batery"). Banned single-use plastic items (straws, plastic cutlery, earbuds…) say so, citing the Plastic Waste (Amendment) Rules 2021.
-- **Categories and bins:** `data/iec/waste_categories.json` holds 9 categories (wet, garden, dry recyclable, dry other, sanitary, domestic hazardous, household medical, e-waste, construction debris). Each has its bin, what goes in it, how to prepare it, why, and exact references. **To change a bin colour, edit the category's `bin` only:** every answer and the quiz follow.
+**Content source: `IEC/Waste_Segregation_Chatbot_Guidance_Revised.docx`**, the department's chatbot guidance. Every item reply is that document's "What the Chatbot Says" text (section 4), category texts come from sections 3 and 5, and item tips from the safe-handling table (section 5). Construction and demolition waste (bricks, rubble, tiles, cement, wash basins and commodes) goes in **no household bin**: the answer says to store it on the premises and book a separate municipal C&D pickup. Bengali and Hindi texts follow the English and still need a native-speaker check. The applied data lives only in the JSON files; to change an answer, edit the JSON.
+
+- **Items:** 111 items (106 household + 5 construction) in `data/iec/waste_items.json`, with names and spoken variants in all three languages. Small spelling mistakes are corrected ("batery"). Banned single-use plastic items (straws, plastic cutlery, earbuds…) say so (🚫), in the guidance's words.
+- **Categories and bins:** `data/iec/waste_categories.json` holds 9 categories (wet, garden, dry recyclable, dry other, sanitary, domestic hazardous, household medical, e-waste, construction debris). Each has its bin (`null` with a `where` text for construction waste, which has no household bin), what goes in it, how to prepare it, why, and its section of the guidance. **To change a bin colour, edit the category's `bin` only:** every answer and the quiz follow.
 - **Also answers:** "What is wet waste?", "What goes in the blue bin?", "How do I segregate waste?".
 - **Unknown items: ask, don't guess.** "Where do I throw my yoga mat?" → "What is it mainly made of?" with buttons, then the category's answer. The item name is written to `logs/iec_unknown_items.jsonl` (set `IEC_LOG_PATH`, or empty to switch off; long numbers are masked) so it can be added to the catalogue.
 - **Existing answers are untouched:** an item question needs a catalogue item plus a "where does it go" word (or only the item). All 390 existing benchmark and topic questions are checked by a test, and the unknown-item question is asked only when the chatbot would otherwise not understand.
 - **Android:** nothing new. Same `/chat`; the unknown-item question uses `state` and `input` buttons like registration.
-- **Sources** (read from the official PDFs, kept outside the repository in `D:\IEC`): SWM Rules 2016, SBM-U 2.0 Operational Guidelines, OWM at Home guidebook (MoHUA/GIZ), NITI Aayog segregation guidelines, Plastic Waste (Amendment) Rules 2021.
+Both files are marked `"status": "approved"`, so answers carry no "not yet approved" note. Still open in the guidance's section 8 (local inputs the document leaves blank): e-waste and battery drop-off centres, the C&D helpline or portal, and the red/yellow collection day. Add them to the category `how` texts once the department fills them in.
 
-⚠️ **Before citizens see it**, the department must review it:
-1. **Bin colours.** The 4-bin scheme (green/blue/red/yellow) is the project's. The documents use something else: SWM Rule 15(h) says green (biodegradable), blue (recyclable), black (other). SBM-U 2.0 asks households for wet and dry, with hazardous and sanitary waste wrapped separately. Household medical items (syringes, soiled gauze) are domestic hazardous in SWM Rule 3(1)(17).
-2. **Items marked `review`:** broken glass, ceramics, CFL and tube lights (SWM says hazardous, SBM-U says e-waste), syringes and dressings, paper cups, LED bulbs.
-3. **Bengali and Hindi texts:** a native-speaker check.
-
-Until both files are marked `"status": "approved"`, every answer carries `sample_content: true` and a "not yet approved" note.
-
-## Waste-sorting quiz (IEC, sample content)
+## Waste-sorting quiz (IEC)
 
 A game in the chat (`app/quiz.py`): the bot shows an item ("🍌 Banana peel"), the citizen taps a bin (🟢 Green wet / 🔵 Blue dry / 🔴 Red hazardous / 🟡 Yellow biomedical), gets told whether it was right and why, and sees a score after 10 items.
 
@@ -93,7 +88,7 @@ A game in the chat (`app/quiz.py`): the bot shows an item ("🍌 Banana peel"), 
 - **Android:** nothing new. It uses `/chat`, `state` and `input` buttons exactly like registration. The final reply has `quiz_score: {score, total}` and a "Play again" suggestion.
 - **Leaving:** "Stop quiz" ends it with the score so far. A real question typed during the quiz ("where is the nearest toilet?") ends the quiz and is answered as usual.
 - **Content:** the same item list as the IEC answers (`data/iec/waste_items.json`); each item's bin comes from its category. Items marked `"quiz": false` are left out.
-- **⚠️ Sample content, not approved.** Written from the SWM Rules 2016, the Bio-Medical Waste Rules 2016 and Swachh Bharat guidance. Every quiz reply carries `sample_content: true` and a note saying so, until the file's `status` is set to `approved`. Items marked `review` differ between rules or cities (syringes, expired medicines, bandages): check them first. The department must also confirm the local bin colours.
+- **Content:** the approved guidance (see above). Construction waste is not in the quiz, since it goes in no household bin.
 
 ## Waste FAQ from official documents (draft content)
 
@@ -107,16 +102,55 @@ and keep the right mix of greens and browns.
 ```
 
 - **Entries:** each has example questions (English, Hinglish, Bengali), a short English answer, and its sources: document, PDF page and the **exact quotes** the answer was drafted from. 31 entries so far: home composting (MoHUA/GIZ guidebook, 2022) and single-use plastic rules (Plastic Waste Management Amendment Rules, 2021).
-- **Check the quotes:** `python tools/verify_faq_sources.py D:\IEC` confirms that every quote is on its cited page (needs `pip install pypdf`; the chatbot itself does not). `tests/test_faq.py` runs the same check when the PDFs are on the computer.
+- **Check the quotes:** `python tools/verify_faq_sources.py D:\IEC Datasets` confirms that every quote in both FAQ files is on its cited page (needs `pip install pypdf`; the chatbot itself does not). `tests/test_faq.py` runs the same check when the PDFs are on the computer.
 - **When it answers:** a message naming one of the FAQ's `anchor_words` (compost, vermicompost, earthworm, maggot, leachate, micron, banned…) is matched against the FAQ **before** the rest of the chatbot. Any other message reaches the FAQ only if nothing else understood it, and then only through a word no other part of the chatbot uses. Complaints, the APIs and the waste item guide answer exactly as before (all earlier tests and the benchmark still pass).
 - **Close matches:** when two entries score about the same, the citizen gets "Did you mean" buttons instead of a guess.
-- **Second file, `data/iec/faq_iec_dataset.json`:** 92 records converted from `Datasets/IEC_Knowledge_Dataset.json` by `python tools/convert_iec_dataset.py` (rerun after the dataset changes). The dataset's Question, Answer and Citizen_Action are kept word for word; the converter adds other wordings (Hinglish, Bengali) and marks 27 records `audience: official` (IEC methods, international and city case studies), which the chatbot does not answer. These records have **page references, not quotes** (`verification: page_reference`) until they are checked against the PDFs.
+- **Second file, `data/iec/faq_iec_dataset.json`:** 92 records converted from `Datasets/IEC_Knowledge_Dataset.json` by `python tools/convert_iec_dataset.py` (rerun after the dataset changes). The dataset's Question, Answer and Citizen_Action are kept word for word; the converter adds other wordings (Hinglish, Bengali) and marks 27 records `audience: official` (IEC methods, international and city case studies), which the chatbot does not answer. These records have **page references, not quotes** (`verification: page_reference`) until they are checked against the PDFs. **SWM Rules 2026:** the 35 citizen answers that cite the rules now carry exact quotes from `Datasets/solid-waste-management-rules-2026.pdf` (`data/iec/swm26_quotes.json`, checked 2026-12-09; `verification: quoted`, or `partly_quoted` when the answer also cites a document without quotes). Rule numbers were corrected: definitions are Rule 3(1), not Rule 2.
+- **Approved guidance first:** entries in `faq_iec_dataset.json` marked `"status": "approved"` carry the guidance's own FAQ answers (sections 5 to 7; set in `APPROVED` in `tools/convert_iec_dataset.py`, which overrides the dataset's text and Citizen_Action). On a strong match (score ≥ 0.7) they answer before complaints and the APIs ("Can I burn dry leaves?" is not a burning complaint). They replace the waste guide's own segregation or category answer only at ≥ 0.9 ("Why should I segregate?" yes, "How do I segregate?" no). An item answer always wins. Approved entries show no draft note; the others still do.
 - **Better than a weak match:** when the chatbot's usual matcher picks a guide with low confidence and a FAQ entry fits clearly better (score ≥ 0.6 and 0.15 above the guide), the FAQ answers ("What is special care waste?" no longer shows van locations). A problem report that is not a question ("people throw garbage in the drain") always stays a complaint.
 - **Adding entries:** edit the JSON; no code change or restart. Add a word to `anchor_words` only if no complaint, API or waste-item question uses it.
 
-⚠️ **Not approved.** Every FAQ answer carries `sample_content: true` and a "not yet approved" note until the department reviews it and the file's `status` becomes `approved`. Bengali and Hindi answers are still to be written (the bot says "English only for now"). The plastic entries must be checked against later amendments. Segregation and bin answers wait for the **Solid Waste Management Rules 2026**, which replaced the 2016 rules on 1 April 2026.
+⚠️ **Not approved (except the `approved` entries above).** Every other FAQ answer carries `sample_content: true` and a "not yet approved" note until the department reviews it and the file's `status` becomes `approved`. Bengali and Hindi answers are still to be written (the bot says "English only for now"). The plastic entries must be checked against later amendments. Segregation and bin answers wait for the **Solid Waste Management Rules 2026**, which replaced the 2016 rules on 1 April 2026.
 
 Known issues found while testing, **not changed** (they are how the chatbot already behaved): "what counts as wet waste" starts the blood-donor flow, and "geela kachra kya hota hai" / "How can I manage kitchen waste at home?" answer with garbage vehicles.
+
+## LLM fallback (off until a key is set)
+
+The last step before "Did you mean" (`app/llm.py`). Questions are answered in this order:
+
+1. A registration or quiz in progress continues.
+2. QA engine (`answer_guides.json`): API answers, complaints, small talk.
+3. RAG: waste FAQ and waste items.
+4. Matching by meaning (local e5 model).
+5. **LLM fallback**, only when steps 1–4 found nothing (`not_understood` or `out_of_scope`).
+6. "Did you mean" / ask back, exactly as before.
+
+**Switching it on:** in `.env` set `LLM_ENABLED=true`, `LLM_PROVIDER` (`anthropic`, `openai` or `azure`), `LLM_API_KEY` and `LLM_MODEL`, then restart. For `anthropic`, also run `pip install -r requirements-llm.txt`. With any of these blank the LLM is never called, and every answer is the same as without it (`tests/test_llm.py` checks this).
+
+Rules it follows:
+- **Grounded only.** The model gets the question plus up to 6 of our documents closest to it (waste FAQ entries, waste items, waste categories with their bin), and up to 3 passages from the waste PDFs (see *Waste PDFs as background* below). It must answer from them or reply `NO_ANSWER`. With no document close to the question (cricket, "asdfgh"), the model is not called at all.
+- **Waste management only.** Problem reports, complaints, registrations and live API data never reach it.
+- **Checked before it is shown.** The reply is thrown away, and the citizen gets today's "Did you mean", if it: says `NO_ANSWER`, cites no document or one that was not sent, names a bin colour outside green/blue/red/yellow, names a bin the documents it used do not give, mentions documents, rules or sources, is too long, or is not readable. Timeouts, errors and refusals fall back in the same way.
+- **Private.** Long numbers (phone, Aadhaar) and e-mail addresses are masked before sending; the login profile is never sent.
+- **Same question, same answer.** `LLM_TEMPERATURE=0` for openai/azure. Current Claude models do not accept a temperature, so for anthropic `LLM_EFFORT=low` is used instead. Answers are also cached in memory.
+- **Marked and logged.** Replies have `answer_guide: "llm_fallback"`, `sample_content: true` and a "written automatically, not yet approved" note. Every answer and rejection goes to `logs/llm_answers.jsonl` (`LLM_LOG_PATH`), so staff can turn good answers into FAQ entries. The documents used are in `source` and `llm_context`, shown only with `?debug=1`.
+
+### Waste PDFs as background (document passages)
+
+The PDFs in `IEC/` and `Datasets/` are cut into short passages, each with its PDF page, in `data/rag/doc_passages.json` (`app/docs.py` searches them). They are used **only by the LLM fallback**, so with the LLM off nothing changes for citizens. With it on, questions the FAQ does not cover ("what is legacy waste", "what is a material recovery facility") can be answered from the official documents.
+
+**Rebuilding** (after adding, removing or replacing a PDF): `python -m tools.build_doc_index`, then restart. The builder:
+- keeps only English pages (the Hindi half of the gazette is left out) and drops running headers, contents pages, references, number tables, and Hindi typed in old fonts that extracts as nonsense;
+- reads a file that is in both folders once;
+- **leaves out** two documents whose facts could be wrong here: the *SWM Rules 2016* (`IEC/20240710555191345.pdf`, replaced by the 2026 Rules) and the *Nagpur SWM report* (Nagpur's fees and figures). To change this, edit `DOCUMENTS` in `tools/build_doc_index.py`. A new PDF is used automatically, with its file name as its title.
+
+Currently: 912 passages from 7 documents.
+
+**Search:** keyword (BM25) and, when the meaning model is loaded, meaning (e5), merged. A passage must share enough of the question's topic words, or be close in meaning *and* share a topic word. When nothing in the FAQ or waste items recognised the question, a passage is used only if both searches found it ("who is the prime minister" finds a passage naming him by keywords, but is not close in meaning, so the model is not asked). The passage vectors are made once at server start (about 2 minutes on a CPU) and kept in `models/cache/`. Until then, keyword search alone is used.
+
+**Safety:** passages go to the model marked as *national guidance, not specific to this city*, without the document's name. The model is told never to give a fee, fine, schedule, phone number or place from them as the city's own. A passage carries no bin, so an answer naming a bin only a passage gave is thrown away (the PDFs also describe other cities' 2- and 3-bin schemes). With `?debug=1` the `source` shows each passage's document and PDF page, for checking.
+
+**Limits:** the PDFs are in English, and a passage must share a word with the question, so a question asked in Bengali or Hindi finds no passages (the LLM still gets the FAQ entries and items, which have translations). A question typed in English gets an answer in the chat language.
 
 ## Test login (testing only)
 
@@ -253,11 +287,61 @@ Every request sends an API key header (`app/api_client.py`). The two hosts read 
 
 The header names can be overridden with `REWARD_API_KEY_HEADER` / `GRIEVANCE_API_KEY_HEADER`. The test citizen ID in the Postman collection (5) returns "Please provide a valid citizen Id", and its user fields (mobile, name, walletId) are empty, so there is no live test profile yet.
 
+## Question routing: advice, problem report or app information
+
+Fixed on 2026-12-09. Advice questions about cleanliness were sent to the complaint lists, and a question that is in the FAQ word for word was answered as out of scope.
+
+| Citizen asks | Answer |
+|---|---|
+| "How are large gatherings kept clean?" / "during large gatherings how do i maintain cleanliness" | FAQ `iec_049` |
+| "how can i improve the cleanliness in my area?" / "how do i keep my area clean" | "Did you mean" with the closest FAQ questions (no FAQ entry answers "my area" on its own) |
+| "garbage not collected" / "how do i complain about the dirty road" | Complaints, as before |
+
+How it works ([app/faq.py](app/faq.py) `is_advice`, `advice`; [app/chat.py](app/chat.py)):
+
+1. **Advice or problem.** "How can I / how do I / how to / tips / improve / maintain / kaise" is advice, unless the message also describes a problem or asks to complain ("not", "dirty", "overflowing", "burning", "blocked", "complain", "report"…). App-information questions keep their own guides.
+2. **Advice goes to the waste FAQ before the complaint lists** (`report_problem`, `cleanliness_issues`, `complaint_types`). The FAQ answers outright only when the question names the key word of the matched entry; otherwise it asks back with up to three FAQ questions on the same topic. "How do I keep my area clean" is offered the children's entry, not answered with it.
+3. **The FAQ is searched before "I can only answer…"** unless the message is off-topic ("best movie this year" is not "the best way to reduce waste").
+
+Also changed: "cleanliness" now matches "clean" in the FAQ, and `iec_049` (large gatherings) is answered to citizens, with extra wordings (`tools/convert_iec_dataset.py`).
+
+Tests: `tests/test_faq.py` (advice and problem cases), `tests/eval_questions.py`, `tests/benchmark_cases.py`.
+
+Also fixed on 2026-12-09: "garbage not collected from my street" was matched to "Street not cleaned" instead of "Waste not collected". Typo correction turned "cleaned" into "cleared", a synonym of "collected", so the issue read as "street not collected" and "street" decided. "cleaned" is now in the `dirty` synonym group (`data/rag/synonyms.json`), and `tests/test_rag.py` checks with the issue names in `data/api_doc/grievance_types.json`.
+
+**Still open:**
+
+- A general "how do I keep my area clean" answer needs approved document text; until then the chatbot asks back.
+- Bengali advice wordings ("আমার এলাকা কীভাবে পরিষ্কার রাখব") find no FAQ entry: the dataset entries have English and Hinglish wordings only.
+
+## Everyday wording for waste items
+
+Fixed on 2026-12-10. "bacha hua khana kis bin m dale" (leftover food) was answered as **twigs**: "dale" (put) was shortened to "dal", which was a name for twigs. On a set of 58 everyday questions (Hinglish, Benglish, SMS spelling) 20 were right before the fix and 58 after; on 30 new questions not used while fixing, 29 (the 30th, "left over rice", gets the leftover food answer, the same bin).
+
+How the item matcher ([app/iec.py](app/iec.py) `find_item`) now reads everyday wording:
+
+- **Put/throw/give words never name an item** ("dale", "dalu", "fenke", "de", "debo"…).
+- **Words that describe the item are ignored**, like "old" and "used" already were: "ka/ke", "hua/hui", "bacha/bachi" (leftover), "kharab", "tuta" (broken), "raat/rater", and "ki" inside a name ("chai ki patti" = "chai patti").
+- **Everyday spellings and word forms** are in [data/iec/word_forms.json](data/iec/word_forms.json): "chilke" → "chilka", "kele" → "kela", "botal" → "bottle", "dawaiyan" → "dawai", "thro" → "throw". Add a line there when the learning log shows a missed spelling; no code change or restart.
+- **Names that are everyday words were removed:** "dal" (lentils in Hindi) from twigs, now "ped ki dal" / "gacher dal"; "har" (every) from bones. "dal", "khana", "khabar", "leftover", "nashta" now name leftover food.
+
+Tests: `test_everyday_wording_is_understood` and `test_everyday_words_are_not_mistaken_for_items` in `tests/test_iec.py`.
+
+## Future: e-waste and recycling drop points (waiting for data)
+
+Decided 2026-12-09: not built now; the department has no list yet. To be done when the list is available.
+
+The chatbot says which bin an item goes in ("Old mobile phone → red bin"), and its e-waste answer mentions an "e-waste collection centre", but it cannot say **where** one is. "Where is the nearest e-waste collection centre" currently gets the garbage vehicle answer, the closest guide it has.
+
+Needed: a list or an API of e-waste, recycling and hazardous-waste drop points (name, address, ward/district, timings, latitude/longitude). Addresses are never made up: without the list the chatbot cannot answer this.
+
+When the list arrives: add it as a data file or API, a guide for "nearest e-waste / recycling centre" (nearest first, like toilets), and a link from the e-waste and hazardous item answers.
+
 ## Before going live: known risks (not fixed yet)
 
 Found in a code review on 3 Dec 2026. Each one matters once the server is public and `ALLOW_LIVE_SUBMIT=true`.
 
-**1. Duplicate submits across servers (medium).** "The same Submit sent twice files once" is remembered only in the memory of one server process (`_submitted` in `app/flows.py`). Two quick taps that reach different servers or workers, or that arrive before the first submit has finished, can file the same complaint twice.
+**1. Duplicate submits across servers (medium). Decided 2026-12-09: not needed, will not be fixed.** "The same Submit sent twice files once" is remembered only in the memory of one server process (`_submitted` in `app/flows.py`). Two quick taps that reach different servers or workers, or that arrive before the first submit has finished, can file the same complaint twice.
 *Fix:* keep submitted conversation ids in a shared store such as Redis, and claim the id before calling the API. Or ask the backend team whether `POST /api/Grievance/submit` rejects duplicates itself.
 
 **2. `CHAT_STATE_SECRET` can be read before `.env` is loaded (low).** `app/flows.py` reads the secret when it is first imported. `app/chat.py` imports `flows` before it calls `load_dotenv()`. Starting through `app.main` works only because `api_client` happens to load `.env` first. Any other entry point would quietly use a random secret, and registrations would then break across servers.
@@ -266,7 +350,7 @@ Found in a code review on 3 Dec 2026. Each one matters once the server is public
 **3. No rate limit (medium).** `/chat` and `/chat/photo` accept unlimited requests, including 5 MB photo uploads, from anyone who can reach the server.
 *Fix:* add a per-IP limit in the app (for example, the `slowapi` library) or on the reverse proxy or load balancer. Also cap the request body size there.
 
-**4. The photo type is trusted from the browser (low).** `/chat/photo` checks the content type the client declares, not the file itself. A live submit would forward whatever was uploaded to the Grievance API.
+**4. The photo type is trusted from the browser (low). Fixed 2026-12-09:** only JPEG is accepted (the API document gives `imageFile` as image/jpeg), and the file's first bytes must be a JPEG's; the page converts every photo to JPEG before uploading (`tests/test_photo.py`). Original finding: `/chat/photo` checks the content type the client declares, not the file itself. A live submit would forward whatever was uploaded to the Grievance API.
 *Fix:* check the file's first bytes (its "magic number") to confirm it really is a JPEG, PNG, WebP or HEIC image before accepting it.
 
 **5. Development run settings (low).** `--reload` and `--host 0.0.0.0` are for development and LAN testing only. In production, run without `--reload`, with `--workers N`, behind a reverse proxy with HTTPS. Note that several workers make item 1 more likely.
@@ -364,6 +448,25 @@ python -m tools.review_learning --approve 1 3   # teach wordings 1 and 3
 ```
 
 An approved wording goes to `data/learned/approved_wordings.json`, and from then on the chatbot answers it directly. It learns **wordings only, never answers**. "None of these" questions are listed separately; they need new approved content. Nothing is learned without staff approval, so wrong or deliberate choices cannot change the chatbot. A wording that citizens matched to different answers is not offered for approval.
+
+### Learning without a database (plan for several servers)
+
+No database is needed: the log is a text file on each server (`logs/learning.jsonl`) and the approved wordings are a JSON file in the project (`data/learned/approved_wordings.json`). With more than one server:
+
+1. **Collect** each server's `logs/learning.jsonl` weekly (copy script or shared folder).
+2. **Review** them together on one machine (to do: let `tools/review_learning` read several log files at once).
+3. **Approve**, commit `approved_wordings.json`, and deploy it to every server with the normal code update.
+
+Keep `logs/` out of git (citizen text); rotate the logs monthly and delete them after the retention period.
+
+### Training the meaning model later (not now)
+
+Fine-tuning `multilingual-e5-small` with a few epochs on (citizen wording → stored question) pairs is possible, but not yet worth it: there are only a few hundred pairs (too few, it would overfit) and most current misses are keyword or routing problems, not meaning.
+
+- **Data, in this order:** wordings written by testers and field staff (a sheet per topic, in Bengali, Hindi, Hinglish and English); past complaint text and chosen category from the Citizen App (only with the department's permission, personal data removed); approved wordings from the learning log after launch. AI-written paraphrases only if approved, reviewed by a person, and never in the held-out test set.
+- **When:** at about 2,000+ approved real pairs.
+- **How:** train on a separate machine, never on a live server. 1–3 epochs, stop when the practice set (`tools/eval_matching`) stops improving, then compare on the held-out set (`--test`). Switch only if clearly better, as a new pinned version in `data/embed_model.json` in a reviewed commit, installed on every server with `tools.download_model --from`.
+- **Cost:** one-off, about 10–30 minutes on CPU (estimate). Running cost stays the same (about 1 GB RAM, about 50 ms per question), with no cost per question. The real cost is staff review time.
 
 ## Matching by meaning (embeddings)
 

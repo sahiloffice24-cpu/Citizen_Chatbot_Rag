@@ -22,6 +22,8 @@ STATUS = {"complaint_status", "complaint_latest", "complaint_pending", "complain
 TOILETS = {"toilets_list", "toilets_nearest"}
 DONORS = {"blood_donors_all", "blood_donors_group"}
 NONE: set = set()
+# Advice with no single FAQ entry ("keep my area clean"): asking back with FAQ questions is right.
+ADVICE_ASK = {"faq:did_you_mean", "faq:iec_057", "faq:iec_062"}
 
 DEV = [
     # garbage vehicles
@@ -106,6 +108,12 @@ DEV = [
     ("why separate waste when the truck mixes it", {"faq:iec_079"} | SEGREGATE),
     ("must i pay for garbage collection", {"faq:iec_051"}),
     ("what to do with puja flowers", {"faq:iec_084", "iec:item:puja_flowers"}),
+    # advice about cleanliness: the waste FAQ, never the complaint lists (2026-12-09)
+    ("how can i improve the cleanliness in my area?", ADVICE_ASK),
+    ("tips to keep my neighbourhood clean", ADVICE_ASK),
+    ("during large gatherings how do i maintain cleanliness", {"faq:iec_049"}),
+    ("How are large gatherings kept clean", {"faq:iec_049"}),
+    ("how to keep a big event clean", {"faq:iec_049"}),
     # off-topic or no answer: must NOT answer
     ("what is the weather tomorrow", NONE),
     ("who won the cricket match", NONE),

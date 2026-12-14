@@ -372,7 +372,7 @@
         "Citizen Help": "নাগরিক সহায়তা", "Online": "অনলাইন", "Topics": "বিষয়", "Today": "আজ",
         "Type your question...": "আপনার প্রশ্ন লিখুন...", "Speak your question": "প্রশ্নটি বলুন",
         "Hi! Need help? Ask me anything about city services.": "নমস্কার! সাহায্য দরকার? শহরের পরিষেবা নিয়ে যেকোনো প্রশ্ন করুন।",
-        "WELCOME": "নমস্কার! 👋 আমি সিটিজেন অ্যাপের সহায়ক।\n🏙️ পরিষেবা: অভিযোগ, ময়লার গাড়ি, পাবলিক টয়লেট, রক্তদাতা ও শহরের তথ্য।\n♻️ পরিচ্ছন্ন শহর: কোন বর্জ্য কোন বিনে যাবে জিজ্ঞাসা করুন, বা বর্জ্য বাছাই কুইজ খেলুন।\n\nনিজের ভাষায় জিজ্ঞাসা করুন, বা একটি পরামর্শ ট্যাপ করুন:",
+        "WELCOME": "নমস্কার! 👋 আমি আপনার সিটিজেন অ্যাপ সহায়ক।\nঅভিযোগ, ময়লার গাড়ি, পাবলিক টয়লেট, রক্তদাতা, আর কোন বর্জ্য কোন বিনে যাবে, এসব বিষয়ে সাহায্য করতে পারি।\n\nযা খুশি জিজ্ঞাসা করুন, বা একটি পরামর্শ ট্যাপ করুন:",
         "What you can ask": "আপনি যা জিজ্ঞাসা করতে পারেন", "Where do I throw a battery?": "ব্যাটারি কোথায় ফেলব?", "Play waste quiz": "বর্জ্য কুইজ খেলুন", "← All topics": "← সব বিষয়", "{n} questions": "{n}টি প্রশ্ন",
         "Use this date": "এই তারিখ", "Camera": "ক্যামেরা", "Gallery": "গ্যালারি", "Listening…": "শুনছি… বলুন",
         "What would be sent to the API": "API-তে যা পাঠানো হতো",
@@ -388,7 +388,7 @@
         "Citizen Help": "नागरिक सहायता", "Online": "ऑनलाइन", "Topics": "विषय", "Today": "आज",
         "Type your question...": "अपना सवाल लिखें...", "Speak your question": "अपना सवाल बोलें",
         "Hi! Need help? Ask me anything about city services.": "नमस्ते! मदद चाहिए? शहर की सेवाओं के बारे में कुछ भी पूछें।",
-        "WELCOME": "नमस्ते! 👋 मैं सिटिज़न ऐप का सहायक हूँ।\n🏙️ सेवाएं: शिकायतें, कचरा गाड़ी, सार्वजनिक शौचालय, रक्तदाता और शहर की जानकारी।\n♻️ स्वच्छ शहर: पूछें कि कौन-सा कचरा किस डिब्बे में जाएगा, या कचरा छंटाई क्विज़ खेलें।\n\nअपने शब्दों में पूछें, या कोई सुझाव टैप करें:",
+        "WELCOME": "नमस्ते! 👋 मैं आपका सिटिज़न ऐप सहायक हूँ।\nशिकायत, कचरा गाड़ी, सार्वजनिक शौचालय, रक्तदाता, और कौन-सा कचरा किस डिब्बे में जाए, इन सब में मदद कर सकता हूँ।\n\nकुछ भी पूछें, या कोई सुझाव टैप करें:",
         "What you can ask": "आप क्या पूछ सकते हैं", "Where do I throw a battery?": "बैटरी कहाँ फेंकें?", "Play waste quiz": "कचरा क्विज़ खेलें", "← All topics": "← सभी विषय", "{n} questions": "{n} सवाल",
         "Use this date": "यह तारीख", "Camera": "कैमरा", "Gallery": "गैलरी", "Listening…": "सुन रहा हूँ… बोलिए",
         "What would be sent to the API": "API को क्या भेजा जाता",
@@ -402,7 +402,7 @@
       }
     };
     const ENGLISH = {
-      "WELCOME": "Hello! 👋 I'm your Citizen App helper.\n🏙️ Services: complaints, garbage vans, public toilets, blood donors and city information.\n♻️ Clean city: ask which bin any waste goes in, or play the waste-sorting quiz.\n\nAsk in your own words, or tap a suggestion:",
+      "WELCOME": "Hello! 👋 I'm your Citizen App assistant.\nI can help with complaints, garbage vans, public toilets, blood donors, and which bin your waste goes in.\n\nAsk me anything, or tap a suggestion:",
       "{n} questions": "{n} questions",
       "VOICE_INSECURE": "Voice input works on a secure (https) address or inside the Citizen App. Please type your question.",
       "VOICE_UNSUPPORTED": "Voice input doesn't work in this browser. Please use Chrome, or type your question.",
@@ -501,20 +501,21 @@
     }
     const cameraPicker = photoPicker(true), galleryPicker = photoPicker(false);
 
-    // Phone camera photos are often 3-10 MB: shrink to at most 1600 px (JPEG) before
-    // uploading, so the upload is quick and stays under the server's 5 MB limit.
-    // If the browser cannot read the image (e.g. HEIC), the original is sent.
+    // The Grievance API takes JPEG only: every photo is sent as JPEG, shrunk to at most
+    // 1600 px so the upload is quick and stays under the server's 5 MB limit.
+    // If the browser cannot read the image (e.g. HEIC), the original is sent and the server refuses it.
     async function shrinkPhoto(file, maxSide = 1600, quality = 0.82) {
       try {
         const bitmap = await createImageBitmap(file);
         const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
-        if (scale === 1 && file.size < 1024 * 1024) return file;
+        const isJpeg = /^image\/p?jpe?g$/i.test(file.type);
+        if (isJpeg && scale === 1 && file.size < 1024 * 1024) return file;
         const canvas = document.createElement("canvas");
         canvas.width = Math.round(bitmap.width * scale);
         canvas.height = Math.round(bitmap.height * scale);
         canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
         const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", quality));
-        if (!blob || blob.size >= file.size) return file;
+        if (!blob || (isJpeg && blob.size >= file.size)) return file;
         return new File([blob], (file.name || "photo").replace(/\.[^.]*$/, "") + ".jpg", { type: "image/jpeg" });
       } catch {
         return file;

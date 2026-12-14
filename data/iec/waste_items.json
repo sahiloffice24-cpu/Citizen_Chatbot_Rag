@@ -1,8 +1,9 @@
 {
  "_about": "Household waste items for the IEC answers ('where do I throw X?') and the waste quiz. Each item names a category in waste_categories.json, which decides the bin and the general advice. 'aliases' are other names citizens use (English, Bengali, Hindi, Hinglish, Benglish). 'why' and 'tip' are item-specific additions to the category text. 'banned': a single-use plastic item banned from 1 July 2022 (PWM Amendment Rules 2021). 'review': check this item first. 'quiz': false keeps an item out of the quiz. Edit freely: no code change or restart is needed.",
- "status": "sample",
- "status_note": "SAMPLE CONTENT, NOT APPROVED. Written from public sources for development and demos only. The department must review and approve every item, and confirm the local bin colours, before this is shown to citizens. Bengali and Hindi texts need a native-speaker review.",
+ "status": "approved",
+ "status_note": "English text from IEC/Waste_Segregation_Chatbot_Guidance_Revised.docx (sections 2-5), as approved for the chatbot. Bengali and Hindi follow the English and still need a native-speaker review. Department inputs still open in that document's section 8: local e-waste/battery drop-off centres, C&D helpline, red/yellow collection day.",
  "sources": {
+  "guidance": "Waste Segregation Guidance: Revised Chatbot Content (IEC/Waste_Segregation_Chatbot_Guidance_Revised.docx)",
   "swm2016": "Solid Waste Management Rules, 2016 (MoEFCC): biodegradable, non-biodegradable and domestic hazardous waste",
   "bmw2016": "Bio-Medical Waste Management Rules, 2016 (MoEFCC)",
   "sbm": "Swachh Bharat Mission (Urban), MoHUA: household waste segregation guidance"
@@ -103,9 +104,9 @@
     "hi": "पीला: जैव-चिकित्सा कचरा"
    },
    "name": {
-    "en": "Yellow bin (biomedical-related waste)",
-    "bn": "হলুদ বিন (বায়োমেডিকেল-সংক্রান্ত বর্জ্য)",
-    "hi": "पीला डिब्बा (जैव-चिकित्सा संबंधी कचरा)"
+    "en": "Yellow bin (biomedical waste)",
+    "bn": "হলুদ বিন (বায়োমেডিকেল বর্জ্য)",
+    "hi": "पीला डिब्बा (जैव-चिकित्सा कचरा)"
    },
    "words": [
     "yellow",
@@ -129,16 +130,16 @@
   {
    "id": "banana_peel",
    "emoji": "🍌",
-   "source": "swm2016",
+   "source": "guidance",
    "name": {
     "en": "Banana peel",
     "bn": "কলার খোসা",
     "hi": "केले का छिलका"
    },
    "why": {
-    "en": "It is food waste that rots quickly, so it can be composted.",
-    "bn": "এটি খাবারের বর্জ্য, দ্রুত পচে যায়, তাই কম্পোস্ট করা যায়।",
-    "hi": "यह खाने का कचरा है जो जल्दी सड़ता है, इसलिए इसकी खाद बन सकती है।"
+    "en": "Food waste that rots quickly and is ideal for composting.",
+    "bn": "খাবারের বর্জ্য, যা দ্রুত পচে যায় এবং কম্পোস্টের জন্য আদর্শ।",
+    "hi": "खाने का कचरा, जो जल्दी सड़ता है और खाद बनाने के लिए सबसे अच्छा है।"
    },
    "category": "wet",
    "aliases": [
@@ -152,16 +153,16 @@
   {
    "id": "vegetable_peels",
    "emoji": "🥕",
-   "source": "swm2016",
+   "source": "guidance",
    "name": {
     "en": "Vegetable peels",
     "bn": "সবজির খোসা",
     "hi": "सब्ज़ियों के छिलके"
    },
    "why": {
-    "en": "Kitchen waste from plants is wet, biodegradable waste.",
-    "bn": "রান্নাঘরের সবজির বর্জ্য ভেজা ও পচনশীল বর্জ্য।",
-    "hi": "रसोई का सब्ज़ी वाला कचरा गीला और सड़ने वाला कचरा है।"
+    "en": "Plant-based kitchen scraps are biodegradable wet waste.",
+    "bn": "রান্নাঘরের সবজির খোসা ও টুকরো পচনশীল ভেজা বর্জ্য।",
+    "hi": "रसोई के सब्ज़ी वाले छिलके और टुकड़े सड़ने वाला गीला कचरा हैं।"
    },
    "category": "wet",
    "aliases": [
@@ -182,16 +183,16 @@
   {
    "id": "leftover_food",
    "emoji": "🍛",
-   "source": "swm2016",
+   "source": "guidance",
    "name": {
     "en": "Leftover cooked food",
     "bn": "বেঁচে যাওয়া রান্না করা খাবার",
     "hi": "बचा हुआ पका खाना"
    },
    "why": {
-    "en": "Cooked food is wet waste. Keep plastic wrappers out of it.",
-    "bn": "রান্না করা খাবার ভেজা বর্জ্য। এর সঙ্গে প্লাস্টিকের মোড়ক মেশাবেন না।",
-    "hi": "पका खाना गीला कचरा है। इसमें प्लास्टिक के रैपर न मिलाएं।"
+    "en": "Cooked food is wet waste. Remove plastic wrappers or foil before putting it in the green bin.",
+    "bn": "রান্না করা খাবার ভেজা বর্জ্য। সবুজ বিনে দেওয়ার আগে প্লাস্টিকের মোড়ক বা ফয়েল সরিয়ে নিন।",
+    "hi": "पका खाना गीला कचरा है। हरे डिब्बे में डालने से पहले प्लास्टिक रैपर या फॉइल हटा दें।"
    },
    "category": "wet",
    "aliases": [
@@ -208,22 +209,37 @@
     "খাবার",
     "बासी खाना",
     "जूठा खाना",
-    "खाना"
+    "खाना",
+    "khana",
+    "khabar",
+    "leftover",
+    "leftovers",
+    "left over",
+    "dal",
+    "daal",
+    "dal chawal",
+    "dal bhaat",
+    "dal bhat",
+    "juthan",
+    "sabzi roti",
+    "baki khabar",
+    "nashta",
+    "nasta"
    ]
   },
   {
    "id": "tea_leaves",
    "emoji": "🍵",
-   "source": "swm2016",
+   "source": "guidance",
    "name": {
     "en": "Used tea leaves",
     "bn": "ব্যবহৃত চা পাতা",
     "hi": "इस्तेमाल की हुई चाय पत्ती"
    },
    "why": {
-    "en": "Tea leaves are biodegradable and good for compost.",
-    "bn": "চা পাতা পচনশীল এবং কম্পোস্টের জন্য ভালো।",
-    "hi": "चाय पत्ती सड़ने वाली है और खाद के लिए अच्छी है।"
+    "en": "Tea leaves are biodegradable and enrich compost. Remove staple pins from tea bags first.",
+    "bn": "চা পাতা পচনশীল এবং কম্পোস্টকে সমৃদ্ধ করে। আগে টি-ব্যাগ থেকে স্টেপল পিন খুলে নিন।",
+    "hi": "चाय पत्ती सड़ने वाली है और खाद को पौष्टिक बनाती है। पहले टी-बैग से स्टेपल पिन निकाल दें।"
    },
    "category": "wet",
    "aliases": [
@@ -239,16 +255,16 @@
   {
    "id": "eggshells",
    "emoji": "🥚",
-   "source": "swm2016",
+   "source": "guidance",
    "name": {
     "en": "Eggshells",
     "bn": "ডিমের খোসা",
     "hi": "अंडे के छिलके"
    },
    "why": {
-    "en": "Eggshells are kitchen waste and break down in compost.",
-    "bn": "ডিমের খোসা রান্নাঘরের বর্জ্য, কম্পোস্টে মিশে যায়।",
-    "hi": "अंडे के छिलके रसोई का कचरा हैं और खाद में घुल जाते हैं।"
+    "en": "Eggshells are wet kitchen waste and add calcium to compost.",
+    "bn": "ডিমের খোসা রান্নাঘরের ভেজা বর্জ্য এবং কম্পোস্টে ক্যালসিয়াম যোগ করে।",
+    "hi": "अंडे के छिलके रसोई का गीला कचरा हैं और खाद में कैल्शियम जोड़ते हैं।"
    },
    "category": "wet",
    "aliases": [
@@ -264,16 +280,16 @@
   {
    "id": "puja_flowers",
    "emoji": "🌼",
-   "source": "swm2016",
+   "source": "guidance",
    "name": {
     "en": "Old puja flowers",
     "bn": "পুজোর বাসি ফুল",
     "hi": "पूजा के पुराने फूल"
    },
    "why": {
-    "en": "Flowers and garlands are biodegradable. Remove any plastic or thread first.",
-    "bn": "ফুল ও মালা পচনশীল। আগে প্লাস্টিক বা সুতো সরিয়ে নিন।",
-    "hi": "फूल और मालाएं सड़ने वाली हैं। पहले प्लास्टिक या धागा हटा दें।"
+    "en": "Flowers and garlands are biodegradable. Remove plastic bags, foil, and synthetic thread first.",
+    "bn": "ফুল ও মালা পচনশীল। আগে প্লাস্টিকের ব্যাগ, ফয়েল ও সিন্থেটিক সুতো সরিয়ে নিন।",
+    "hi": "फूल और मालाएं सड़ने वाली हैं। पहले प्लास्टिक की थैलियां, फॉइल और सिंथेटिक धागा हटा दें।"
    },
    "category": "wet",
    "aliases": [
@@ -289,21 +305,26 @@
     "মালা",
     "फूल",
     "माला"
-   ]
+   ],
+   "tip": {
+    "en": "Flowers and leaves go in the green bin; plastic bags, foil and synthetic thread go in the blue bin. Never dump offerings in rivers, ponds or drains.",
+    "bn": "ফুল ও পাতা সবুজ বিনে; প্লাস্টিকের ব্যাগ, ফয়েল ও সিন্থেটিক সুতো নীল বিনে। পুজোর জিনিস কখনও নদী, পুকুর বা নর্দমায় ফেলবেন না।",
+    "hi": "फूल और पत्ते हरे डिब्बे में; प्लास्टिक की थैलियां, फॉइल और सिंथेटिक धागा नीले डिब्बे में। चढ़ावा कभी नदी, तालाब या नाली में न डालें।"
+   }
   },
   {
    "id": "garden_leaves",
    "emoji": "🍂",
-   "source": "swm2016",
+   "source": "guidance",
    "name": {
     "en": "Dry leaves from the garden",
     "bn": "বাগানের শুকনো পাতা",
     "hi": "बगीचे के सूखे पत्ते"
    },
    "why": {
-    "en": "Even when dry, leaves are biodegradable garden waste, not dry waste.",
-    "bn": "শুকনো হলেও পাতা পচনশীল বাগানের বর্জ্য, শুকনো বর্জ্য নয়।",
-    "hi": "सूखे होने पर भी पत्ते सड़ने वाला बगीचे का कचरा हैं, सूखा कचरा नहीं।"
+    "en": "Even when dry, fallen leaves are biodegradable garden waste, not blue-bin dry waste.",
+    "bn": "শুকনো হলেও ঝরা পাতা পচনশীল বাগানের বর্জ্য, নীল বিনের শুকনো বর্জ্য নয়।",
+    "hi": "सूखे होने पर भी गिरे हुए पत्ते सड़ने वाला बगीचे का कचरा हैं, नीले डिब्बे का सूखा कचरा नहीं।"
    },
    "category": "garden",
    "aliases": [
@@ -321,16 +342,16 @@
   {
    "id": "fish_bones",
    "emoji": "🐟",
-   "source": "swm2016",
+   "source": "guidance",
    "name": {
     "en": "Fish bones and scales",
     "bn": "মাছের কাঁটা ও আঁশ",
     "hi": "मछली के कांटे और छिलके"
    },
    "why": {
-    "en": "Fish and meat scraps are wet kitchen waste.",
-    "bn": "মাছ-মাংসের অবশিষ্ট অংশ ভেজা রান্নাঘরের বর্জ্য।",
-    "hi": "मछली और मांस के टुकड़े गीला रसोई कचरा हैं।"
+    "en": "Fish and meat scraps are wet kitchen waste and go in the green bin.",
+    "bn": "মাছ ও মাংসের অবশিষ্ট অংশ রান্নাঘরের ভেজা বর্জ্য, সবুজ বিনে যায়।",
+    "hi": "मछली और मांस के बचे टुकड़े रसोई का गीला कचरा हैं और हरे डिब्बे में जाते हैं।"
    },
    "category": "wet",
    "aliases": [
@@ -347,16 +368,16 @@
   {
    "id": "fruit_rotten",
    "emoji": "🍎",
-   "source": "swm2016",
+   "source": "guidance",
    "name": {
     "en": "Rotten fruit",
     "bn": "পচা ফল",
     "hi": "सड़े हुए फल"
    },
    "why": {
-    "en": "Spoiled fruit is food waste and can be composted.",
-    "bn": "নষ্ট ফল খাবারের বর্জ্য, কম্পোস্ট করা যায়।",
-    "hi": "खराब फल खाने का कचरा है और इसकी खाद बन सकती है।"
+    "en": "Spoiled fruit is biodegradable food waste and can be composted.",
+    "bn": "পচা ফল পচনশীল খাবারের বর্জ্য, এর কম্পোস্ট করা যায়।",
+    "hi": "सड़ा फल सड़ने वाला खाने का कचरा है और इसकी खाद बन सकती है।"
    },
    "category": "wet",
    "aliases": [
@@ -376,16 +397,16 @@
   {
    "id": "plastic_bottle",
    "emoji": "🧴",
-   "source": "swm2016",
+   "source": "guidance",
    "name": {
     "en": "Plastic water bottle",
     "bn": "প্লাস্টিকের জলের বোতল",
     "hi": "प्लास्टिक की पानी की बोतल"
    },
    "why": {
-    "en": "Plastic is dry, recyclable waste. Empty it and keep it dry.",
-    "bn": "প্লাস্টিক শুকনো, পুনর্ব্যবহারযোগ্য বর্জ্য। খালি করে শুকনো রাখুন।",
-    "hi": "प्लास्टिक सूखा, रीसायकल होने वाला कचरा है। इसे खाली करके सूखा रखें।"
+    "en": "Clean plastic is dry recyclable waste. Empty all liquid, crush it, and keep it dry.",
+    "bn": "পরিষ্কার প্লাস্টিক পুনর্ব্যবহারযোগ্য শুকনো বর্জ্য। সব তরল ফেলে দিন, চেপে চ্যাপ্টা করুন এবং শুকনো রাখুন।",
+    "hi": "साफ़ प्लास्टिक रीसायकल होने वाला सूखा कचरा है। सारा तरल खाली करें, दबाकर पिचका दें और सूखा रखें।"
    },
    "category": "dry_recyclable",
    "aliases": [
@@ -404,16 +425,16 @@
   {
    "id": "newspaper",
    "emoji": "📰",
-   "source": "swm2016",
+   "source": "guidance",
    "name": {
     "en": "Old newspaper",
     "bn": "পুরোনো খবরের কাগজ",
     "hi": "पुराना अख़बार"
    },
    "why": {
-    "en": "Clean paper is dry waste and can be recycled.",
-    "bn": "পরিষ্কার কাগজ শুকনো বর্জ্য, পুনর্ব্যবহার করা যায়।",
-    "hi": "साफ़ कागज़ सूखा कचरा है और रीसायकल हो सकता है।"
+    "en": "Clean paper is dry waste and easily recycled. Keep it away from water and food.",
+    "bn": "পরিষ্কার কাগজ শুকনো বর্জ্য এবং সহজে পুনর্ব্যবহার করা যায়। জল ও খাবার থেকে দূরে রাখুন।",
+    "hi": "साफ़ कागज़ सूखा कचरा है और आसानी से रीसायकल होता है। इसे पानी और खाने से दूर रखें।"
    },
    "category": "dry_recyclable",
    "aliases": [
@@ -438,16 +459,16 @@
   {
    "id": "cardboard_box",
    "emoji": "📦",
-   "source": "swm2016",
+   "source": "guidance",
    "name": {
     "en": "Cardboard box",
     "bn": "কার্ডবোর্ডের বাক্স",
     "hi": "गत्ते का डिब्बा"
    },
    "why": {
-    "en": "Cardboard is dry, recyclable waste. Flatten it to save space.",
-    "bn": "কার্ডবোর্ড শুকনো, পুনর্ব্যবহারযোগ্য বর্জ্য। ভাঁজ করে চ্যাপ্টা করে দিন।",
-    "hi": "गत्ता सूखा, रीसायकल होने वाला कचरा है। जगह बचाने के लिए इसे चपटा करें।"
+    "en": "Cardboard is dry recyclable waste. Flatten boxes to save space in your bin.",
+    "bn": "কার্ডবোর্ড পুনর্ব্যবহারযোগ্য শুকনো বর্জ্য। বিনে জায়গা বাঁচাতে বাক্স চ্যাপ্টা করে নিন।",
+    "hi": "गत्ता रीसायकल होने वाला सूखा कचरा है। डिब्बे में जगह बचाने के लिए डिब्बों को चपटा कर लें।"
    },
    "category": "dry_recyclable",
    "aliases": [
@@ -467,16 +488,16 @@
   {
    "id": "glass_bottle",
    "emoji": "🍾",
-   "source": "swm2016",
+   "source": "guidance",
    "name": {
     "en": "Empty glass bottle",
     "bn": "খালি কাচের বোতল",
     "hi": "खाली कांच की बोतल"
    },
    "why": {
-    "en": "Glass is dry, recyclable waste. Wrap it if it is broken.",
-    "bn": "কাচ শুকনো, পুনর্ব্যবহারযোগ্য বর্জ্য। ভাঙা হলে মুড়ে দিন।",
-    "hi": "कांच सूखा, रीसायकल होने वाला कचरा है। टूटा हो तो लपेट दें।"
+    "en": "Intact glass is recyclable dry waste. Rinse it out and keep it dry.",
+    "bn": "না-ভাঙা কাচ পুনর্ব্যবহারযোগ্য শুকনো বর্জ্য। ধুয়ে শুকনো রাখুন।",
+    "hi": "साबुत कांच रीसायकल होने वाला सूखा कचरा है। इसे धोकर सूखा रखें।"
    },
    "category": "dry_recyclable",
    "aliases": [
@@ -493,16 +514,16 @@
   {
    "id": "metal_can",
    "emoji": "🥫",
-   "source": "swm2016",
+   "source": "guidance",
    "name": {
     "en": "Empty tin can",
     "bn": "খালি টিনের কৌটো",
     "hi": "खाली टिन का डिब्बा"
    },
    "why": {
-    "en": "Metal is dry waste and is valuable for recycling.",
-    "bn": "ধাতু শুকনো বর্জ্য, পুনর্ব্যবহারের জন্য মূল্যবান।",
-    "hi": "धातु सूखा कचरा है और रीसायकल के लिए कीमती है।"
+    "en": "Metal cans are valuable dry recyclables. Empty and rinse before placing in the blue bin.",
+    "bn": "ধাতুর ক্যান মূল্যবান পুনর্ব্যবহারযোগ্য শুকনো বর্জ্য। নীল বিনে দেওয়ার আগে খালি করে ধুয়ে নিন।",
+    "hi": "धातु के डिब्बे कीमती रीसायकल होने वाला सूखा कचरा हैं। नीले डिब्बे में डालने से पहले खाली करके धो लें।"
    },
    "category": "dry_recyclable",
    "aliases": [
@@ -523,16 +544,16 @@
   {
    "id": "milk_packet",
    "emoji": "🥛",
-   "source": "sbm",
+   "source": "guidance",
    "name": {
     "en": "Rinsed milk packet",
     "bn": "ধোয়া দুধের প্যাকেট",
     "hi": "धुला हुआ दूध का पैकेट"
    },
    "why": {
-    "en": "A rinsed plastic packet is dry waste. Rinse it first so it does not smell.",
-    "bn": "ধোয়া প্লাস্টিকের প্যাকেট শুকনো বর্জ্য। গন্ধ এড়াতে আগে ধুয়ে নিন।",
-    "hi": "धुला प्लास्टिक पैकेट सूखा कचरा है। बदबू से बचने के लिए पहले धो लें।"
+    "en": "Plastic pouches are recyclable dry waste. Rinse and dry them first so they do not smell.",
+    "bn": "প্লাস্টিকের প্যাকেট পুনর্ব্যবহারযোগ্য শুকনো বর্জ্য। গন্ধ যাতে না হয়, আগে ধুয়ে শুকিয়ে নিন।",
+    "hi": "प्लास्टिक की थैलियां रीसायकल होने वाला सूखा कचरा हैं। बदबू न आए, इसलिए पहले धोकर सुखा लें।"
    },
    "category": "dry_recyclable",
    "aliases": [
@@ -544,22 +565,25 @@
     "oil packet",
     "দুধের প্যাকেট",
     "दूध का पैकेट",
-    "तेल का पैकेट"
+    "तेल का पैकेट",
+    "doodh ki thaili",
+    "dudh ki thaili",
+    "doodh ka packet"
    ]
   },
   {
    "id": "chips_packet",
    "emoji": "🍟",
-   "source": "sbm",
+   "source": "guidance",
    "name": {
     "en": "Chips packet",
     "bn": "চিপসের প্যাকেট",
     "hi": "चिप्स का पैकेट"
    },
    "why": {
-    "en": "Shiny snack wrappers are plastic, so they are dry waste.",
-    "bn": "চকচকে খাবারের মোড়ক প্লাস্টিক, তাই শুকনো বর্জ্য।",
-    "hi": "चमकीले नाश्ते के रैपर प्लास्टिक हैं, इसलिए सूखा कचरा हैं।"
+    "en": "Shiny multi-layer snack wrappers are non-recyclable dry plastic. Empty crumbs and keep dry.",
+    "bn": "চকচকে বহুস্তরের স্ন্যাকসের মোড়ক পুনর্ব্যবহার-অযোগ্য শুকনো প্লাস্টিক। গুঁড়ো ঝেড়ে শুকনো রাখুন।",
+    "hi": "चमकीले कई परतों वाले स्नैक रैपर रीसायकल न होने वाला सूखा प्लास्टिक हैं। चूरा झाड़ दें और सूखा रखें।"
    },
    "category": "dry_other",
    "aliases": [
@@ -584,16 +608,16 @@
   {
    "id": "old_clothes",
    "emoji": "👕",
-   "source": "sbm",
+   "source": "guidance",
    "name": {
     "en": "Old torn clothes",
     "bn": "পুরোনো ছেঁড়া জামাকাপড়",
     "hi": "पुराने फटे कपड़े"
    },
    "why": {
-    "en": "Cloth is dry waste. Clothes that can still be worn are better donated.",
-    "bn": "কাপড় শুকনো বর্জ্য। পরার মতো জামা দান করাই ভালো।",
-    "hi": "कपड़ा सूखा कचरा है। पहनने लायक कपड़े दान करना बेहतर है।"
+    "en": "Torn fabric is dry waste. Clothes in good condition should be donated for reuse.",
+    "bn": "ছেঁড়া কাপড় শুকনো বর্জ্য। ভালো অবস্থার জামাকাপড় আবার ব্যবহারের জন্য দান করুন।",
+    "hi": "फटा कपड़ा सूखा कचरा है। अच्छी हालत के कपड़े दोबारा इस्तेमाल के लिए दान करें।"
    },
    "category": "dry_other",
    "aliases": [
@@ -624,16 +648,16 @@
   {
    "id": "thermocol",
    "emoji": "🧊",
-   "source": "sbm",
+   "source": "guidance",
    "name": {
     "en": "Thermocol packing",
     "bn": "থার্মোকলের প্যাকিং",
     "hi": "थर्मोकोल की पैकिंग"
    },
    "why": {
-    "en": "Thermocol is a plastic, so it is dry waste. Keep it clean of food.",
-    "bn": "থার্মোকল এক ধরনের প্লাস্টিক, তাই শুকনো বর্জ্য। খাবার লাগতে দেবেন না।",
-    "hi": "थर्मोकोल एक प्लास्टिक है, इसलिए सूखा कचरा है। इसे खाने से साफ़ रखें।"
+    "en": "Expanded polystyrene (thermocol) is dry plastic waste. Keep it clean and free of food.",
+    "bn": "থার্মোকল (এক্সপ্যান্ডেড পলিস্টাইরিন) শুকনো প্লাস্টিক বর্জ্য। পরিষ্কার ও খাবারমুক্ত রাখুন।",
+    "hi": "थर्मोकोल (एक्सपैंडेड पॉलीस्टाइरीन) सूखा प्लास्टिक कचरा है। इसे साफ़ और खाने से मुक्त रखें।"
    },
    "category": "dry_other",
    "aliases": [
@@ -648,16 +672,16 @@
   {
    "id": "battery",
    "emoji": "🔋",
-   "source": "swm2016",
+   "source": "guidance",
    "name": {
     "en": "Used battery",
     "bn": "ব্যবহৃত ব্যাটারি",
     "hi": "इस्तेमाल की हुई बैटरी"
    },
    "why": {
-    "en": "Batteries contain chemicals that can leak and harm soil and water.",
-    "bn": "ব্যাটারিতে রাসায়নিক থাকে যা চুঁইয়ে মাটি ও জলের ক্ষতি করতে পারে।",
-    "hi": "बैटरी में रसायन होते हैं जो रिसकर मिट्टी और पानी को नुकसान पहुंचा सकते हैं।"
+    "en": "Batteries contain toxic heavy metals and acids that leak into soil and water. Keep in a closed box for the red bin.",
+    "bn": "ব্যাটারিতে বিষাক্ত ভারী ধাতু ও অ্যাসিড থাকে, যা মাটি ও জলে মিশে যায়। লাল বিনের জন্য বন্ধ বাক্সে রাখুন।",
+    "hi": "बैटरियों में ज़हरीली भारी धातुएं और एसिड होते हैं, जो मिट्टी और पानी में रिसते हैं। लाल डिब्बे के लिए बंद डिब्बे में रखें।"
    },
    "category": "domestic_hazardous",
    "aliases": [
@@ -676,21 +700,26 @@
     "সেল",
     "बैटरी",
     "सेल"
-   ]
+   ],
+   "tip": {
+    "en": "Store batteries in a dry, closed, non-metal box. Tape the terminals of lithium batteries to prevent short-circuits.",
+    "bn": "ব্যাটারি শুকনো, বন্ধ, ধাতু-ছাড়া বাক্সে রাখুন। শর্ট-সার্কিট এড়াতে লিথিয়াম ব্যাটারির টার্মিনালে টেপ লাগান।",
+    "hi": "बैटरियां सूखे, बंद, बिना धातु के डिब्बे में रखें। शॉर्ट-सर्किट से बचने के लिए लिथियम बैटरी के सिरों पर टेप लगाएं।"
+   }
   },
   {
    "id": "cfl_bulb",
    "emoji": "💡",
-   "source": "swm2016",
+   "source": "guidance",
    "name": {
     "en": "CFL bulb or tube light",
     "bn": "সিএফএল বাল্ব বা টিউব লাইট",
     "hi": "सीएफएल बल्ब या ट्यूब लाइट"
    },
    "why": {
-    "en": "They contain mercury, which is poisonous. Do not break them.",
-    "bn": "এতে পারদ থাকে, যা বিষাক্ত। ভাঙবেন না।",
-    "hi": "इनमें पारा होता है, जो ज़हरीला है। इन्हें तोड़ें नहीं।"
+    "en": "CFLs and fluorescent tubes contain poisonous mercury vapour. Do not break them; wrap and hand over separately.",
+    "bn": "সিএফএল ও টিউবলাইটে বিষাক্ত পারদের বাষ্প থাকে। ভাঙবেন না; মুড়ে আলাদা করে দিন।",
+    "hi": "सीएफएल और ट्यूबलाइट में ज़हरीली पारे की भाप होती है। इन्हें न तोड़ें; लपेटकर अलग से दें।"
    },
    "category": "domestic_hazardous",
    "aliases": [
@@ -707,21 +736,25 @@
     "ट्यूब लाइट",
     "ट्यूबलाइट"
    ],
-   "review": "SWM Rules 2016 list CFL bulbs and tube lights as domestic hazardous waste; SBM-U 2.0 section 6.1 asks for fluorescent bulbs to go to an e-waste centre. Confirm locally."
+   "tip": {
+    "en": "Keep it unbroken in its original cardboard sleeve or wrapped in newspaper, and hand it over separately so no mercury escapes.",
+    "bn": "আসল কার্ডবোর্ডের খাপে বা খবরের কাগজে মুড়ে না ভেঙে রাখুন, এবং আলাদা করে দিন যাতে পারদ না বেরোয়।",
+    "hi": "इसे असली गत्ते के खोल में या अख़बार में लपेटकर साबुत रखें, और अलग से दें ताकि पारा बाहर न निकले।"
+   }
   },
   {
    "id": "paint_can",
    "emoji": "🎨",
-   "source": "swm2016",
+   "source": "guidance",
    "name": {
     "en": "Leftover paint can",
     "bn": "বেঁচে যাওয়া রঙের কৌটো",
     "hi": "बचे हुए पेंट का डिब्बा"
    },
    "why": {
-    "en": "Paint contains chemicals, so the can is domestic hazardous waste.",
-    "bn": "রঙে রাসায়নিক থাকে, তাই কৌটোটি গৃহস্থালির বিপজ্জনক বর্জ্য।",
-    "hi": "पेंट में रसायन होते हैं, इसलिए डिब्बा घरेलू खतरनाक कचरा है।"
+    "en": "Paints and thinners contain toxic chemicals. Keep the lid tightly closed and hand over as hazardous waste.",
+    "bn": "রং ও থিনারে বিষাক্ত রাসায়নিক থাকে। ঢাকনা শক্ত করে বন্ধ রেখে বিপজ্জনক বর্জ্য হিসেবে দিন।",
+    "hi": "पेंट और थिनर में ज़हरीले रसायन होते हैं। ढक्कन कसकर बंद रखें और खतरनाक कचरे के रूप में दें।"
    },
    "category": "domestic_hazardous",
    "aliases": [
@@ -736,21 +769,26 @@
     "पेंट",
     "पेंट का डिब्बा",
     "रंग का डिब्बा"
-   ]
+   ],
+   "tip": {
+    "en": "Keep it tightly capped and upright. Never puncture aerosol cans or pour leftover chemicals into sinks or storm drains.",
+    "bn": "শক্ত করে ঢাকনা বন্ধ করে সোজা করে রাখুন। স্প্রে ক্যান কখনও ফুটো করবেন না, বাকি রাসায়নিক বেসিন বা নর্দমায় ঢালবেন না।",
+    "hi": "ढक्कन कसकर बंद करके सीधा रखें। स्प्रे के डिब्बे में कभी छेद न करें, बचे रसायन सिंक या नाली में न डालें।"
+   }
   },
   {
    "id": "pesticide_bottle",
    "emoji": "🧪",
-   "source": "swm2016",
+   "source": "guidance",
    "name": {
     "en": "Pesticide bottle",
     "bn": "কীটনাশকের বোতল",
     "hi": "कीटनाशक की बोतल"
    },
    "why": {
-    "en": "Pesticides are poisonous. Never wash the bottle into a drain.",
-    "bn": "কীটনাশক বিষাক্ত। বোতলটি কখনও নর্দমায় ধোবেন না।",
-    "hi": "कीटनाशक ज़हरीले होते हैं। बोतल को कभी नाली में न धोएं।"
+    "en": "Pesticides and rat poisons are toxic. Never rinse into a drain; keep sealed for red-bin collection.",
+    "bn": "কীটনাশক ও ইঁদুর মারার বিষ বিষাক্ত। কখনও ধুয়ে নর্দমায় ফেলবেন না; লাল বিনে দেওয়ার জন্য বন্ধ করে রাখুন।",
+    "hi": "कीटनाशक और चूहे मारने की दवा ज़हरीली हैं। कभी धोकर नाली में न बहाएं; लाल डिब्बे के लिए बंद करके रखें।"
    },
    "category": "domestic_hazardous",
    "aliases": [
@@ -763,21 +801,26 @@
     "ইঁদুর মারার বিষ",
     "कीटनाशक",
     "चूहे मारने की दवा"
-   ]
+   ],
+   "tip": {
+    "en": "Keep it tightly capped and upright. Never puncture aerosol cans or pour leftover chemicals into sinks or storm drains.",
+    "bn": "শক্ত করে ঢাকনা বন্ধ করে সোজা করে রাখুন। স্প্রে ক্যান কখনও ফুটো করবেন না, বাকি রাসায়নিক বেসিন বা নর্দমায় ঢালবেন না।",
+    "hi": "ढक्कन कसकर बंद करके सीधा रखें। स्प्रे के डिब्बे में कभी छेद न करें, बचे रसायन सिंक या नाली में न डालें।"
+   }
   },
   {
    "id": "insect_spray",
    "emoji": "🦟",
-   "source": "swm2016",
+   "source": "guidance",
    "name": {
     "en": "Empty mosquito spray can",
     "bn": "খালি মশা মারার স্প্রের কৌটো",
     "hi": "मच्छर मारने के स्प्रे का खाली डिब्बा"
    },
    "why": {
-    "en": "Insecticide cans hold chemicals and gas under pressure, so they are hazardous.",
-    "bn": "কীটনাশকের কৌটোয় রাসায়নিক ও চাপযুক্ত গ্যাস থাকে, তাই বিপজ্জনক।",
-    "hi": "कीटनाशक के डिब्बों में रसायन और दबाव वाली गैस होती है, इसलिए खतरनाक हैं।"
+    "en": "Pressurized insecticide aerosol cans can explode if crushed or burned. Keep separate in the red bin.",
+    "bn": "চাপযুক্ত কীটনাশক স্প্রে ক্যান চাপ দিলে বা পোড়ালে ফেটে যেতে পারে। আলাদা করে লাল বিনে রাখুন।",
+    "hi": "दबाव वाले कीटनाशक स्प्रे के डिब्बे दबाने या जलाने पर फट सकते हैं। अलग से लाल डिब्बे में रखें।"
    },
    "category": "domestic_hazardous",
    "aliases": [
@@ -789,21 +832,26 @@
     "মশার স্প্রে",
     "মশা মারার স্প্রে",
     "मच्छर का स्प्रे"
-   ]
+   ],
+   "tip": {
+    "en": "Keep it tightly capped and upright. Never puncture aerosol cans or pour leftover chemicals into sinks or storm drains.",
+    "bn": "শক্ত করে ঢাকনা বন্ধ করে সোজা করে রাখুন। স্প্রে ক্যান কখনও ফুটো করবেন না, বাকি রাসায়নিক বেসিন বা নর্দমায় ঢালবেন না।",
+    "hi": "ढक्कन कसकर बंद करके सीधा रखें। स्प्रे के डिब्बे में कभी छेद न करें, बचे रसायन सिंक या नाली में न डालें।"
+   }
   },
   {
    "id": "thermometer",
    "emoji": "🌡️",
-   "source": "swm2016",
+   "source": "guidance",
    "name": {
     "en": "Broken mercury thermometer",
     "bn": "ভাঙা পারদ থার্মোমিটার",
     "hi": "टूटा हुआ पारे वाला थर्मामीटर"
    },
    "why": {
-    "en": "Mercury is poisonous. Collect it carefully and do not touch it with bare hands.",
-    "bn": "পারদ বিষাক্ত। সাবধানে জড়ো করুন, খালি হাতে ছোঁবেন না।",
-    "hi": "पारा ज़हरीला है। सावधानी से इकट्ठा करें, नंगे हाथों से न छुएं।"
+    "en": "Mercury is highly toxic. Do not touch with bare hands or vacuum; sweep onto stiff paper into a sealed jar for the red bin.",
+    "bn": "পারদ অত্যন্ত বিষাক্ত। খালি হাতে ছোঁবেন না বা ভ্যাকুয়াম করবেন না; শক্ত কাগজে তুলে বন্ধ বয়ামে রেখে লাল বিনে দিন।",
+    "hi": "पारा बहुत ज़हरीला है। नंगे हाथों से न छुएं, न वैक्यूम करें; सख्त कागज़ पर समेटकर बंद जार में रखें और लाल डिब्बे में दें।"
    },
    "category": "domestic_hazardous",
    "aliases": [
@@ -812,21 +860,26 @@
     "broken thermometer",
     "থার্মোমিটার",
     "थर्मामीटर"
-   ]
+   ],
+   "tip": {
+    "en": "Wear gloves, scoop the mercury beads onto stiff paper, seal them in a glass jar with a little water, and hand it over separately.",
+    "bn": "গ্লাভস পরে পারদের দানাগুলো শক্ত কাগজে তুলুন, একটু জল দেওয়া কাচের বয়ামে বন্ধ করে আলাদা করে দিন।",
+    "hi": "दस्ताने पहनें, पारे की बूंदें सख्त कागज़ पर समेटें, थोड़े पानी वाले कांच के जार में बंद करें और अलग से दें।"
+   }
   },
   {
    "id": "expired_medicine",
    "emoji": "💊",
-   "source": "swm2016",
+   "source": "guidance",
    "name": {
     "en": "Expired medicines",
     "bn": "মেয়াদোত্তীর্ণ ওষুধ",
     "hi": "एक्सपायर दवाइयां"
    },
    "why": {
-    "en": "Old medicines can poison soil and water, so they are domestic hazardous waste.",
-    "bn": "পুরোনো ওষুধ মাটি ও জল দূষিত করতে পারে, তাই গৃহস্থালির বিপজ্জনক বর্জ্য।",
-    "hi": "पुरानी दवाइयां मिट्टी और पानी को दूषित कर सकती हैं, इसलिए घरेलू खतरनाक कचरा हैं।"
+    "en": "Old pills, syrups, and ointments contaminate soil and water. Keep in original strips/bottles for red-bin collection.",
+    "bn": "পুরোনো ট্যাবলেট, সিরাপ ও মলম মাটি ও জল দূষিত করে। লাল বিনে দেওয়ার জন্য আসল স্ট্রিপ/বোতলেই রাখুন।",
+    "hi": "पुरानी गोलियां, सिरप और मलहम मिट्टी और पानी को दूषित करते हैं। लाल डिब्बे के लिए असली पत्ते/बोतल में ही रखें।"
    },
    "category": "domestic_hazardous",
    "aliases": [
@@ -849,22 +902,26 @@
     "दवा",
     "दवाइयां",
     "एक्सपायर दवा"
-   ]
+   ],
+   "tip": {
+    "en": "Keep them in their original blister packs or bottles, apart from wet and dry waste, and hand them over separately.",
+    "bn": "আসল ব্লিস্টার প্যাক বা বোতলেই রাখুন, ভেজা ও শুকনো বর্জ্য থেকে আলাদা, এবং আলাদা করে দিন।",
+    "hi": "इन्हें असली ब्लिस्टर पैक या बोतल में ही रखें, गीले और सूखे कचरे से अलग, और अलग से दें।"
+   }
   },
   {
    "id": "bandage",
    "emoji": "🩹",
-   "source": "bmw2016",
-   "review": "SWM Rules 2016, Rule 3(1)(17), list used needles, syringes and contaminated gauze as domestic hazardous waste. Confirm the local bin.",
+   "source": "guidance",
    "name": {
     "en": "Used bandage or dressing",
     "bn": "ব্যবহৃত ব্যান্ডেজ বা ড্রেসিং",
     "hi": "इस्तेमाल की हुई पट्टी या ड्रेसिंग"
    },
    "why": {
-    "en": "Dressings from a wound can carry germs, so they are biomedical waste.",
-    "bn": "ক্ষতের ড্রেসিংয়ে জীবাণু থাকতে পারে, তাই এটি বায়োমেডিকেল বর্জ্য।",
-    "hi": "घाव की ड्रेसिंग में कीटाणु हो सकते हैं, इसलिए यह जैव-चिकित्सा कचरा है।"
+    "en": "Wound dressings soiled with blood or pus carry infection risks and go in the yellow biomedical bin.",
+    "bn": "রক্ত বা পুঁজ লাগা ক্ষতের ড্রেসিং থেকে সংক্রমণের ঝুঁকি থাকে, তাই হলুদ বায়োমেডিকেল বিনে যায়।",
+    "hi": "खून या मवाद लगी पट्टियों से संक्रमण का खतरा होता है, इसलिए ये पीले जैव-चिकित्सा डिब्बे में जाती हैं।"
    },
    "category": "home_medical",
    "aliases": [
@@ -886,17 +943,16 @@
   {
    "id": "blood_cotton",
    "emoji": "🩸",
-   "source": "bmw2016",
-   "review": "SWM Rules 2016, Rule 3(1)(17), list used needles, syringes and contaminated gauze as domestic hazardous waste. Confirm the local bin.",
+   "source": "guidance",
    "name": {
     "en": "Cotton with blood on it",
     "bn": "রক্তমাখা তুলো",
     "hi": "खून लगी रुई"
    },
    "why": {
-    "en": "Anything soiled with blood can spread infection.",
-    "bn": "রক্ত লাগা যেকোনো জিনিস সংক্রমণ ছড়াতে পারে।",
-    "hi": "खून लगी कोई भी चीज़ संक्रमण फैला सकती है।"
+    "en": "Blood-soaked cotton or gauze is infectious biomedical waste. Wrap securely and put in the yellow bin.",
+    "bn": "রক্তে ভেজা তুলো বা গজ সংক্রামক বায়োমেডিকেল বর্জ্য। ভালো করে মুড়ে হলুদ বিনে দিন।",
+    "hi": "खून से भीगी रुई या गॉज़ संक्रामक जैव-चिकित्सा कचरा है। अच्छी तरह लपेटकर पीले डिब्बे में डालें।"
    },
    "category": "home_medical",
    "aliases": [
@@ -911,17 +967,16 @@
   {
    "id": "syringe",
    "emoji": "💉",
-   "source": "bmw2016",
-   "review": "SWM Rules 2016, Rule 3(1)(17), list used needles, syringes and contaminated gauze as domestic hazardous waste. Confirm the local bin.",
+   "source": "guidance",
    "name": {
     "en": "Used syringe (for example, insulin)",
     "bn": "ব্যবহৃত সিরিঞ্জ (যেমন ইনসুলিনের)",
     "hi": "इस्तेमाल की हुई सिरिंज (जैसे इंसुलिन की)"
    },
    "why": {
-    "en": "Needles can injure and infect waste workers. Put the cap back on first.",
-    "bn": "সুচ সাফাইকর্মীদের আঘাত ও সংক্রমণ ঘটাতে পারে। আগে ঢাকনা লাগিয়ে দিন।",
-    "hi": "सुई सफ़ाई कर्मचारियों को चोट और संक्रमण दे सकती है। पहले ढक्कन लगा दें।"
+    "en": "Needles can prick and infect waste workers. Recap the needle or place in a puncture-proof box for the yellow bin.",
+    "bn": "সূঁচ ফুটে বর্জ্যকর্মীদের সংক্রমণ হতে পারে। সূঁচে ঢাকনা লাগান বা ফুটো-প্রতিরোধী বাক্সে রেখে হলুদ বিনে দিন।",
+    "hi": "सुई चुभकर कचरा कर्मचारियों को संक्रमित कर सकती है। सुई पर ढक्कन लगाएं या छेद-रोधी डिब्बे में रखकर पीले डिब्बे में दें।"
    },
    "category": "home_medical",
    "aliases": [
@@ -939,22 +994,26 @@
     "सिरिंज",
     "सुई",
     "इंजेक्शन"
-   ]
+   ],
+   "tip": {
+    "en": "Use a rigid, closed, puncture-proof container, like a thick plastic bottle, and hand it over separately.",
+    "bn": "শক্ত, বন্ধ, ফুটো-প্রতিরোধী পাত্র ব্যবহার করুন, যেমন মোটা প্লাস্টিকের বোতল, এবং আলাদা করে দিন।",
+    "hi": "सख्त, बंद, छेद-रोधी डिब्बा इस्तेमाल करें, जैसे मोटी प्लास्टिक की बोतल, और अलग से दें।"
+   }
   },
   {
    "id": "medical_gloves",
    "emoji": "🧤",
-   "source": "bmw2016",
-   "review": "Household gloves not used for care of a sick person may go with dry waste. Confirm the local rule.",
+   "source": "guidance",
    "name": {
     "en": "Gloves used to care for a sick person",
     "bn": "রোগীর সেবায় ব্যবহৃত গ্লাভস",
     "hi": "मरीज़ की देखभाल में इस्तेमाल दस्ताने"
    },
    "why": {
-    "en": "Gloves used while caring for a patient may carry germs.",
-    "bn": "রোগীর সেবায় ব্যবহৃত গ্লাভসে জীবাণু থাকতে পারে।",
-    "hi": "मरीज़ की देखभाल में इस्तेमाल दस्तानों में कीटाणु हो सकते हैं।"
+    "en": "Disposable gloves used for patient care may carry germs and go in the yellow bin. (Clean kitchen gloves go in the blue bin.)",
+    "bn": "রোগীর সেবায় ব্যবহৃত ডিসপোজেবল গ্লাভসে জীবাণু থাকতে পারে, তাই হলুদ বিনে যায়। (রান্নাঘরের পরিষ্কার গ্লাভস নীল বিনে যায়।)",
+    "hi": "मरीज़ की देखभाल में इस्तेमाल डिस्पोज़ेबल दस्तानों में कीटाणु हो सकते हैं, इसलिए ये पीले डिब्बे में जाते हैं। (रसोई के साफ़ दस्ताने नीले डिब्बे में जाते हैं।)"
    },
    "category": "home_medical",
    "aliases": [
@@ -969,17 +1028,16 @@
   {
    "id": "urine_bag",
    "emoji": "🏥",
-   "source": "bmw2016",
-   "review": "Confirm the local bin for home-care medical waste.",
+   "source": "guidance",
    "name": {
     "en": "Used catheter or urine bag",
     "bn": "ব্যবহৃত ক্যাথেটার বা ইউরিন ব্যাগ",
     "hi": "इस्तेमाल किया कैथेटर या यूरिन बैग"
    },
    "why": {
-    "en": "Home-care medical items touch body fluids, so they are biomedical waste.",
-    "bn": "বাড়িতে চিকিৎসার এই জিনিসগুলি শরীরের তরলের সংস্পর্শে আসে, তাই বায়োমেডিকেল বর্জ্য।",
-    "hi": "घर पर इलाज की ये चीज़ें शरीर के तरल से छूती हैं, इसलिए जैव-चिकित्सा कचरा हैं।"
+    "en": "Home-care medical tubing and bags contaminated with body fluids are biomedical waste for the yellow bin.",
+    "bn": "শরীরের তরল লাগা বাড়ির চিকিৎসার নল ও ব্যাগ বায়োমেডিকেল বর্জ্য, হলুদ বিনে যায়।",
+    "hi": "शरीर के तरल लगी घरेलू इलाज की नलियां और थैलियां जैव-चिकित्सा कचरा हैं, पीले डिब्बे के लिए।"
    },
    "category": "home_medical",
    "aliases": [
@@ -1007,7 +1065,13 @@
     "chawal",
     "ভাত",
     "चावल"
-   ]
+   ],
+   "why": {
+    "en": "Cooked grains and rice are biodegradable food waste for the green bin.",
+    "bn": "রান্না করা ভাত ও শস্য পচনশীল খাবারের বর্জ্য, সবুজ বিনে যায়।",
+    "hi": "पके चावल और अनाज सड़ने वाला खाने का कचरा हैं, हरे डिब्बे के लिए।"
+   },
+   "source": "guidance"
   },
   {
    "id": "roti",
@@ -1029,7 +1093,13 @@
     "रोटी",
     "चपाती",
     "ब्रेड"
-   ]
+   ],
+   "why": {
+    "en": "Bread and rotis decompose quickly and belong in the green bin.",
+    "bn": "পাউরুটি ও রুটি দ্রুত পচে যায়, তাই সবুজ বিনে যায়।",
+    "hi": "ब्रेड और रोटियां जल्दी सड़ती हैं और हरे डिब्बे में जाती हैं।"
+   },
+   "source": "guidance"
   },
   {
    "id": "meat_bones",
@@ -1047,12 +1117,19 @@
     "mutton bones",
     "meat waste",
     "haddi",
-    "har",
     "মাংসের হাড়",
     "হাড়",
     "हड्डी",
-    "हड्डियां"
-   ]
+    "हड्डियां",
+    "murgi har",
+    "macher har"
+   ],
+   "why": {
+    "en": "Meat scraps and bones are wet kitchen waste. Keep them out of home worm composters.",
+    "bn": "মাংসের টুকরো ও হাড় রান্নাঘরের ভেজা বর্জ্য। বাড়ির কেঁচো-কম্পোস্টারে এগুলো দেবেন না।",
+    "hi": "मांस के टुकड़े और हड्डियां रसोई का गीला कचरा हैं। इन्हें घर के केंचुआ खाद डिब्बे में न डालें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "onion_garlic_peel",
@@ -1070,11 +1147,12 @@
     "রসুনের খোসা",
     "लहसुन के छिलके"
    ],
-   "tip": {
-    "en": "It goes with wet waste. If you keep worms for compost, leave onion and garlic out of the worm bin.",
-    "bn": "এটি ভেজা বর্জ্যে যাবে। কেঁচো দিয়ে কম্পোস্ট করলে পেঁয়াজ-রসুন কেঁচোর পাত্রে দেবেন না।",
-    "hi": "यह गीले कचरे में जाएगा। केंचुए से खाद बनाते हों तो प्याज-लहसुन केंचुए वाले डिब्बे में न डालें।"
-   }
+   "why": {
+    "en": "Wet kitchen waste. If you use a worm (vermi) composter, leave onion and garlic out of the worm bin.",
+    "bn": "রান্নাঘরের ভেজা বর্জ্য। কেঁচো (ভার্মি) কম্পোস্টার ব্যবহার করলে পেঁয়াজ ও রসুন কেঁচোর বিনে দেবেন না।",
+    "hi": "रसोई का गीला कचरा। अगर आप केंचुआ (वर्मी) खाद डिब्बा इस्तेमाल करते हैं, तो प्याज और लहसुन उसमें न डालें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "citrus_peel",
@@ -1097,11 +1175,12 @@
     "नींबू",
     "संतरे के छिलके"
    ],
-   "tip": {
-    "en": "It goes with wet waste. Leave citrus out of a worm compost bin: it harms the earthworms.",
-    "bn": "এটি ভেজা বর্জ্যে যাবে। কেঁচো কম্পোস্টে লেবু জাতীয় খোসা দেবেন না: কেঁচোর ক্ষতি হয়।",
-    "hi": "यह गीले कचरे में जाएगा। केंचुआ खाद में खट्टे फलों के छिलके न डालें: केंचुओं को नुकसान होता है।"
-   }
+   "why": {
+    "en": "Wet kitchen waste. Avoid putting large amounts of citrus in a worm compost bin as it harms earthworms.",
+    "bn": "রান্নাঘরের ভেজা বর্জ্য। কেঁচো-কম্পোস্ট বিনে বেশি লেবু বা কমলার খোসা দেবেন না, এতে কেঁচোর ক্ষতি হয়।",
+    "hi": "रसोई का गीला कचरा। केंचुआ खाद डिब्बे में ज़्यादा नींबू या संतरे के छिलके न डालें, इससे केंचुओं को नुकसान होता है।"
+   },
+   "source": "guidance"
   },
   {
    "id": "coconut_shell",
@@ -1124,7 +1203,13 @@
     "ছোবড়া",
     "नारियल",
     "जटा"
-   ]
+   ],
+   "why": {
+    "en": "Biodegradable organic waste. Break into smaller pieces if composting at home, as hard shells decompose slowly.",
+    "bn": "পচনশীল জৈব বর্জ্য। বাড়িতে কম্পোস্ট করলে ছোট টুকরো করে নিন, কারণ শক্ত খোলা ধীরে পচে।",
+    "hi": "सड़ने वाला जैविक कचरा। घर पर खाद बनाते हैं तो छोटे टुकड़े कर लें, क्योंकि सख्त खोल धीरे सड़ता है।"
+   },
+   "source": "guidance"
   },
   {
    "id": "coffee_grounds",
@@ -1140,7 +1225,13 @@
     "coffee powder",
     "কফি",
     "कॉफ़ी"
-   ]
+   ],
+   "why": {
+    "en": "Coffee grounds are organic kitchen waste and work well in compost.",
+    "bn": "ব্যবহৃত কফির গুঁড়ো রান্নাঘরের জৈব বর্জ্য, কম্পোস্টে ভালো কাজ করে।",
+    "hi": "इस्तेमाल किया कॉफी पाउडर रसोई का जैविक कचरा है और खाद में अच्छा काम करता है।"
+   },
+   "source": "guidance"
   },
   {
    "id": "fruit_seeds",
@@ -1163,7 +1254,13 @@
     "गुठली",
     "आम की गुठली",
     "बीज"
-   ]
+   ],
+   "why": {
+    "en": "Biodegradable plant waste. Crush or chop large seeds if composting at home.",
+    "bn": "পচনশীল উদ্ভিজ্জ বর্জ্য। বাড়িতে কম্পোস্ট করলে বড় বীজ থেঁতো করে বা কেটে নিন।",
+    "hi": "सड़ने वाला पौधों का कचरा। घर पर खाद बनाते हैं तो बड़ी गुठलियां कूट लें या काट लें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "corn_cob",
@@ -1180,7 +1277,13 @@
     "bhutta cob",
     "ভুট্টা",
     "भुट्टा"
-   ]
+   ],
+   "why": {
+    "en": "Biodegradable food waste. Chop into smaller pieces to help it break down faster.",
+    "bn": "পচনশীল খাবারের বর্জ্য। তাড়াতাড়ি পচাতে ছোট টুকরো করে কেটে নিন।",
+    "hi": "सड़ने वाला खाने का कचरा। जल्दी सड़ने के लिए इसके छोटे टुकड़े कर लें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "nut_shells",
@@ -1198,7 +1301,13 @@
     "moongphali chilka",
     "বাদামের খোসা",
     "मूंगफली के छिलके"
-   ]
+   ],
+   "why": {
+    "en": "Natural plant shells are biodegradable and go in the green bin.",
+    "bn": "প্রাকৃতিক খোসা পচনশীল, সবুজ বিনে যায়।",
+    "hi": "प्राकृतिक छिलके सड़ने वाले हैं और हरे डिब्बे में जाते हैं।"
+   },
+   "source": "guidance"
   },
   {
    "id": "leaf_plate",
@@ -1224,10 +1333,11 @@
     "केले का पत्ता"
    ],
    "why": {
-    "en": "It is made of leaves, so it rots like other kitchen waste.",
-    "bn": "এটি পাতা দিয়ে তৈরি, তাই অন্য রান্নাঘরের বর্জ্যের মতো পচে যায়।",
-    "hi": "यह पत्तों से बना है, इसलिए दूसरे रसोई कचरे की तरह सड़ जाता है।"
-   }
+    "en": "Made of natural leaves, so it decomposes like kitchen waste. Remove any plastic coating or pins first.",
+    "bn": "প্রাকৃতিক পাতায় তৈরি, তাই রান্নাঘরের বর্জ্যের মতো পচে যায়। আগে প্লাস্টিকের আস্তরণ বা পিন থাকলে সরিয়ে নিন।",
+    "hi": "प्राकृतिक पत्तों से बनी है, इसलिए रसोई के कचरे की तरह सड़ जाती है। पहले प्लास्टिक की परत या पिन हटा दें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "sweets",
@@ -1244,7 +1354,13 @@
     "sweet",
     "মিষ্টি",
     "मिठाई"
-   ]
+   ],
+   "why": {
+    "en": "Food waste is biodegradable. Remove silver foil wrappers or plastic boxes first.",
+    "bn": "খাবারের বর্জ্য পচনশীল। আগে রুপোলি ফয়েলের মোড়ক বা প্লাস্টিকের বাক্স সরিয়ে নিন।",
+    "hi": "खाने का कचरा सड़ने वाला है। पहले चांदी जैसे फॉइल रैपर या प्लास्टिक के डिब्बे हटा दें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "cow_dung",
@@ -1260,7 +1376,13 @@
     "dung",
     "গোবর",
     "गोबर"
-   ]
+   ],
+   "why": {
+    "en": "Organic waste that decomposes naturally and acts as a compost accelerator.",
+    "bn": "জৈব বর্জ্য, যা স্বাভাবিকভাবে পচে এবং কম্পোস্ট তাড়াতাড়ি তৈরি করতে সাহায্য করে।",
+    "hi": "जैविक कचरा जो अपने आप सड़ता है और खाद जल्दी बनाने में मदद करता है।"
+   },
+   "source": "guidance"
   },
   {
    "id": "spoiled_vegetables",
@@ -1279,7 +1401,13 @@
     "সবজি",
     "सब्ज़ी",
     "सब्जी"
-   ]
+   ],
+   "why": {
+    "en": "Spoiled vegetables are wet kitchen waste and suitable for composting.",
+    "bn": "পচা সবজি রান্নাঘরের ভেজা বর্জ্য, কম্পোস্টের উপযুক্ত।",
+    "hi": "सड़ी सब्ज़ियां रसोई का गीला कचरा हैं और खाद के लिए सही हैं।"
+   },
+   "source": "guidance"
   },
   {
    "id": "grass",
@@ -1297,7 +1425,13 @@
     "ghas",
     "ঘাস",
     "घास"
-   ]
+   ],
+   "why": {
+    "en": "Fresh grass clippings are biodegradable garden waste for the green bin or compost pile.",
+    "bn": "কাটা ঘাস পচনশীল বাগানের বর্জ্য, সবুজ বিনে বা কম্পোস্টের স্তূপে দিন।",
+    "hi": "कटी घास सड़ने वाला बगीचे का कचरा है, हरे डिब्बे या खाद के ढेर के लिए।"
+   },
+   "source": "guidance"
   },
   {
    "id": "twigs",
@@ -1312,13 +1446,24 @@
     "branch",
     "branches",
     "twig",
-    "dal",
     "tahni",
     "ডাল",
     "টহনি",
     "टहनी",
-    "डाली"
-   ]
+    "डाली",
+    "ped ki dal",
+    "ped ki daal",
+    "ped ki tahni",
+    "gacher dal",
+    "gach er dal",
+    "gaach er daal"
+   ],
+   "why": {
+    "en": "Small prunings go in the green bin. Keep large tree branches separate for municipal garden-waste pickup.",
+    "bn": "ছোট ছাঁটা ডালপালা সবুজ বিনে যায়। গাছের বড় ডাল পৌরসভার বাগান-বর্জ্য সংগ্রহের জন্য আলাদা রাখুন।",
+    "hi": "छोटी कटी टहनियां हरे डिब्बे में जाती हैं। पेड़ की बड़ी डालियां नगरपालिका के बगीचा-कचरा संग्रह के लिए अलग रखें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "dead_plants",
@@ -1340,7 +1485,13 @@
     "গাছ",
     "पौधा",
     "खरपतवार"
-   ]
+   ],
+   "why": {
+    "en": "Biodegradable garden waste. Shake off excess soil and place in the green bin.",
+    "bn": "পচনশীল বাগানের বর্জ্য। বাড়তি মাটি ঝেড়ে সবুজ বিনে দিন।",
+    "hi": "सड़ने वाला बगीचे का कचरा। ज़्यादा मिट्टी झाड़कर हरे डिब्बे में डालें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "books",
@@ -1367,11 +1518,12 @@
     "कॉपी",
     "पत्रिका"
    ],
-   "tip": {
-    "en": "If it can still be used, give it to someone who needs it instead of throwing it away.",
-    "bn": "এখনও ব্যবহারযোগ্য হলে ফেলে না দিয়ে কাউকে দিয়ে দিন।",
-    "hi": "अगर अभी काम का है, तो फेंकने के बजाय किसी ज़रूरतमंद को दे दें।"
-   }
+   "why": {
+    "en": "Paper is dry recyclable waste. If the books are still usable, donate them instead.",
+    "bn": "কাগজ পুনর্ব্যবহারযোগ্য শুকনো বর্জ্য। বই এখনও ব্যবহারযোগ্য হলে ফেলে না দিয়ে দান করুন।",
+    "hi": "कागज़ रीसायकल होने वाला सूखा कचरा है। किताबें अभी काम की हैं तो फेंकने के बजाय दान कर दें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "office_paper",
@@ -1391,7 +1543,13 @@
     "খাম",
     "লিফাফা",
     "लिफ़ाफ़ा"
-   ]
+   ],
+   "why": {
+    "en": "Clean paper sheets and envelopes are dry recyclable waste.",
+    "bn": "পরিষ্কার কাগজের পাতা ও খাম পুনর্ব্যবহারযোগ্য শুকনো বর্জ্য।",
+    "hi": "साफ़ कागज़ के पन्ने और लिफ़ाफ़े रीसायकल होने वाला सूखा कचरा हैं।"
+   },
+   "source": "guidance"
   },
   {
    "id": "paper_bag",
@@ -1407,7 +1565,13 @@
     "thonga",
     "ঠোঙা",
     "कागज़ का लिफ़ाफ़ा"
-   ]
+   ],
+   "why": {
+    "en": "Clean paper bags go in the blue bin. Remove any plastic handles first.",
+    "bn": "পরিষ্কার কাগজের ব্যাগ নীল বিনে যায়। আগে প্লাস্টিকের হাতল থাকলে খুলে নিন।",
+    "hi": "साफ़ कागज़ के थैले नीले डिब्बे में जाते हैं। पहले प्लास्टिक के हैंडल हों तो निकाल दें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "egg_tray",
@@ -1423,7 +1587,13 @@
     "egg carton",
     "ডিমের ট্রে",
     "अंडे की ट्रे"
-   ]
+   ],
+   "why": {
+    "en": "Moulded paper pulp trays are dry recyclable waste as long as they are clean and dry.",
+    "bn": "কাগজের মণ্ডে তৈরি ট্রে পরিষ্কার ও শুকনো থাকলে পুনর্ব্যবহারযোগ্য শুকনো বর্জ্য।",
+    "hi": "कागज़ की लुगदी से बनी ट्रे साफ़ और सूखी हो तो रीसायकल होने वाला सूखा कचरा है।"
+   },
+   "source": "guidance"
   },
   {
    "id": "tetra_pack",
@@ -1445,11 +1615,12 @@
     "জুসের প্যাকেট",
     "जूस का डिब्बा"
    ],
-   "tip": {
-    "en": "Empty and rinse it, and keep it dry.",
-    "bn": "খালি করে ধুয়ে শুকনো রাখুন।",
-    "hi": "खाली करके धो लें और सूखा रखें।"
-   }
+   "why": {
+    "en": "Multi-layer cartons are dry waste. Empty, rinse, flatten, and keep dry.",
+    "bn": "বহুস্তরের কার্টন শুকনো বর্জ্য। খালি করে, ধুয়ে, চ্যাপ্টা করে শুকনো রাখুন।",
+    "hi": "कई परतों वाले डिब्बे सूखा कचरा हैं। खाली करें, धोएं, चपटा करें और सूखा रखें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "plastic_container",
@@ -1471,11 +1642,12 @@
     "প্লাস্টিকের বাক্স",
     "प्लास्टिक का डिब्बा"
    ],
-   "tip": {
-    "en": "Empty and rinse it, and keep it dry.",
-    "bn": "খালি করে ধুয়ে শুকনো রাখুন।",
-    "hi": "खाली करके धो लें और सूखा रखें।"
-   }
+   "why": {
+    "en": "Hard plastic containers are recyclable dry waste. Wash off food residue and dry first.",
+    "bn": "শক্ত প্লাস্টিকের পাত্র পুনর্ব্যবহারযোগ্য শুকনো বর্জ্য। আগে খাবারের অবশিষ্ট ধুয়ে শুকিয়ে নিন।",
+    "hi": "सख्त प्लास्टिक के डिब्बे रीसायकल होने वाला सूखा कचरा हैं। पहले खाने के बचे अंश धोकर सुखा लें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "shampoo_bottle",
@@ -1498,11 +1670,12 @@
     "शैम्पू की बोतल",
     "तेल की बोतल"
    ],
-   "tip": {
-    "en": "Empty and rinse it, and keep it dry.",
-    "bn": "খালি করে ধুয়ে শুকনো রাখুন।",
-    "hi": "खाली करके धो लें और सूखा रखें।"
-   }
+   "why": {
+    "en": "Empty plastic bottles are dry recyclable waste. Keep the cap on and keep them dry.",
+    "bn": "খালি প্লাস্টিকের বোতল পুনর্ব্যবহারযোগ্য শুকনো বর্জ্য। ঢাকনা লাগিয়ে শুকনো রাখুন।",
+    "hi": "खाली प्लास्टिक की बोतलें रीसायकल होने वाला सूखा कचरा हैं। ढक्कन लगा रहने दें और सूखा रखें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "plastic_bag",
@@ -1526,13 +1699,17 @@
     "পলিথিন",
     "पॉलिथीन",
     "प्लास्टिक की थैली",
-    "पन्नी"
+    "पन्नी",
+    "thaili",
+    "plastic ki thaili",
+    "polythene ki thaili"
    ],
-   "tip": {
-    "en": "Keep it clean and dry. Better still, carry a cloth bag when you go shopping.",
-    "bn": "পরিষ্কার ও শুকনো রাখুন। কেনাকাটায় কাপড়ের ব্যাগ নিয়ে যাওয়াই ভালো।",
-    "hi": "इसे साफ़ और सूखा रखें। खरीदारी के लिए कपड़े का थैला ले जाना और बेहतर है।"
-   }
+   "why": {
+    "en": "Keep clean and dry for the blue bin. Carry a reusable cloth bag when shopping.",
+    "bn": "নীল বিনের জন্য পরিষ্কার ও শুকনো রাখুন। বাজারে যাওয়ার সময় বারবার ব্যবহারযোগ্য কাপড়ের ব্যাগ নিন।",
+    "hi": "नीले डिब्बे के लिए साफ़ और सूखा रखें। खरीदारी के समय दोबारा इस्तेमाल होने वाला कपड़े का थैला ले जाएं।"
+   },
+   "source": "guidance"
   },
   {
    "id": "plastic_bucket",
@@ -1552,7 +1729,13 @@
     "মগ",
     "बाल्टी",
     "मग"
-   ]
+   ],
+   "why": {
+    "en": "Hard household plastics are recyclable dry waste. Keep clean and put in the blue bin.",
+    "bn": "ঘরের শক্ত প্লাস্টিক পুনর্ব্যবহারযোগ্য শুকনো বর্জ্য। পরিষ্কার রেখে নীল বিনে দিন।",
+    "hi": "घर का सख्त प्लास्टिक रीसायकल होने वाला सूखा कचरा है। साफ़ रखें और नीले डिब्बे में डालें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "aluminium_foil",
@@ -1571,7 +1754,13 @@
     "ফয়েল",
     "फ़ॉयल",
     "फॉयल"
-   ]
+   ],
+   "why": {
+    "en": "Clean foil and foil containers are recyclable metal. Wipe off food scraps first.",
+    "bn": "পরিষ্কার ফয়েল ও ফয়েলের পাত্র পুনর্ব্যবহারযোগ্য ধাতু। আগে খাবারের টুকরো মুছে নিন।",
+    "hi": "साफ़ फॉइल और फॉइल के डिब्बे रीसायकल होने वाली धातु हैं। पहले खाने के टुकड़े पोंछ लें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "metal_scrap",
@@ -1605,7 +1794,13 @@
     "चाबी",
     "लोहा",
     "धातु"
-   ]
+   ],
+   "why": {
+    "en": "Metal scraps are dry recyclable waste and go in the blue bin.",
+    "bn": "ধাতুর টুকরো পুনর্ব্যবহারযোগ্য শুকনো বর্জ্য, নীল বিনে যায়।",
+    "hi": "धातु के टुकड़े रीसायकल होने वाला सूखा कचरा हैं और नीले डिब्बे में जाते हैं।"
+   },
+   "source": "guidance"
   },
   {
    "id": "steel_utensil",
@@ -1629,11 +1824,12 @@
     "बर्तन",
     "कुकर"
    ],
-   "tip": {
-    "en": "If it can still be used, give it to someone who needs it instead of throwing it away.",
-    "bn": "এখনও ব্যবহারযোগ্য হলে ফেলে না দিয়ে কাউকে দিয়ে দিন।",
-    "hi": "अगर अभी काम का है, तो फेंकने के बजाय किसी ज़रूरतमंद को दे दें।"
-   }
+   "why": {
+    "en": "Metal utensils are recyclable. Donate them if they are still in usable condition.",
+    "bn": "ধাতুর বাসন পুনর্ব্যবহারযোগ্য। এখনও ব্যবহারযোগ্য হলে দান করুন।",
+    "hi": "धातु के बर्तन रीसायकल होते हैं। अभी काम के हों तो दान कर दें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "glass_jar",
@@ -1653,11 +1849,12 @@
     "jar",
     "glass jar"
    ],
-   "tip": {
-    "en": "Empty and rinse it, and keep it dry.",
-    "bn": "খালি করে ধুয়ে শুকনো রাখুন।",
-    "hi": "खाली करके धो लें और सूखा रखें।"
-   }
+   "why": {
+    "en": "Glass and plastic jars are recyclable dry waste. Empty, rinse, and dry them first.",
+    "bn": "কাচ ও প্লাস্টিকের বয়াম পুনর্ব্যবহারযোগ্য শুকনো বর্জ্য। আগে খালি করে, ধুয়ে শুকিয়ে নিন।",
+    "hi": "कांच और प्लास्टिक के जार रीसायकल होने वाला सूखा कचरा हैं। पहले खाली करें, धोएं और सुखा लें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "pizza_box",
@@ -1676,11 +1873,12 @@
     "মিষ্টির বাক্স",
     "मिठाई का डिब्बा"
    ],
-   "tip": {
-    "en": "Scrape any food into wet waste first, then keep the box dry.",
-    "bn": "আগে খাবারের অংশ ভেজা বর্জ্যে ফেলে দিন, তারপর বাক্সটি শুকনো রাখুন।",
-    "hi": "पहले बचा खाना गीले कचरे में डालें, फिर डिब्बा सूखा रखें।"
-   }
+   "why": {
+    "en": "Scrape all leftover food into the green bin first. If heavily grease-soaked, tear off the clean lid for recycling.",
+    "bn": "আগে সব বেঁচে যাওয়া খাবার চেঁছে সবুজ বিনে দিন। খুব তেলচিটে হলে পরিষ্কার ঢাকনাটা ছিঁড়ে পুনর্ব্যবহারের জন্য দিন।",
+    "hi": "पहले बचा हुआ सारा खाना खुरचकर हरे डिब्बे में डालें। बहुत ज़्यादा चिकनाई लगी हो तो साफ़ ढक्कन फाड़कर रीसायकल के लिए दें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "old_shoes",
@@ -1718,10 +1916,16 @@
     "सैंडल"
    ],
    "why": {
-    "en": "Shoes are made of rubber, leather, cloth or plastic, which do not rot like food.",
-    "bn": "জুতো রবার, চামড়া, কাপড় বা প্লাস্টিকে তৈরি, যা খাবারের মতো পচে না।",
-    "hi": "जूते रबर, चमड़े, कपड़े या प्लास्टिक के बने होते हैं, जो खाने की तरह सड़ते नहीं।"
-   }
+    "en": "Footwear made of rubber, leather, or synthetic material does not rot and goes in dry waste.",
+    "bn": "রবার, চামড়া বা সিন্থেটিকের জুতো পচে না, তাই শুকনো বর্জ্যে যায়।",
+    "hi": "रबर, चमड़े या सिंथेटिक के जूते-चप्पल सड़ते नहीं, इसलिए सूखे कचरे में जाते हैं।"
+   },
+   "tip": {
+    "en": "Donate shoes that can still be worn.",
+    "bn": "পরার মতো জুতো থাকলে দান করুন।",
+    "hi": "पहनने लायक जूते दान कर दें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "bag",
@@ -1744,7 +1948,13 @@
     "बैग",
     "पर्स",
     "बस्ता"
-   ]
+   ],
+   "why": {
+    "en": "Non-biodegradable fabric, leather, or plastic bags go in dry waste if beyond repair.",
+    "bn": "কাপড়, চামড়া বা প্লাস্টিকের ব্যাগ পচে না; সারানো না গেলে শুকনো বর্জ্যে দিন।",
+    "hi": "कपड़े, चमड़े या प्लास्टिक के बैग सड़ते नहीं; मरम्मत न हो सके तो सूखे कचरे में डालें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "belt",
@@ -1760,7 +1970,13 @@
     "leather belt",
     "বেল্ট",
     "बेल्ट"
-   ]
+   ],
+   "why": {
+    "en": "Leather or synthetic belts are dry waste and belong in the blue bin.",
+    "bn": "চামড়া বা সিন্থেটিকের বেল্ট শুকনো বর্জ্য, নীল বিনে যায়।",
+    "hi": "चमड़े या सिंथेटिक की बेल्ट सूखा कचरा है और नीले डिब्बे में जाती है।"
+   },
+   "source": "guidance"
   },
   {
    "id": "rubber_items",
@@ -1782,7 +1998,13 @@
     "রবার",
     "गुब्बारा",
     "रबर"
-   ]
+   ],
+   "why": {
+    "en": "Rubber does not biodegrade and goes in the blue dry-waste bin.",
+    "bn": "রবার পচে না, তাই নীল শুকনো-বর্জ্যের বিনে যায়।",
+    "hi": "रबर सड़ता नहीं, इसलिए नीले सूखे कचरे के डिब्बे में जाता है।"
+   },
+   "source": "guidance"
   },
   {
    "id": "toys",
@@ -1805,11 +2027,12 @@
     "खिलौना",
     "गुड़िया"
    ],
-   "tip": {
-    "en": "Toys with a battery or wires are e-waste: take the battery out first.",
-    "bn": "ব্যাটারি বা তার থাকা খেলনা ই-বর্জ্য: আগে ব্যাটারি খুলে নিন।",
-    "hi": "बैटरी या तार वाले खिलौने ई-कचरा हैं: पहले बैटरी निकाल लें।"
-   }
+   "why": {
+    "en": "Plastic or wooden toys are dry waste. Remove any batteries or electronic parts first for the red bin.",
+    "bn": "প্লাস্টিক বা কাঠের খেলনা শুকনো বর্জ্য। আগে ব্যাটারি বা ইলেকট্রনিক অংশ খুলে লাল বিনে দিন।",
+    "hi": "प्लास्टिक या लकड़ी के खिलौने सूखा कचरा हैं। पहले बैटरी या इलेक्ट्रॉनिक हिस्से निकालकर लाल डिब्बे में डालें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "toothbrush",
@@ -1827,7 +2050,13 @@
     "টুথব্রাশ",
     "ब्रश",
     "टूथब्रश"
-   ]
+   ],
+   "why": {
+    "en": "Plastic toothbrushes are non-recyclable dry waste and go in the blue bin.",
+    "bn": "প্লাস্টিকের টুথব্রাশ পুনর্ব্যবহার-অযোগ্য শুকনো বর্জ্য, নীল বিনে যায়।",
+    "hi": "प्लास्टिक के टूथब्रश रीसायकल न होने वाला सूखा कचरा हैं और नीले डिब्बे में जाते हैं।"
+   },
+   "source": "guidance"
   },
   {
    "id": "toothpaste_tube",
@@ -1848,7 +2077,13 @@
     "পেস্টের টিউব",
     "टूथपेस्ट",
     "ट्यूब"
-   ]
+   ],
+   "why": {
+    "en": "Squeeze out remaining paste and put the empty plastic/laminated tube in the blue bin.",
+    "bn": "বাকি পেস্ট বের করে খালি প্লাস্টিক/ল্যামিনেটেড টিউব নীল বিনে দিন।",
+    "hi": "बचा हुआ पेस्ट निकाल दें और खाली प्लास्टिक/लैमिनेटेड ट्यूब नीले डिब्बे में डालें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "pen",
@@ -1870,7 +2105,13 @@
     "पेन",
     "कलम",
     "रिफिल"
-   ]
+   ],
+   "why": {
+    "en": "Plastic pens and sketch pens are dry waste and go in the blue bin.",
+    "bn": "প্লাস্টিকের পেন ও স্কেচ পেন শুকনো বর্জ্য, নীল বিনে যায়।",
+    "hi": "प्लास्टिक के पेन और स्केच पेन सूखा कचरा हैं और नीले डिब्बे में जाते हैं।"
+   },
+   "source": "guidance"
   },
   {
    "id": "paper_cup",
@@ -1890,11 +2131,11 @@
     "कागज़ का कप"
    ],
    "why": {
-    "en": "Paper cups usually have a thin plastic lining, so they are not plain paper.",
-    "bn": "কাগজের কাপে সাধারণত পাতলা প্লাস্টিকের আস্তরণ থাকে, তাই এগুলি সাধারণ কাগজ নয়।",
-    "hi": "कागज़ के कप में आमतौर पर प्लास्टिक की पतली परत होती है, इसलिए ये सादा कागज़ नहीं हैं।"
+    "en": "Disposable paper cups have a thin plastic lining, so they go in the blue dry-waste bin.",
+    "bn": "ডিসপোজেবল কাগজের কাপে পাতলা প্লাস্টিকের আস্তরণ থাকে, তাই নীল শুকনো-বর্জ্যের বিনে যায়।",
+    "hi": "डिस्पोज़ेबल कागज़ के कप में प्लास्टिक की पतली परत होती है, इसलिए ये नीले सूखे कचरे के डिब्बे में जाते हैं।"
    },
-   "review": "The documents mention plastic-lined paper packaging (NITI section 6.3) but not cups by name."
+   "source": "guidance"
   },
   {
    "id": "non_woven_bag",
@@ -1911,13 +2152,25 @@
     "non-woven bag",
     "shopping bag",
     "নন ওভেন ব্যাগ",
-    "नॉन वोवन बैग"
+    "नॉन वोवन बैग",
+    "eco friendly bag",
+    "eco-friendly bag",
+    "eco bag",
+    "compostable bag",
+    "biodegradable bag",
+    "bioplastic bag"
    ],
    "why": {
-    "en": "It looks like cloth but is mostly polypropylene plastic, so it is dry waste, not a cloth item.",
-    "bn": "এটি দেখতে কাপড়ের মতো হলেও মূলত পলিপ্রোপিলিন প্লাস্টিক, তাই শুকনো বর্জ্য।",
-    "hi": "यह कपड़े जैसा दिखता है लेकिन ज़्यादातर पॉलीप्रोपाइलीन प्लास्टिक है, इसलिए सूखा कचरा है।"
-   }
+    "en": "Most 'eco' bags are made of polypropylene plastic, not cotton, so they go in the blue bin.",
+    "bn": "বেশিরভাগ 'ইকো' ব্যাগ সুতির নয়, পলিপ্রপিলিন প্লাস্টিকের তৈরি, তাই নীল বিনে যায়।",
+    "hi": "ज़्यादातर 'इको' बैग सूती नहीं, पॉलीप्रोपाइलीन प्लास्टिक के बने होते हैं, इसलिए नीले डिब्बे में जाते हैं।"
+   },
+   "tip": {
+    "en": "Bags labelled compostable rarely break down in home composters, so put them in the blue bin unless your municipality runs an industrial composting plant.",
+    "bn": "'কম্পোস্টযোগ্য' লেখা ব্যাগও বাড়ির কম্পোস্টারে খুব কমই পচে, তাই পৌরসভার শিল্প-কম্পোস্ট প্ল্যান্ট না থাকলে নীল বিনে দিন।",
+    "hi": "'कम्पोस्टेबल' लिखे बैग भी घर के खाद डिब्बे में शायद ही सड़ते हैं, इसलिए नगरपालिका का औद्योगिक खाद संयंत्र न हो तो नीले डिब्बे में डालें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "bubble_wrap",
@@ -1935,7 +2188,13 @@
     "plastic wrap",
     "বাবল র‍্যাপ",
     "बबल रैप"
-   ]
+   ],
+   "why": {
+    "en": "Clean plastic packaging film goes in the blue dry-waste bin.",
+    "bn": "পরিষ্কার প্লাস্টিকের প্যাকিং ফিল্ম নীল শুকনো-বর্জ্যের বিনে যায়।",
+    "hi": "साफ़ प्लास्टिक पैकिंग फ़िल्म नीले सूखे कचरे के डिब्बे में जाती है।"
+   },
+   "source": "guidance"
   },
   {
    "id": "ceramic",
@@ -1963,12 +2222,17 @@
     "कप",
     "क्रॉकरी"
    ],
-   "tip": {
-    "en": "Wrap it in thick paper or cloth and mark it, so no one gets hurt.",
-    "bn": "মোটা কাগজ বা কাপড়ে মুড়ে চিহ্ন দিন, যাতে কেউ আঘাত না পায়।",
-    "hi": "इसे मोटे कागज़ या कपड़े में लपेटकर निशान लगाएं, ताकि किसी को चोट न लगे।"
+   "why": {
+    "en": "Wrap broken crockery in thick paper or cardboard and label it 'Sharp' before placing in dry waste.",
+    "bn": "ভাঙা কাপ-প্লেট মোটা কাগজ বা কার্ডবোর্ডে মুড়ে 'ধারালো' লিখে তবে শুকনো বর্জ্যে দিন।",
+    "hi": "टूटी क्रॉकरी को मोटे कागज़ या गत्ते में लपेटें और 'धारदार' लिखकर सूखे कचरे में डालें।"
    },
-   "review": "Treated as inert dry waste (SBM-U 2.0 section 6.1). Confirm with the department."
+   "tip": {
+    "en": "Wrap it in thick layers of newspaper or put it in a cardboard box, label it 'Broken Glass / Sharp', and hand it over separately.",
+    "bn": "খবরের কাগজের কয়েক পরতে মুড়ে বা কার্ডবোর্ডের বাক্সে রেখে 'ভাঙা কাচ / ধারালো' লিখে আলাদা করে দিন।",
+    "hi": "अख़बार की कई परतों में लपेटें या गत्ते के डिब्बे में रखें, 'टूटा कांच / धारदार' लिखें और अलग से दें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "broken_glass",
@@ -1993,12 +2257,17 @@
     "शीशा",
     "आईना"
    ],
-   "tip": {
-    "en": "Wrap it in thick paper or cloth and mark it, so no one gets hurt.",
-    "bn": "মোটা কাগজ বা কাপড়ে মুড়ে চিহ্ন দিন, যাতে কেউ আঘাত না পায়।",
-    "hi": "इसे मोटे कागज़ या कपड़े में लपेटकर निशान लगाएं, ताकि किसी को चोट न लगे।"
+   "why": {
+    "en": "Wrap broken glass securely in thick paper or a box and mark it clearly so sanitation workers are not cut.",
+    "bn": "ভাঙা কাচ মোটা কাগজে বা বাক্সে ভালো করে মুড়ে স্পষ্ট চিহ্ন দিন, যাতে সাফাইকর্মীদের হাত না কাটে।",
+    "hi": "टूटे कांच को मोटे कागज़ या डिब्बे में अच्छी तरह लपेटें और साफ़ निशान लगाएं, ताकि सफ़ाई कर्मचारियों के हाथ न कटें।"
    },
-   "review": "NITI section 7.4 groups broken glass with hazardous items for messaging; SWM treats glass as dry waste. Confirm the local rule."
+   "tip": {
+    "en": "Wrap it in thick layers of newspaper or put it in a cardboard box, label it 'Broken Glass / Sharp', and hand it over separately.",
+    "bn": "খবরের কাগজের কয়েক পরতে মুড়ে বা কার্ডবোর্ডের বাক্সে রেখে 'ভাঙা কাচ / ধারালো' লিখে আলাদা করে দিন।",
+    "hi": "अख़बार की कई परतों में लपेटें या गत्ते के डिब्बे में रखें, 'टूटा कांच / धारदार' लिखें और अलग से दें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "wood_small",
@@ -2020,7 +2289,13 @@
     "লাঠি",
     "लकड़ी",
     "डंडा"
-   ]
+   ],
+   "why": {
+    "en": "Treated or painted wood items go in the blue dry-waste bin.",
+    "bn": "রং করা বা প্রক্রিয়াজাত কাঠের জিনিস নীল শুকনো-বর্জ্যের বিনে যায়।",
+    "hi": "रंगी हुई या उपचारित लकड़ी की चीज़ें नीले सूखे कचरे के डिब्बे में जाती हैं।"
+   },
+   "source": "guidance"
   },
   {
    "id": "jute_sack",
@@ -2044,7 +2319,13 @@
     "বোরা",
     "बोरी",
     "रस्सी"
-   ]
+   ],
+   "why": {
+    "en": "Clean jute sacks and ropes go in dry waste, or can be reused.",
+    "bn": "পরিষ্কার পাটের বস্তা ও দড়ি শুকনো বর্জ্যে যায়, বা আবার ব্যবহার করা যায়।",
+    "hi": "साफ़ जूट की बोरियां और रस्सियां सूखे कचरे में जाती हैं, या दोबारा इस्तेमाल हो सकती हैं।"
+   },
+   "source": "guidance"
   },
   {
    "id": "umbrella",
@@ -2061,7 +2342,13 @@
     "chata",
     "ছাতা",
     "छाता"
-   ]
+   ],
+   "why": {
+    "en": "Metal frames and synthetic fabric go in dry waste. Fold and tie it securely.",
+    "bn": "ধাতুর কাঠামো ও সিন্থেটিক কাপড় শুকনো বর্জ্যে যায়। ভাঁজ করে ভালো করে বেঁধে দিন।",
+    "hi": "धातु का ढांचा और सिंथेटिक कपड़ा सूखे कचरे में जाते हैं। मोड़कर अच्छी तरह बांध दें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "spectacles",
@@ -2080,7 +2367,13 @@
     "chosma",
     "চশমা",
     "चश्मा"
-   ]
+   ],
+   "why": {
+    "en": "Frames and lenses are dry waste. Consider donating usable frames to an eye clinic.",
+    "bn": "ফ্রেম ও লেন্স শুকনো বর্জ্য। ব্যবহারযোগ্য ফ্রেম চোখের ক্লিনিকে দান করতে পারেন।",
+    "hi": "फ्रेम और लेंस सूखा कचरा हैं। काम के फ्रेम आंखों के क्लिनिक को दान कर सकते हैं।"
+   },
+   "source": "guidance"
   },
   {
    "id": "sponge",
@@ -2100,7 +2393,13 @@
     "স্ক্রাবার",
     "स्पंज",
     "जूना"
-   ]
+   ],
+   "why": {
+    "en": "Synthetic sponges and metal scrubbers are non-recyclable dry waste for the blue bin.",
+    "bn": "সিন্থেটিক স্পঞ্জ ও ধাতুর স্ক্রাবার পুনর্ব্যবহার-অযোগ্য শুকনো বর্জ্য, নীল বিনে যায়।",
+    "hi": "सिंथेटिक स्पंज और धातु के स्क्रबर रीसायकल न होने वाला सूखा कचरा हैं, नीले डिब्बे के लिए।"
+   },
+   "source": "guidance"
   },
   {
    "id": "cd",
@@ -2117,7 +2416,13 @@
     "cassette",
     "সিডি",
     "सीडी"
-   ]
+   ],
+   "why": {
+    "en": "Polycarbonate discs are dry plastic waste and go in the blue bin.",
+    "bn": "পলিকার্বনেটের ডিস্ক শুকনো প্লাস্টিক বর্জ্য, নীল বিনে যায়।",
+    "hi": "पॉलीकार्बोनेट की डिस्क सूखा प्लास्टिक कचरा हैं और नीले डिब्बे में जाती हैं।"
+   },
+   "source": "guidance"
   },
   {
    "id": "plastic_straw",
@@ -2134,7 +2439,13 @@
     "স্ট্র",
     "स्ट्रॉ"
    ],
-   "banned": true
+   "banned": true,
+   "why": {
+    "en": "Single-use plastic straws are banned. Dispose of existing ones cleanly in the blue bin.",
+    "bn": "একবার ব্যবহারের প্লাস্টিকের স্ট্র নিষিদ্ধ। যেগুলো আছে, পরিষ্কার করে নীল বিনে দিন।",
+    "hi": "एक बार इस्तेमाल होने वाले प्लास्टिक स्ट्रॉ प्रतिबंधित हैं। जो पहले से हैं, उन्हें साफ़ करके नीले डिब्बे में डालें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "plastic_cutlery",
@@ -2156,7 +2467,13 @@
     "চামচ",
     "चम्मच"
    ],
-   "banned": true
+   "banned": true,
+   "why": {
+    "en": "Single-use plastic cutlery is banned. Keep clean and put in the blue bin.",
+    "bn": "একবার ব্যবহারের প্লাস্টিকের চামচ-কাঁটা-ছুরি নিষিদ্ধ। পরিষ্কার করে নীল বিনে দিন।",
+    "hi": "एक बार इस्तेमाल होने वाली प्लास्टिक कटलरी प्रतिबंधित है। साफ़ करके नीले डिब्बे में डालें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "plastic_plate_cup",
@@ -2180,7 +2497,13 @@
     "प्लास्टिक का गिलास",
     "डिस्पोजेबल"
    ],
-   "banned": true
+   "banned": true,
+   "why": {
+    "en": "Single-use plastic tableware is banned. Put existing items cleanly in the blue bin.",
+    "bn": "একবার ব্যবহারের প্লাস্টিকের থালা-কাপ-গ্লাস নিষিদ্ধ। যেগুলো আছে, পরিষ্কার করে নীল বিনে দিন।",
+    "hi": "एक बार इस्तेमाल होने वाले प्लास्टिक के प्लेट-कप-गिलास प्रतिबंधित हैं। जो पहले से हैं, उन्हें साफ़ करके नीले डिब्बे में डालें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "earbuds",
@@ -2199,7 +2522,13 @@
     "ইয়ারবাড",
     "ईयरबड"
    ],
-   "banned": true
+   "banned": true,
+   "why": {
+    "en": "Plastic-stick earbuds are banned. Dispose of used ones in the blue bin.",
+    "bn": "প্লাস্টিকের কাঠির ইয়ারবাড নিষিদ্ধ। ব্যবহৃতগুলো নীল বিনে দিন।",
+    "hi": "प्लास्टिक की डंडी वाले ईयरबड प्रतिबंधित हैं। इस्तेमाल किए हुए नीले डिब्बे में डालें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "ice_cream_stick",
@@ -2217,7 +2546,13 @@
     "আইসক্রিমের কাঠি",
     "आइसक्रीम स्टिक"
    ],
-   "banned": true
+   "banned": true,
+   "why": {
+    "en": "Single-use plastic sticks are banned. Clean off food and put in the blue bin.",
+    "bn": "একবার ব্যবহারের প্লাস্টিকের কাঠি নিষিদ্ধ। খাবার পরিষ্কার করে নীল বিনে দিন।",
+    "hi": "एक बार इस्तेमाल होने वाली प्लास्टिक की डंडियां प्रतिबंधित हैं। खाना साफ़ करके नीले डिब्बे में डालें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "plastic_flag",
@@ -2235,7 +2570,13 @@
     "পতাকা",
     "झंडा"
    ],
-   "banned": true
+   "banned": true,
+   "why": {
+    "en": "Single-use plastic flags and sticks are banned. Dispose of them in the blue bin.",
+    "bn": "একবার ব্যবহারের প্লাস্টিকের পতাকা ও কাঠি নিষিদ্ধ। এগুলো নীল বিনে দিন।",
+    "hi": "एक बार इस्तेमाल होने वाले प्लास्टिक के झंडे और डंडियां प्रतिबंधित हैं। इन्हें नीले डिब्बे में डालें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "stirrer",
@@ -2251,7 +2592,13 @@
     "স্টিরার",
     "स्टिरर"
    ],
-   "banned": true
+   "banned": true,
+   "why": {
+    "en": "Single-use plastic stirrers are banned. Put existing ones in the blue bin.",
+    "bn": "একবার ব্যবহারের প্লাস্টিকের স্টিরার নিষিদ্ধ। যেগুলো আছে, নীল বিনে দিন।",
+    "hi": "एक बार इस्तेमाल होने वाले प्लास्टिक स्टिरर प्रतिबंधित हैं। जो पहले से हैं, उन्हें नीले डिब्बे में डालें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "thermocol_decoration",
@@ -2268,7 +2615,13 @@
     "থার্মোকলের থালা",
     "थर्मोकोल प्लेट"
    ],
-   "banned": true
+   "banned": true,
+   "why": {
+    "en": "Single-use thermocol decor is banned. Put existing pieces in the blue bin.",
+    "bn": "একবার ব্যবহারের থার্মোকলের সাজসজ্জা নিষিদ্ধ। যেগুলো আছে, নীল বিনে দিন।",
+    "hi": "एक बार इस्तेमाल होने वाली थर्मोकोल की सजावट प्रतिबंधित है। जो टुकड़े पहले से हैं, उन्हें नीले डिब्बे में डालें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "sanitary_pad",
@@ -2293,7 +2646,13 @@
     "স্যানিটারি ন্যাপকিন",
     "पैड",
     "सैनिटरी नैपकिन"
-   ]
+   ],
+   "why": {
+    "en": "Wrap securely in the disposal pouch or newspaper, mark it clearly, and hand over separately with dry waste. Never flush.",
+    "bn": "ডিসপোজাল পাউচ বা খবরের কাগজে ভালো করে মুড়ে, স্পষ্ট চিহ্ন দিয়ে শুকনো বর্জ্যের সঙ্গে আলাদা করে দিন। কখনও ফ্লাশ করবেন না।",
+    "hi": "डिस्पोज़ल पाउच या अख़बार में अच्छी तरह लपेटें, साफ़ निशान लगाएं और सूखे कचरे के साथ अलग से दें। कभी फ़्लश न करें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "diaper",
@@ -2312,7 +2671,13 @@
     "adult diaper",
     "ডায়াপার",
     "डायपर"
-   ]
+   ],
+   "why": {
+    "en": "Empty solids into the toilet, wrap the diaper tightly in newspaper, and hand over with dry waste. Never put in the green bin.",
+    "bn": "মল টয়লেটে ফেলে দিন, ডায়াপার খবরের কাগজে শক্ত করে মুড়ে শুকনো বর্জ্যের সঙ্গে দিন। কখনও সবুজ বিনে দেবেন না।",
+    "hi": "मल शौचालय में डाल दें, डायपर को अख़बार में कसकर लपेटें और सूखे कचरे के साथ दें। कभी हरे डिब्बे में न डालें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "condom",
@@ -2329,7 +2694,13 @@
     "কনডম",
     "कंडोम"
    ],
-   "quiz": false
+   "quiz": false,
+   "why": {
+    "en": "Wrap securely in tissue or newspaper and dispose of with wrapped sanitary waste in the blue bin. Never flush.",
+    "bn": "টিস্যু বা খবরের কাগজে ভালো করে মুড়ে মোড়া স্যানিটারি বর্জ্যের সঙ্গে নীল বিনে দিন। কখনও ফ্লাশ করবেন না।",
+    "hi": "टिश्यू या अख़बार में अच्छी तरह लपेटें और लपेटे हुए सैनिटरी कचरे के साथ नीले डिब्बे में डालें। कभी फ़्लश न करें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "aerosol_can",
@@ -2354,7 +2725,18 @@
     "স্প্রে",
     "डियो",
     "स्प्रे"
-   ]
+   ],
+   "why": {
+    "en": "Pressurized aerosol cans are domestic hazardous waste. Do not puncture or burn; place in the red bin.",
+    "bn": "চাপযুক্ত স্প্রে ক্যান গৃহস্থালির বিপজ্জনক বর্জ্য। ফুটো করবেন না বা পোড়াবেন না; লাল বিনে দিন।",
+    "hi": "दबाव वाले स्प्रे के डिब्बे घरेलू खतरनाक कचरा हैं। छेद न करें, न जलाएं; लाल डिब्बे में डालें।"
+   },
+   "tip": {
+    "en": "Keep it tightly capped and upright. Never puncture aerosol cans or pour leftover chemicals into sinks or storm drains.",
+    "bn": "শক্ত করে ঢাকনা বন্ধ করে সোজা করে রাখুন। স্প্রে ক্যান কখনও ফুটো করবেন না, বাকি রাসায়নিক বেসিন বা নর্দমায় ঢালবেন না।",
+    "hi": "ढक्कन कसकर बंद करके सीधा रखें। स्प्रे के डिब्बे में कभी छेद न करें, बचे रसायन सिंक या नाली में न डालें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "engine_oil",
@@ -2373,7 +2755,13 @@
     "ইঞ্জিন অয়েল",
     "इंजन ऑयल",
     "ग्रीस"
-   ]
+   ],
+   "why": {
+    "en": "Automotive oils pollute water sources. Store in a sealed leak-proof container and hand over as hazardous waste.",
+    "bn": "গাড়ির তেল জলের উৎস দূষিত করে। বন্ধ, লিক-প্রুফ পাত্রে রেখে বিপজ্জনক বর্জ্য হিসেবে দিন।",
+    "hi": "गाड़ी का तेल पानी के स्रोतों को दूषित करता है। बंद, रिसाव-रोधी डिब्बे में रखें और खतरनाक कचरे के रूप में दें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "tube_light",
@@ -2389,7 +2777,17 @@
     "fused tubelight",
     "neon light"
    ],
-   "review": "SWM Rules list tube lights as domestic hazardous; SBM-U 2.0 section 6.1 asks for fluorescent bulbs to go to an e-waste centre. Confirm locally."
+   "why": {
+    "en": "Contains mercury and glass. Keep intact in a sleeve or newspaper and hand over with red-bin hazardous waste.",
+    "bn": "এতে পারদ ও কাচ থাকে। খাপে বা খবরের কাগজে না ভেঙে রাখুন এবং লাল বিনের বিপজ্জনক বর্জ্যের সঙ্গে দিন।",
+    "hi": "इसमें पारा और कांच होता है। इसे खोल या अख़बार में साबुत रखें और लाल डिब्बे के खतरनाक कचरे के साथ दें।"
+   },
+   "tip": {
+    "en": "Keep it unbroken in its original cardboard sleeve or wrapped in newspaper, and hand it over separately so no mercury escapes.",
+    "bn": "আসল কার্ডবোর্ডের খাপে বা খবরের কাগজে মুড়ে না ভেঙে রাখুন, এবং আলাদা করে দিন যাতে পারদ না বেরোয়।",
+    "hi": "इसे असली गत्ते के खोल में या अख़बार में लपेटकर साबुत रखें, और अलग से दें ताकि पारा बाहर न निकले।"
+   },
+   "source": "guidance"
   },
   {
    "id": "mobile_phone",
@@ -2411,7 +2809,13 @@
     "फ़ोन",
     "फोन",
     "मोबाइल"
-   ]
+   ],
+   "why": {
+    "en": "Phones contain valuable metals and hazardous batteries. Keep separate from dry waste and hand over for e-waste recycling.",
+    "bn": "ফোনে মূল্যবান ধাতু ও বিপজ্জনক ব্যাটারি থাকে। শুকনো বর্জ্য থেকে আলাদা রেখে ই-বর্জ্য পুনর্ব্যবহারের জন্য দিন।",
+    "hi": "फ़ोन में कीमती धातुएं और खतरनाक बैटरी होती हैं। सूखे कचरे से अलग रखें और ई-कचरा रीसायकलिंग के लिए दें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "charger",
@@ -2428,7 +2832,13 @@
     "adaptor",
     "চার্জার",
     "चार्जर"
-   ]
+   ],
+   "why": {
+    "en": "Electronic chargers and power adapters are e-waste. Keep separate and never burn them.",
+    "bn": "চার্জার ও পাওয়ার অ্যাডাপ্টার ই-বর্জ্য। আলাদা রাখুন, কখনও পোড়াবেন না।",
+    "hi": "चार्जर और पावर एडेप्टर ई-कचरा हैं। अलग रखें और कभी न जलाएं।"
+   },
+   "source": "guidance"
   },
   {
    "id": "cables",
@@ -2452,7 +2862,13 @@
     "কেবল",
     "तार",
     "केबल"
-   ]
+   ],
+   "why": {
+    "en": "Electrical cords and data cables are e-waste. Never burn wires to extract copper, as it releases toxic fumes.",
+    "bn": "বৈদ্যুতিক তার ও ডেটা কেবল ই-বর্জ্য। তামা বের করতে কখনও তার পোড়াবেন না, এতে বিষাক্ত ধোঁয়া হয়।",
+    "hi": "बिजली के तार और डेटा केबल ई-कचरा हैं। तांबा निकालने के लिए कभी तार न जलाएं, इससे ज़हरीला धुआं निकलता है।"
+   },
+   "source": "guidance"
   },
   {
    "id": "earphones",
@@ -2473,7 +2889,13 @@
     "হেডফোন",
     "ईयरफोन",
     "हेडफोन"
-   ]
+   ],
+   "why": {
+    "en": "Wired and wireless earphones are e-waste and go in the red bin or an e-waste drop-off point.",
+    "bn": "তারযুক্ত ও তারহীন ইয়ারফোন ই-বর্জ্য, লাল বিনে বা ই-বর্জ্য জমার জায়গায় দিন।",
+    "hi": "तार वाले और वायरलेस ईयरफ़ोन ई-कचरा हैं, लाल डिब्बे में या ई-कचरा जमा केंद्र पर दें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "computer",
@@ -2497,7 +2919,13 @@
     "কম্পিউটার",
     "लैपटॉप",
     "कंप्यूटर"
-   ]
+   ],
+   "why": {
+    "en": "Computers and monitors are e-waste. Wipe personal data and hand over to an authorized e-waste collector.",
+    "bn": "কম্পিউটার ও মনিটর ই-বর্জ্য। ব্যক্তিগত তথ্য মুছে অনুমোদিত ই-বর্জ্য সংগ্রহকারীকে দিন।",
+    "hi": "कंप्यूटर और मॉनिटर ई-कचरा हैं। निजी डेटा मिटाकर अधिकृत ई-कचरा संग्रहकर्ता को दें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "remote",
@@ -2514,11 +2942,12 @@
     "রিমোট",
     "रिमोट"
    ],
-   "tip": {
-    "en": "Take the batteries out first: they are domestic hazardous waste.",
-    "bn": "আগে ব্যাটারি খুলে নিন: সেগুলি গৃহস্থালির বিপজ্জনক বর্জ্য।",
-    "hi": "पहले बैटरी निकाल लें: वे घरेलू खतरनाक कचरा हैं।"
-   }
+   "why": {
+    "en": "Electronic remotes are e-waste. Remove the batteries first: both go in the red bin, kept apart.",
+    "bn": "রিমোট ই-বর্জ্য। আগে ব্যাটারি খুলে নিন: দুটোই লাল বিনে যায়, তবে আলাদা করে।",
+    "hi": "रिमोट ई-कचरा है। पहले बैटरियां निकाल लें: दोनों लाल डिब्बे में जाते हैं, पर अलग-अलग।"
+   },
+   "source": "guidance"
   },
   {
    "id": "led_bulb",
@@ -2537,8 +2966,13 @@
     "বাল্ব",
     "बल्ब"
    ],
-   "review": "Treated as an electrical item (e-waste). Confirm with the department.",
-   "quiz": false
+   "quiz": false,
+   "why": {
+    "en": "LED bulbs contain electronic circuit boards. They do not contain mercury, so they are e-waste in the red bin.",
+    "bn": "এলইডি বাল্বে ইলেকট্রনিক সার্কিট বোর্ড থাকে। এতে পারদ নেই, তাই এটি ই-বর্জ্য, লাল বিনে যায়।",
+    "hi": "एलईडी बल्ब में इलेक्ट्रॉनिक सर्किट बोर्ड होता है। इसमें पारा नहीं होता, इसलिए यह ई-कचरा है और लाल डिब्बे में जाता है।"
+   },
+   "source": "guidance"
   },
   {
    "id": "power_bank",
@@ -2554,7 +2988,18 @@
     "powerbank",
     "পাওয়ার ব্যাংক",
     "पावर बैंक"
-   ]
+   ],
+   "why": {
+    "en": "Contains lithium-ion batteries that can catch fire if crushed. Keep separate in the red bin; never throw in dry waste.",
+    "bn": "এতে লিথিয়াম-আয়ন ব্যাটারি থাকে, চাপ লাগলে আগুন ধরতে পারে। আলাদা করে লাল বিনে রাখুন; কখনও শুকনো বর্জ্যে ফেলবেন না।",
+    "hi": "इसमें लिथियम-आयन बैटरी होती है, जो दबने पर आग पकड़ सकती है। अलग से लाल डिब्बे में रखें; कभी सूखे कचरे में न डालें।"
+   },
+   "tip": {
+    "en": "Store batteries in a dry, closed, non-metal box. Tape the terminals of lithium batteries to prevent short-circuits.",
+    "bn": "ব্যাটারি শুকনো, বন্ধ, ধাতু-ছাড়া বাক্সে রাখুন। শর্ট-সার্কিট এড়াতে লিথিয়াম ব্যাটারির টার্মিনালে টেপ লাগান।",
+    "hi": "बैटरियां सूखे, बंद, बिना धातु के डिब्बे में रखें। शॉर्ट-सर्किट से बचने के लिए लिथियम बैटरी के सिरों पर टेप लगाएं।"
+   },
+   "source": "guidance"
   },
   {
    "id": "storage_device",
@@ -2584,7 +3029,13 @@
     "पेन ड्राइव",
     "मेमोरी कार्ड",
     "हार्ड डिस्क"
-   ]
+   ],
+   "why": {
+    "en": "Electronic storage devices are e-waste. Format or destroy data physically before handing over.",
+    "bn": "ইলেকট্রনিক স্টোরেজ ডিভাইস ই-বর্জ্য। দেওয়ার আগে ফরম্যাট করুন বা তথ্য নষ্ট করে দিন।",
+    "hi": "इलेक्ट्रॉनिक स्टोरेज डिवाइस ई-कचरा हैं। देने से पहले फ़ॉर्मेट करें या डेटा नष्ट कर दें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "tv",
@@ -2608,7 +3059,13 @@
     "ফ্রিজ",
     "टीवी",
     "फ्रिज"
-   ]
+   ],
+   "why": {
+    "en": "Large appliances are e-waste. Hand over via municipal e-waste drives, authorized recyclers, or dealer buy-back schemes.",
+    "bn": "বড় যন্ত্রপাতি ই-বর্জ্য। পৌরসভার ই-বর্জ্য সংগ্রহ অভিযান, অনুমোদিত রিসাইক্লার বা ডিলারের এক্সচেঞ্জ প্রকল্পের মাধ্যমে দিন।",
+    "hi": "बड़े उपकरण ई-कचरा हैं। नगरपालिका के ई-कचरा अभियान, अधिकृत रीसाइक्लर या डीलर की बाय-बैक योजना के ज़रिए दें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "small_appliance",
@@ -2641,7 +3098,13 @@
     "पंखा",
     "घड़ी",
     "electric iron"
-   ]
+   ],
+   "why": {
+    "en": "Broken household electrical appliances are e-waste and belong in the red bin or an e-waste collection centre.",
+    "bn": "খারাপ হয়ে যাওয়া ঘরের বৈদ্যুতিক যন্ত্র ই-বর্জ্য, লাল বিনে বা ই-বর্জ্য সংগ্রহ কেন্দ্রে দিন।",
+    "hi": "खराब घरेलू बिजली के उपकरण ई-कचरा हैं, लाल डिब्बे में या ई-कचरा संग्रह केंद्र पर दें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "switch_board",
@@ -2659,7 +3122,13 @@
     "plug",
     "সুইচ",
     "स्विच"
-   ]
+   ],
+   "why": {
+    "en": "Electrical switches, sockets, and extension cords are e-waste and go in the red bin.",
+    "bn": "বৈদ্যুতিক সুইচ, সকেট ও এক্সটেনশন কর্ড ই-বর্জ্য, লাল বিনে যায়।",
+    "hi": "बिजली के स्विच, सॉकेट और एक्सटेंशन कॉर्ड ई-कचरा हैं और लाल डिब्बे में जाते हैं।"
+   },
+   "source": "guidance"
   },
   {
    "id": "bricks",
@@ -2680,7 +3149,13 @@
     "কংক্রিট",
     "ईंट",
     "कंक्रीट"
-   ]
+   ],
+   "why": {
+    "en": "Do not put in household bins. Store on your premises and contact the municipality for C&D pickup.",
+    "bn": "ঘরের বিনে দেবেন না। নিজের জায়গায় রাখুন এবং নির্মাণ বর্জ্য (C&D) তুলে নেওয়ার জন্য পৌরসভার সঙ্গে যোগাযোগ করুন।",
+    "hi": "घर के डिब्बों में न डालें। अपने परिसर में रखें और निर्माण कचरा (C&D) उठवाने के लिए नगरपालिका से संपर्क करें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "rubble",
@@ -2701,7 +3176,13 @@
     "মলবা",
     "ধ্বংসাবশেষ",
     "मलबा"
-   ]
+   ],
+   "why": {
+    "en": "Store separately on your own property and dispose of at a designated municipal C&D collection point.",
+    "bn": "নিজের জায়গায় আলাদা করে রাখুন এবং পৌরসভার নির্ধারিত নির্মাণ বর্জ্য (C&D) সংগ্রহ কেন্দ্রে দিন।",
+    "hi": "अपनी जगह पर अलग रखें और नगरपालिका के तय निर्माण कचरा (C&D) संग्रह केंद्र पर दें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "tiles",
@@ -2721,7 +3202,13 @@
     "মার্বেল",
     "टाइल",
     "संगमरमर"
-   ]
+   ],
+   "why": {
+    "en": "Heavy ceramic and stone rubble does not go in the blue bin. Request municipal C&D waste collection.",
+    "bn": "ভারী সেরামিক ও পাথরের ভাঙা টুকরো নীল বিনে যায় না। পৌরসভার কাছে নির্মাণ বর্জ্য (C&D) সংগ্রহের অনুরোধ করুন।",
+    "hi": "भारी सिरेमिक और पत्थर का मलबा नीले डिब्बे में नहीं जाता। नगरपालिका से निर्माण कचरा (C&D) उठाने का अनुरोध करें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "cement_sand",
@@ -2745,7 +3232,13 @@
     "सीमेंट",
     "रेत",
     "बालू"
-   ]
+   ],
+   "why": {
+    "en": "Keep dry and bagged on your premises for municipal C&D pickup. Never dump on roads or in drains.",
+    "bn": "পৌরসভার নির্মাণ বর্জ্য (C&D) সংগ্রহের জন্য শুকনো অবস্থায় বস্তায় ভরে নিজের জায়গায় রাখুন। কখনও রাস্তায় বা নর্দমায় ফেলবেন না।",
+    "hi": "नगरपालिका के निर्माण कचरा (C&D) संग्रह के लिए सूखा और बोरी में भरकर अपने परिसर में रखें। कभी सड़क या नाली में न फेंकें।"
+   },
+   "source": "guidance"
   },
   {
    "id": "sanitaryware",
@@ -2766,7 +3259,93 @@
     "কমোড",
     "बेसिन",
     "कमोड"
-   ]
+   ],
+   "why": {
+    "en": "Bulky sanitary fixtures cannot go in household bins. Arrange separate municipal bulky/C&D waste pickup.",
+    "bn": "বড় বেসিন বা কমোড ঘরের বিনে যায় না। পৌরসভার কাছে আলাদা বড় জিনিস/নির্মাণ বর্জ্য (C&D) সংগ্রহের ব্যবস্থা করুন।",
+    "hi": "बड़े वॉश बेसिन या कमोड घर के डिब्बों में नहीं जाते। नगरपालिका से अलग से भारी/निर्माण कचरा (C&D) उठवाने की व्यवस्था करें।"
+   },
+   "source": "guidance"
+  },
+  {
+   "id": "old_mattress",
+   "emoji": "🛏️",
+   "category": "bulky",
+   "name": {
+    "en": "Old mattress",
+    "bn": "পুরোনো গদি বা তোশক",
+    "hi": "पुराना गद्दा"
+   },
+   "aliases": [
+    "mattress",
+    "mattresses",
+    "old mattress",
+    "gadda",
+    "gadde",
+    "pillow",
+    "pillows",
+    "quilt",
+    "razai",
+    "গদি",
+    "তোশক",
+    "লেপ",
+    "बिस्तर",
+    "गद्दा",
+    "गद्दे",
+    "रजाई"
+   ],
+   "why": {
+    "en": "A mattress is bulky waste and does not go in household bins. Donate it if it can still be used; otherwise arrange a separate municipal bulky-waste pickup.",
+    "bn": "গদি বড় আকারের বর্জ্য, ঘরের বিনে যায় না। ব্যবহারযোগ্য হলে দান করুন; নইলে পৌরসভার আলাদা বড় বর্জ্য সংগ্রহের ব্যবস্থা করুন।",
+    "hi": "गद्दा भारी कचरा है, घर के डिब्बे में नहीं जाता। इस्तेमाल लायक हो तो दान करें; नहीं तो नगरपालिका से अलग भारी कचरा उठवाने की व्यवस्था करें।"
+   },
+   "source": "guidance",
+   "quiz": false
+  },
+  {
+   "id": "old_furniture",
+   "emoji": "🪑",
+   "category": "bulky",
+   "name": {
+    "en": "Old furniture",
+    "bn": "পুরোনো আসবাব",
+    "hi": "पुराना फर्नीचर"
+   },
+   "aliases": [
+    "furniture",
+    "old furniture",
+    "sofa",
+    "sofa set",
+    "table",
+    "chair",
+    "chairs",
+    "bed",
+    "cot",
+    "almirah",
+    "wardrobe",
+    "cupboard",
+    "dressing table",
+    "আসবাব",
+    "আসবাবপত্র",
+    "খাট",
+    "সোফা",
+    "চেয়ার",
+    "টেবিল",
+    "আলমারি",
+    "फर्नीचर",
+    "पलंग",
+    "सोफा",
+    "कुर्सी",
+    "मेज",
+    "अलमारी"
+   ],
+   "why": {
+    "en": "Furniture is bulky waste and does not go in household bins. Donate it if it can still be used; otherwise arrange a separate municipal bulky-waste pickup.",
+    "bn": "আসবাব বড় আকারের বর্জ্য, ঘরের বিনে যায় না। ব্যবহারযোগ্য হলে দান করুন; নইলে পৌরসভার আলাদা বড় বর্জ্য সংগ্রহের ব্যবস্থা করুন।",
+    "hi": "फर्नीचर भारी कचरा है, घर के डिब्बे में नहीं जाता। इस्तेमाल लायक हो तो दान करें; नहीं तो नगरपालिका से अलग भारी कचरा उठवाने की व्यवस्था करें।"
+   },
+   "source": "guidance",
+   "quiz": false
   }
  ]
 }

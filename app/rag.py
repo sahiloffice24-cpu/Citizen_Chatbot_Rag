@@ -42,6 +42,9 @@ NO_DATA = "No information was found."
 MIN_SCORE = 0.3
 # Words too broad to carry a match alone when the rest of the question is unknown.
 BROAD = {"garbage", "waste"}
+# "Who can donate blood?" asks who is eligible, not to register.
+ELIGIBILITY = re.compile(r"\b(who|eligible|eligibility|age|old|often|limit|minimum|maximum|criteria|kaun|kon)\b"
+                         r"|কে |কারা|যোগ্য|বয়স|কত দিন|कौन|योग्य|उम्र|कितने दिन", re.IGNORECASE)
 NEAR_ME = re.compile(r"\b(near|nearest|nearby|closest|close|around|paas)\b", re.IGNORECASE)
 # The citizen asks about something of their own ("my van", "mera gadi").
 # Words: English letters, Bengali and Devanagari (Hindi) script, including vowel signs.
@@ -447,6 +450,8 @@ def _condition_met(condition: str | None, message: str) -> bool:
     if condition == "near_or_mine":
         # "my garbage van": vehicles are not assigned to houses, so the nearest one is the answer.
         return _condition_met("near_me", message) or _condition_met("personal", message)
+    if condition == "eligibility":
+        return bool(ELIGIBILITY.search(message.lower() + " "))
     if condition == "personal":
         return bool(PERSONAL.search(" ".join(words(message))))
     return True
@@ -615,9 +620,12 @@ def find_issue(records: list, message: str) -> tuple[dict | None, dict | None]:
         return fits[0][1], fits[0][2]
 
     # Otherwise a category fits if the question has its main (last) word: "toilet" for "Public Toilet".
+    # "waste" is never the main word: every waste message has it ("garbage" is a synonym), so
+    # "Bulk Waste / Special Waste" would take "garbage collector did not come". Its main word is "special".
     def main_word(r):
-        words = re.findall(r"[a-z]+", str(r.get("categoryNameEn", "")).lower())
-        return _canonical(words[-1], kb, fuzzy=False) if words else None
+        words = [_canonical(w, kb, fuzzy=False) for w in re.findall(r"[a-z]+", str(r.get("categoryNameEn", "")).lower())]
+        words = [w for w in words if w != _canonical("waste", kb, fuzzy=False)]
+        return words[-1] if words else None
     candidates = [r for r in records if main_word(r) in question]
     return None, candidates[0] if len(candidates) == 1 else None
 

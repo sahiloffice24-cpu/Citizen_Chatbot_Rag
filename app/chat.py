@@ -5,13 +5,14 @@
   rag.render()        how the data is reframed into the displayed answer
 """
 import json
+import re
 from pathlib import Path
 from typing import Any
 
 import httpx
 from dotenv import load_dotenv
 
-from . import embed, faq, flows, i18n, iec, learn, quiz, rag, test_login
+from . import embed, faq, flows, i18n, iec, learn, llm, quiz, rag, test_login
 from .i18n import tr, trf
 from .api_client import call_api, submit_api
 from .api_registry import APIS
@@ -66,8 +67,74 @@ def with_suggestions(reply: dict, values: list[str], labels: list[str] | None = 
     return reply
 
 
+# Guides that list complaint categories: an advice question goes to the waste FAQ before these.
+COMPLAINT_LISTS = {"report_problem", "cleanliness_issues", "complaint_types"}
+
 # Offered when an unclear question is about waste but names nothing more specific.
 WASTE_STARTERS = ["How do I segregate my waste?", "How to make compost at home?"]
+
+
+# Words naming a topic this chatbot covers. A question that names one but that nothing
+# understood ("what is legacy waste", "tell me about landfill") is asked back with the
+# closest questions we can answer, instead of "I can only answer questions about this app".
+# Off-topic questions ("what is my bank balance") name none, so meaning (whose scores for
+# off-topic questions overlap with related ones) is never used for them.
+TOPIC_WORDS = {
+    "waste", "garbage", "trash", "rubbish", "litter", "littering", "kachra", "kachara", "kooda", "kuda", "compost",
+    "composting", "vermicompost", "vermicomposting", "biogas", "landfill", "dump", "dumping", "dumpsite", "recycle",
+    "recycling", "recyclable", "recycler", "rdf", "plastic", "polythene", "segregate", "segregation", "segregating",
+    "bin", "bins", "dustbin", "collection", "collector", "sanitation", "sweeping", "sweeper", "drain", "nala",
+    "nallah", "sewer", "ewaste", "hazardous", "biomedical", "sanitary", "diaper", "toilet", "toilets", "washroom",
+    "donor", "donors", "blood", "complaint", "complaints", "grievance", "vehicle", "van", "truck", "zone", "zones",
+    "district", "districts", "ward", "municipality", "cleanliness", "dirty", "mosquito", "safaimitra", "kabadiwala",
+    "raddi", "raddiwala", "scrap", "incineration", "leachate", "manure", "fertiliser", "fertilizer", "organic",
+    "debris", "rubble", "swachh", "swachhata",
+    "ময়লা", "আবর্জনা", "বর্জ্য", "কম্পোস্ট", "ডাস্টবিন", "শৌচালয়", "নর্দমা", "অভিযোগ", "রক্তদাতা",
+    "कचरा", "कूड़ा", "कूड़े", "खाद", "शौचालय", "डस्टबिन", "नाली", "शिकायत", "रक्तदाता",
+}
+RELATED_MIN = 0.84  # meaning score for a related question offered back (only with a topic word)
+
+
+def names_topic(message: str) -> bool:
+    words = set(re.findall(r"[a-z0-9\u0900-\u097f\u0980-\u09ff]+", message.lower().replace("-", "")))
+    words |= {w[:-1] for w in words if len(w) > 3 and w.endswith("s")}
+    return bool(words & TOPIC_WORDS)
+
+
+def related_questions(message: str, limit: int = 3) -> list[tuple[str | None, str]]:
+    """The closest questions we can answer, as (target, label): waste FAQ entries sharing
+    a specific word first, then the closest by meaning when the model is loaded."""
+    out: list[tuple[str | None, str]] = [(f"faq:{e['id']}", e["questions"][0]) for _, e in faq.rank(message)[:2]]
+    if embed.ready():
+        guides = {g["id"]: g for g in rag.load_guides()}
+        for score, target, _ in embed.rank(message, limit=12):
+            label = target_label(target)
+            if score >= RELATED_MIN and label and _usable(target, message, guides):
+                out.append((target, label))
+    if not out:
+        out = [(None, q) for q in rag.suggestions(message)]
+    seen, picked = set(), []
+    for target, label in out:
+        if label not in seen:
+            seen.add(label)
+            picked.append((target, label))
+    return picked[:limit]
+
+
+def _ask_related(message: str) -> dict | None:
+    """ "Did you mean" with the closest questions on the same topic, or None."""
+    options = related_questions(message)
+    if not options:
+        return None
+    shown = [tr(label) for _, label in options]
+    reply = with_suggestions({
+        "answer": tr("I'm not sure I understood. Did you mean:") + "\n"
+        + "\n".join(f"{i}. {q}" for i, q in enumerate(shown, 1)),
+        "answer_guide": "did_you_mean",
+        "matched_by": "related",
+    }, [label for _, label in options], shown)
+    targets = [t for t, _ in options]
+    return learn.ask(message, reply, targets if all(targets) else None)
 
 
 def _not_understood(message: str) -> dict:
@@ -285,6 +352,18 @@ async def process_chat(
         if not state and not photo and embed.ready():
             # Matching by meaning helps where keywords were unsure or clearly off (app/embed.py).
             result = await _with_meaning(message, result, latitude, longitude)
+        if not state and not photo and result.get("answer_guide") in llm.FALLBACK_FOR and "state" not in result:
+            # Last step before asking back: an LLM answer written only from our waste documents.
+            # Off (no key in .env), no documents close to the question, or no answer it may
+            # give: the reply stays exactly as before (app/llm.py).
+            result = await llm.answer(message) or result
+        # (A "not understood" reply already offers the keyword suggestions: only meaning adds better ones.)
+        if not state and not photo and "state" not in result and names_topic(message) and (
+                result.get("answer_guide") == "out_of_scope"
+                or (result.get("answer_guide") == "not_understood" and embed.ready())):
+            # Still not answered, but about one of our topics: ask back with the closest
+            # questions on that topic ("what is legacy waste" -> wet, dry, biodegradable waste).
+            result = _ask_related(message) or result
         if result.get("answer_guide") in ("not_understood", "faq:did_you_mean") and "state" not in result:
             # Not sure: ask back and remember the choice, so staff can teach this wording (app/learn.py).
             result = learn.ask(message, result)
@@ -344,6 +423,14 @@ async def _process_chat(
     if faq_reply:
         return faq_reply
     iec_reply = iec.answer(message)  # "where do I throw X?" (app/iec.py): only waste-disposal questions
+    if iec_reply and iec_reply["answer_guide"].startswith("iec:item:"):
+        return iec_reply  # an item answer always wins: "where do I throw a diaper?"
+    # The department's approved waste FAQ, on a strong match: before complaints and the APIs
+    # ("Can I burn dry leaves?" is not a burning complaint), and over the guide's category or
+    # segregation answer only on a near-exact wording (app/faq.py).
+    approved = faq.approved_answer(message, faq.APPROVED_OVER_GUIDE if iec_reply else faq.APPROVED_MIN)
+    if approved:
+        return approved
     if iec_reply:
         return iec_reply
 
@@ -354,6 +441,12 @@ async def _process_chat(
             answer = greet(answer, await first_name())  # "Hello Sahil! 👋 ..."
         return {"answer": answer, "answer_guide": chat_reply["id"]}
     match = understand(message)
+    if faq.is_advice(message) and (match is None or match[1]["id"] in COMPLAINT_LISTS):
+        # "How can I improve cleanliness in my area?" asks for advice: the waste FAQ answers it,
+        # not the complaint lists. A described problem ("garbage not collected") never gets here.
+        advice_reply = faq.advice(message)
+        if advice_reply:
+            return advice_reply
     if not match:
         late = iec.answer(message, allow_report=True)  # an item question worded like a complaint
         if late:
@@ -363,7 +456,8 @@ async def _process_chat(
             return iec.ask_material(thing)
         if not rag.out_of_scope(message):
             # Waste FAQ from official documents (app/faq.py): composting, plastic rules...
-            # Only reached when nothing above understood the message.
+            # Only reached when nothing above understood the message. Off-topic messages
+            # skip it: "best movie this year" is not "the best way to reduce waste".
             faq_reply = faq.answer(message)
             if faq_reply:
                 return faq_reply
@@ -455,6 +549,10 @@ async def _with_meaning(message: str, result: dict, latitude: float | None, long
     keyword = _keyword_target(result.get("answer_guide"))
     if QUESTION_LOOKUP.get(normalize(message)) or learn.known_target(message):
         return result  # a listed or staff-approved question: already exact
+    if str(result.get("answer_guide", "")).startswith("iec:"):
+        # The message names a catalogue item, bin or category by its own name ("পুরোনো জুতো"):
+        # exact, so meaning does not second-guess it ("Did you mean ... batteries?").
+        return result
     if keyword not in embed.UNSURE and (keyword is None or target_label(keyword) is None):
         return result  # small talk, the quiz, a flow step: not a matching question
     guides = {g["id"]: g for g in rag.load_guides()}

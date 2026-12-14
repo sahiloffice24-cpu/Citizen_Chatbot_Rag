@@ -1,0 +1,110 @@
+{
+  "_about": "Waste FAQ entries written only from the department's approved chatbot guidance (IEC/Waste_Segregation_Chatbot_Guidance_Revised.docx), for questions its own FAQ does not word. Each source names the section. Edit freely: no code change or restart.",
+  "status": "approved",
+  "documents": {
+    "GUIDANCE": {
+      "title": "Waste Segregation Guidance: Revised Chatbot Content (department)",
+      "file": "IEC/Waste_Segregation_Chatbot_Guidance_Revised.docx"
+    }
+  },
+  "entries": [
+    {
+      "id": "after_collection",
+      "topic": "segregation",
+      "questions": [
+        "What happens to my garbage after collection?",
+        "where does my waste go after it is collected",
+        "what is done with the collected garbage",
+        "where does the garbage go",
+        "what happens to segregated waste",
+        "kachra uthane ke baad kahan jata hai",
+        "ময়লা নিয়ে যাওয়ার পর কী হয়"
+      ],
+      "answer": {
+        "en": "Each stream is handled separately: wet waste is turned into compost or biogas, clean dry waste is sorted and sent to authorised recyclers, non-recyclable dry waste is sent for energy recovery (RDF) instead of landfills, wrapped sanitary waste is sent for safe incineration, and hazardous and medical waste is treated safely. Mixed waste cannot be processed properly and ends up in dumpsites, which is why segregation at home matters."
+      },
+      "sources": [
+        {
+          "doc": "GUIDANCE",
+          "pages": "section 3, section 7",
+          "quotes": []
+        }
+      ],
+      "status": "approved"
+    },
+    {
+      "id": "wet_vs_dry",
+      "topic": "segregation",
+      "questions": [
+        "What is the difference between wet and dry waste?",
+        "wet waste vs dry waste",
+        "difference between wet waste and dry waste",
+        "how to tell wet waste from dry waste",
+        "geela aur sukha kachra me kya farak hai",
+        "ভেজা আর শুকনো বর্জ্যের পার্থক্য কী"
+      ],
+      "answer": {
+        "en": "Wet waste rots: cooked food, fruit and vegetable peels, tea leaves, flowers, leaves, bones and eggshells. It goes in the green bin and becomes compost or biogas. Dry waste does not rot: paper, cardboard, plastic, metal, glass, cloth, rubber and multi-layer packets. Keep it clean and dry and put it in the blue bin, for recycling or energy recovery."
+      },
+      "sources": [
+        {
+          "doc": "GUIDANCE",
+          "pages": "section 2, section 3",
+          "quotes": []
+        }
+      ],
+      "status": "approved"
+    },
+    {
+      "id": "book_cd_pickup",
+      "topic": "segregation",
+      "waste_category": "c_and_d",
+      "questions": [
+        "How do I book a C&D waste pickup?",
+        "how to book c&d pickup",
+        "book construction waste pickup",
+        "who will pick up construction debris",
+        "how do I get building rubble removed",
+        "debris pickup",
+        "construction waste collection",
+        "malba kaise hatwaye",
+        "নির্মাণের আবর্জনা কে নিয়ে যাবে"
+      ],
+      "answer": {
+        "en": "Construction and demolition waste (bricks, concrete, tiles, sand, plaster, old basins or commodes) does not go in any household bin. Keep it on your premises and contact the municipality to book a C&D pickup, or take it to a designated C&D collection point. Never dump it on roads or in drains."
+      },
+      "sources": [
+        {
+          "doc": "GUIDANCE",
+          "pages": "section 3, section 4.3, section 5",
+          "quotes": []
+        }
+      ],
+      "status": "approved"
+    },
+    {
+      "id": "get_dustbins",
+      "topic": "segregation",
+      "questions": [
+        "How can I get dustbins for segregation?",
+        "how can I get a dustbin from the municipality",
+        "where can I get dustbins",
+        "does the municipality give dustbins",
+        "which dustbins do I need at home",
+        "dustbin kahan se milega",
+        "ডাস্টবিন কোথায় পাব"
+      ],
+      "answer": {
+        "en": "You need two containers for every day, a green one for wet waste and a blue one for dry waste, plus safe closed containers or boxes for red (hazardous and e-waste) and yellow (medical) waste, and a lidded bin for wrapped sanitary waste. Any containers you can label or colour-code will do. To ask about bins from the municipality, contact your ward office."
+      },
+      "sources": [
+        {
+          "doc": "GUIDANCE",
+          "pages": "section 6.1, section 7",
+          "quotes": []
+        }
+      ],
+      "status": "approved"
+    }
+  ]
+}

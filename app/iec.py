@@ -39,6 +39,7 @@ ROOT = Path(__file__).resolve().parent.parent
 IEC_DIR = ROOT / "data" / "iec"
 ITEMS_PATH = IEC_DIR / "waste_items.json"
 CATEGORIES_PATH = IEC_DIR / "waste_categories.json"
+WORD_FORMS_PATH = IEC_DIR / "word_forms.json"
 FLOW = "iec_material"
 QUIZ_START = "Play waste quiz"
 
@@ -56,6 +57,12 @@ FILLERS = {
     "পুরোনো", "পুরনো", "পুরানো", "ব্যবহৃত", "খালি", "ভাঙা", "আমার", "একটা", "একটি", "কিছু", "এই", "ওই",
     "पुराना", "पुरानी", "पुराने", "इस्तेमाल", "किया", "की", "हुई", "हुआ", "खाली", "टूटा", "टूटी", "टूटे", "मेरा", "मेरी", "मेरे",
     "एक", "कुछ", "यह", "ये", "वो", "का", "के",
+    # Everyday Hinglish/Benglish that describes the item, never names it: "bacha hua khana" = "khana",
+    # "kele ka chilka" = "kela chilka", "kharab mobile" = "mobile", "rater bachi khabar" = "khabar".
+    "ka", "ke", "ko", "hua", "hui", "hue", "huwa", "huye", "bacha", "bachi", "bache", "bach", "baki", "baaki", "kucha",
+    "kharab", "kharaab", "khrab", "tuta", "toota", "tooti", "tuti", "tute", "toote", "tut", "gaya", "gayi", "gaye",
+    "gya", "wala", "wali", "wale", "raat", "rater", "kal", "ye", "yeh", "woh", "vo", "expiry", "expire",
+    "bachhe", "bacche", "baccha", "bachche", "bachcha", "er",
 }
 # Question words, also not part of an item: "where do i throw" leaves nothing to match.
 QUESTION_WORDS = {
@@ -73,6 +80,9 @@ INTENT_WORDS = {
     "throw", "thrown", "toss", "dispose", "disposal", "discard", "put", "bin", "dustbin", "dump", "rid", "keep",
     "give", "sell", "wet", "dry", "hazardous", "phek", "phenk", "fek", "fenk", "phenke", "phenku", "fenku", "dalu",
     "daalu", "dalna", "daalna", "dale", "daale", "felbo", "feli", "fele", "felte", "fela", "felbe", "rakhbo", "rakhu",
+    "dalo", "daalo", "dalein", "daalein", "dalen", "dalun", "daalun", "fenke", "fenkna", "fekna", "feke", "fekun",
+    "phenkna", "phenkein", "phenken", "fenkein", "fenkun", "rakhe", "rakhna", "rakhen", "rakho", "de", "du", "dena",
+    "dein", "dun", "doon", "debo", "dibo", "dao",
     "ফেলব", "ফেলবো", "ফেলি", "ফেলে", "ফেলতে", "ফেলা", "ফেলব", "বিন", "বিনে", "ডাস্টবিন", "রাখব", "রাখবো", "দেব", "দেবো",
     "ভেজা", "শুকনো",
     "फेंक", "फेंकें", "फेंकूं", "फेंकूँ", "फेंके", "फेंकना", "फेंकने", "फेंकू", "डालें", "डालूं", "डालूँ", "डालना",
@@ -107,7 +117,8 @@ COMPLAINT_CUES = {
     "सड़क", "गली", "नाली", "फेंका", "फेंकी", "फेंके", "पड़ा", "पड़ी", "पड़े", "नहीं", "जला", "जलाया", "शिकायत", "भरा",
 }
 DO_WITH = (("do", "with"), ("kya", "karu"), ("kya", "karun"), ("ki", "korbo"), ("কী", "করব"), ("কি", "করব"),
-           ("क्या", "करूं"), ("क्या", "करूँ"), ("क्या", "करें"))
+           ("क्या", "करूं"), ("क्या", "करूँ"), ("क्या", "करें"), ("kya", "kare"), ("kya", "karein"),
+           ("kya", "karen"), ("kya", "karna"), ("ki", "kori"), ("ki", "korte"))
 
 COLOUR_WORDS = {
     "green": {"green", "sabuj", "hara", "hare", "সবুজ", "हरा", "हरे"},
@@ -149,11 +160,12 @@ MATERIALS = [
     ("Diaper or sanitary pad", "sanitary"),
     ("Needle or blood-stained item", "home_medical"),
     ("Bricks, cement or debris", "c_and_d"),
+    ("Large item: furniture or mattress", "bulky"),
 ]
 NOT_SURE = "Not sure"
 CANCEL = "Cancel"
 
-SOURCE_LABELS = {"swm2016": "SWM Rules 2016", "sbmu2": "SBM-U 2.0 guidelines", "owm_home": "OWM at Home guidebook",
+SOURCE_LABELS = {"guidance": "Waste Segregation Guidance (department)", "swm2016": "SWM Rules 2016", "sbmu2": "SBM-U 2.0 guidelines", "owm_home": "OWM at Home guidebook",
                  "niti": "NITI Aayog segregation guidelines", "pwm2021": "Plastic Waste (Amendment) Rules 2021"}
 BANNED_REF = "pwm2021: Rule 4(2), from 1 July 2022"
 SAMPLE_NOTE = "Sample waste guidance from public documents, not yet approved by the department."
@@ -176,8 +188,27 @@ def _stem(token: str) -> str:
     return token[:-1] if token.endswith("e") and len(token) > 3 else token
 
 
+@lru_cache(maxsize=2)
+def _load_forms(mtime: float) -> dict[str, str]:
+    return json.loads(WORD_FORMS_PATH.read_text(encoding="utf-8")).get("forms", {})
+
+
+def _forms() -> dict[str, str]:
+    """Everyday spellings -> the catalogue's form (data/iec/word_forms.json): "chilke" -> "chilka"."""
+    try:
+        return _load_forms(WORD_FORMS_PATH.stat().st_mtime)
+    except (OSError, ValueError):
+        return {}
+
+
+def _words(text: str) -> list[str]:
+    """The message's words, with everyday spellings put in the catalogue's form ("botal" -> "bottle")."""
+    forms = _forms()
+    return [forms.get(w, w) for w in WORD.findall(text.lower().replace("-", " "))]
+
+
 def _tokens(text: str) -> list[str]:
-    return [_stem(t) for t in WORD.findall(text.lower().replace("-", " "))]
+    return [_stem(t) for t in _words(text)]
 
 
 def _variants(token: str) -> set[str]:
@@ -208,6 +239,10 @@ _COMPLAINT_STEMS = {_stem(w) for w in COMPLAINT_CUES}
 # Words that ask for a place only ("where", not "how" or "which").
 _PLACE_STEMS = {_stem(w) for w in ("where", "kahan", "kaha", "kidhar", "kothay", "kothae", "kotha",
                                    "কোথায়", "কোনটায়", "कहाँ", "कहां")}
+# Put/throw/give words, as typed: never part of an item's name (find_item).
+_VERBS = INTENT_WORDS - BIN_WORDS - {"wet", "dry", "hazardous"}
+NOT_AN_ITEM = "·"
+NAME_FILLERS = {"ki"}
 _PUT_STEMS = {_stem(w) for w in ("put", "dalu", "daalu", "dalna", "daalna", "dale", "daale",
                                  "डालें", "डालूं", "डालूँ", "डालना", "डालू")}
 
@@ -222,8 +257,10 @@ def _reports_problem(tokens: list[str]) -> bool:
     return bool(set(tokens) & _COMPLAINT_STEMS) and not _asks(tokens)
 
 
-def _content(tokens: list[str]) -> list[str]:
-    return [t for t in tokens if t not in _FILLER_STEMS]
+def _content(tokens: list[str], name: bool = False) -> list[str]:
+    """Without filler words. name: an item's name, where "ki" (of) is filler too: "chai ki patti" = "chai patti".
+    ("ki" is kept elsewhere: Bengali "ki korbo" asks what to do.)"""
+    return [t for t in tokens if t not in _FILLER_STEMS and not (name and t in NAME_FILLERS)]
 
 
 # ---------- catalogue ----------
@@ -238,7 +275,7 @@ def _load(items_mtime: float, categories_mtime: float) -> dict:
     index: dict[tuple[str, ...], dict] = {}
     for item in items:
         for phrase in list(item["name"].values()) + item.get("aliases", []):
-            key = tuple(_content(_tokens(phrase)))
+            key = tuple(_content(_tokens(phrase), name=True))
             if key:
                 index.setdefault(key, item)
     vocab = sorted({t for key in index for t in key if LATIN.match(t) and len(t) >= 4})
@@ -315,13 +352,19 @@ def find_item(message: str, allow_report: bool = False) -> dict | None:
     "recyclable?", "felbo", "फेंकें") or names nothing but the item ("old shoes").
     """
     cat = catalogue()
-    tokens = _content(_tokens(message))
+    words = _words(message)
+    # Put/throw words never name the item: "dale" (put) must not become "dal".
+    pairs = [(_stem(w), NOT_AN_ITEM if w in _VERBS else _stem(w)) for w in words]
+    intent = _has_intent(_content([t for t, _ in pairs]))
+    pairs = [(t, m) for t, m in pairs if _content([t], name=True)]
+    tokens = [t for t, _ in pairs]
     if not tokens:
         return None
-    intent = _has_intent(tokens)
+    names = [m for _, m in pairs]
     if intent:
         tokens = _corrected(tokens, cat["vocab"])
-    found = _find(tokens, cat["index"], cat["longest"])
+        names = [m if m == NOT_AN_ITEM else t for t, m in zip(tokens, names)]
+    found = _find(names, cat["index"], cat["longest"])
     if not found:
         return None
     item, start, length = found
@@ -358,8 +401,15 @@ def find_category(message: str) -> tuple[str, str] | None:
     return ("category", key) if only_question(tokens[:start] + tokens[start + length:]) else None
 
 
+def _segregation_typo(token: str) -> bool:
+    """ "segregration", "segrigratin", "seggregation": a misspelling of segregation or segregate.
+    Real words that start the same ("segment", "sergeant") are much less similar."""
+    return (len(token) >= 7 and token.startswith("seg")
+            and max(difflib.SequenceMatcher(None, token, w).ratio() for w in ("segregation", "segregate")) >= 0.75)
+
+
 def asks_segregation(message: str) -> bool:
-    tokens = _tokens(message)
+    tokens = [_stem("segregation") if _segregation_typo(t) else t for t in _tokens(message)]
     words = set(tokens)
     if "complaint" in words or "complain" in words:
         return False
@@ -428,14 +478,16 @@ def _chips(reply: dict) -> dict:
 def item_answer(item: dict) -> dict:
     category = catalogue()["categories"][item["category"]]
     head = f'{item.get("emoji", "")} {_text(item["name"])} → {_where(category)}'.strip()
-    parts = [head, f'{tr("Why:")} {_text(item.get("why") or category["why"])}']
-    if not item.get("banned"):  # for a banned item, the ban notice says what to do
+    why = _text(item.get("why") or category["why"])
+    if item.get("banned"):  # the item's own text says it is banned and what to do with it
+        why = "🚫 " + why if item.get("why") else tr(BANNED_TEXT)
+    parts = [head, f'{tr("Why:")} {why}']
+    if not item.get("banned"):
         parts.append(f'{tr("How:")} {_text(category["how"])}')
     if item.get("tip"):
         parts.append(f'{tr("Tip:")} {_text(item["tip"])}')
     refs = list(category.get("refs", []))
     if item.get("banned"):
-        parts.append(tr(BANNED_TEXT))
         refs.append(BANNED_REF)
     reply = {"answer": "\n\n".join(parts[:1]) + "\n\n" + "\n".join(parts[1:]),
              "answer_guide": f"iec:item:{item['id']}", "iec_category": item["category"],

@@ -99,15 +99,16 @@ def available() -> bool:
     return enabled() and bool(_load_model())
 
 
-def encode(texts: list[str]):
-    """Unit vectors for these texts (e5: every text is a "query: ...")."""
+def encode(texts: list[str], prefix: str = "query: ", max_length: int = 64):
+    """Unit vectors for these texts. e5: a question or short text is a "query: ...";
+    a document passage is a "passage: ..." (app/docs.py), with room for more words."""
     import torch
     tokenizer, model = _load_model()
     out = []
     with torch.inference_mode():
         for start in range(0, len(texts), 64):
-            batch = tokenizer(["query: " + t for t in texts[start:start + 64]], padding=True,
-                              truncation=True, max_length=64, return_tensors="pt")
+            batch = tokenizer([prefix + t for t in texts[start:start + 64]], padding=True,
+                              truncation=True, max_length=max_length, return_tensors="pt")
             hidden = model(**batch).last_hidden_state
             mask = batch["attention_mask"].unsqueeze(-1).float()
             vectors = (hidden * mask).sum(1) / mask.sum(1)  # mean of the word vectors
@@ -183,6 +184,8 @@ def warm_up() -> None:
     if available():
         _index(_current())
         _warm = True
+        from . import docs
+        docs.warm_up()  # the PDF passages, for the LLM fallback
 
 
 def ready() -> bool:

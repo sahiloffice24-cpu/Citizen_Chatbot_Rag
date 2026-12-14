@@ -595,10 +595,24 @@
         "Can I donate blood?",
         "How to register for blood donation?",
         "How do I donate blood?",
-        "Who can donate blood?",
         "Where can I donate blood?"
       ],
       "flow": "blood_donor"
+    },
+    {
+      "id": "blood_donor_eligibility",
+      "api": null,
+      "reply": "You can register as a blood donor if you are 18 to 65 years old and at least 90 days have passed since you last donated blood. To register, say \"I want to register as a blood donor\".",
+      "examples": [
+        "Who can donate blood?",
+        "Who is eligible to donate blood?",
+        "Am I eligible to donate blood?",
+        "What is the age limit for donating blood?",
+        "How often can I donate blood?",
+        "Blood donation eligibility",
+        "Minimum age to donate blood"
+      ],
+      "when": "eligibility"
     },
     {
       "id": "blood_request",

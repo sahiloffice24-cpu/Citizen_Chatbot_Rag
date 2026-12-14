@@ -105,7 +105,7 @@ CASES = [
     ("nearest restroom", "toilets_nearest"),
     ("toilet near me", "toilets_nearest"),
     ("blood donor list", "blood_donors_all"),
-    ("who can donate blood", "blood_donor_register"),
+    ("who can donate blood", "blood_donor_eligibility"),
     ("need O+ blood", "blood_donors_group"),
     ("b negative donor", "blood_donors_group"),
     ("tell me about kolkata city", "city_info"),
@@ -238,6 +238,7 @@ def test_unsupported_feature_replies_without_calling_an_api(monkeypatch):
     ("garbage not collected from my street", 'This sounds like "Waste not collected" under Door-to-Door Waste Collection.'),
     ("the drain is blocked", 'This sounds like "Blocked drain" under Drainage.'),
     ("public toilet is dirty", "This fits the Public Toilet category."),
+    ("public toilet not cleaned", "This fits the Public Toilet category."),  # "cleaned" is not "collected"
     ("nobody picked up the garbage", 'This sounds like "Waste not collected" under Door-to-Door Waste Collection.'),
     ("dead animal lying on the road", 'This sounds like "Dead animal on road" under Cleanliness.'),
     ("sewage is overflowing everywhere", 'This sounds like "Sewage overflow" under Drainage.'),
@@ -247,6 +248,35 @@ def test_reported_problem_is_matched_to_its_issue(message, first_line):
     assert lines[0] == first_line
     category = first_line.split("under ")[-1].rstrip(".") if "under" in first_line else "Public Toilet"
     assert lines[2].startswith(f"1. {category}")
+
+
+# The issue names in data/api_doc/grievance_types.json (the fixture says "Street not swept").
+WITH_STREET_NOT_CLEANED = [
+    {"categoryNameEn": "Door-to-Door Waste Collection", "issues": [
+        {"issueNameEn": "Waste not collected"}, {"issueNameEn": "Collector did not visit lane/house"}]},
+    {"categoryNameEn": "Street Sweeping & Cleaning", "issues": [{"issueNameEn": "Street not cleaned"}]},
+]
+
+
+@pytest.mark.parametrize("message, issue", [
+    # Fixed 2026-12-09: "cleaned" was spell-corrected to "cleared" (= collected), so
+    # "Street not cleaned" read as "street not collected" and "street" won.
+    ("garbage not collected from my street", "Waste not collected"),
+    ("garbage not collected from my lane", "Waste not collected"),
+    ("garbage not picked up from my road", "Waste not collected"),
+    ("kachra nahi uthaya meri gali se", "Waste not collected"),
+    ("street not cleaned", "Street not cleaned"),
+    ("my street has not been cleaned", "Street not cleaned"),
+    ("collector did not visit my lane", "Collector did not visit lane/house"),
+])
+def test_where_the_problem_is_does_not_change_what_it_is(message, issue):
+    found, _ = rag.find_issue(WITH_STREET_NOT_CLEANED, message)
+    assert found and found["issueNameEn"] == issue
+
+
+def test_cleaned_is_not_corrected_to_collected():
+    kb = rag.knowledge()
+    assert "collected" not in rag._tokens("cleaned", kb)
 
 
 @pytest.mark.parametrize("message", ["street light not working", "mosquito problem", "pothole on the road"])
@@ -587,3 +617,10 @@ def test_odd_complaint_type_data_from_the_live_api_does_not_crash(monkeypatch, p
     monkeypatch.setattr(chat, "call_api", odd)
     result = ask(message)
     assert result["answer"]
+
+
+@pytest.mark.parametrize("message", ["garbage collector did not come", "What if the garbage collector does not come?"])
+def test_garbage_problem_is_not_filed_as_bulk_waste(message):
+    # "waste" is in every waste category name; it must not pick "Bulk Waste / Special Waste".
+    reply = asyncio.run(chat.process_chat(message))
+    assert "Bulk Waste" not in reply["answer"].splitlines()[0]

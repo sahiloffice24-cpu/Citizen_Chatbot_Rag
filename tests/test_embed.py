@@ -91,6 +91,9 @@ def test_off_topic_questions_still_get_no_answer(meaning, message):
     ("where is the garbage van", "garbage_vehicles"),
     ("where do i throw banana peel", "iec:item:banana_peel"),
     ("nearest toilet", "toilets_nearest"),
+    # A catalogue item named in Bengali: meaning rated a battery FAQ higher and asked back.
+    ("পুরোনো জুতো কোথায় ফেলব", "iec:item:old_shoes"),
+    ("पुराने जूते कहाँ फेंकें", "iec:item:old_shoes"),
 ])
 def test_clear_keyword_answers_are_kept(meaning, message, guide):
     assert say(message)["answer_guide"] == guide
@@ -134,3 +137,33 @@ def test_loading_and_answering_make_no_internet_connection(monkeypatch):
     monkeypatch.setattr(fresh, "_model", None)  # load again, with the network blocked
     assert fresh.available(), fresh.problem
     assert fresh.rank("where is the garbage van")
+
+
+# ---------- not understood, but about one of our topics: ask back with related questions ----------
+
+@needs_model
+@pytest.mark.parametrize("message", ["what is legacy waste", "is incineration of waste safe",
+                                     "कचरा से बिजली कैसे बनती है"])
+def test_unanswered_topic_question_is_asked_back_with_related_questions(meaning, message):
+    reply = say(message)
+    assert reply["answer_guide"] == "did_you_mean" and reply["matched_by"] == "related"
+    assert reply["state"] and reply["suggestions"][-1] == "None of these"
+    assert 1 <= len(reply["suggestions"]) - 1 <= 3
+
+
+@needs_model
+def test_related_ask_back_is_in_the_citizens_language(meaning):
+    reply = say("ময়লা থেকে বিদ্যুৎ")
+    assert reply["lang"] == "bn" and reply["answer"].startswith("ঠিক বুঝতে পারিনি")
+    assert reply["suggestion_labels"][-1] == "এগুলোর কোনোটাই নয়"
+
+
+@needs_model
+@pytest.mark.parametrize("message", ["what is my bank balance", "how to cook biryani", "what is the cricket score"])
+def test_off_topic_questions_get_no_related_questions(meaning, message):
+    assert say(message)["answer_guide"] == "out_of_scope"
+
+
+def test_names_topic():
+    assert chat.names_topic("tell me about landfill") and chat.names_topic("কম্পোস্ট কী")
+    assert not chat.names_topic("what is my bank balance")

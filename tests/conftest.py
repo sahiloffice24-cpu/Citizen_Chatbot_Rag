@@ -13,6 +13,8 @@ os.environ["TEST_LOGIN_PIN"] = ""
 os.environ["IEC_LOG_PATH"] = ""             # do not write the unknown-item log during tests
 os.environ["LEARN_LOG_PATH"] = ""           # do not write the learning log during tests
 os.environ["EMBED_ENABLED"] = "false"       # keyword matching only; tests/test_embed.py turns it on
+os.environ["LLM_ENABLED"] = "false"         # never call a real LLM; tests/test_llm.py uses a fake one
+os.environ["LLM_LOG_PATH"] = ""             # do not write the LLM log during tests
 
 
 import pytest  # noqa: E402

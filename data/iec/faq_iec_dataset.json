@@ -1,5 +1,5 @@
 {
-  "_about": "Converted from Datasets/IEC_Knowledge_Dataset.json (v1.0, 2026-12-08) by tools/convert_iec_dataset.py. Question, Answer and Citizen_Action are the dataset's own text. Records have page references, not exact quotes; they must be checked against the PDFs and approved before citizens see them. audience=official records are not used by the chatbot.",
+  "_about": "Converted from Datasets/IEC_Knowledge_Dataset.json (v1.0, 2026-12-08) by tools/convert_iec_dataset.py. Question, Answer and Citizen_Action are the dataset's own text, except answers with an answer_note (corrected against the SWM Rules 2026). Sources have page references; SWM Rules 2026 sources have exact quotes from data/iec/swm26_quotes.json (verification: quoted or partly_quoted). They must be checked and approved before citizens see them. audience=official records are not used by the chatbot.",
   "status": "draft",
   "dataset_notes": [
     "Page_Number entries prefix the Source_ID (see IEC_Source_Register.csv) when a record cites more than one source.",
@@ -31,7 +31,12 @@
     },
     "SWM26": {
       "title": "Government of India (MoEFCC) - Solid Waste Management Rules, 2026 (G.S.R. notified 27/28 Jan 2026)",
-      "url": "https://moef.gov.in/uploads/pdf-uploads/pdf_69a16e3b04c107.91022257.pdf"
+      "url": "https://moef.gov.in/uploads/pdf-uploads/pdf_69a16e3b04c107.91022257.pdf",
+      "file": "solid-waste-management-rules-2026.pdf"
+    },
+    "GUIDANCE": {
+      "title": "Waste Segregation Guidance: Revised Chatbot Content (department)",
+      "file": "IEC/Waste_Segregation_Chatbot_Guidance_Revised.docx"
     }
   },
   "entries": [
@@ -45,36 +50,25 @@
         "why segregate waste",
         "what is the benefit of separating garbage",
         "kachra alag kyun karna chahiye",
-        "বর্জ্য আলাদা করব কেন"
+        "বর্জ্য আলাদা করব কেন",
+        "Why should I segregate my waste?"
       ],
       "answer": {
-        "en": "Segregation is the first step that makes every later step possible: wet waste can then be composted, dry waste recycled, and only a small remainder goes to landfill. National guidance says source segregation is key to a garbage-free city, and the best-performing Indian cities (for example Indore) describe segregation as the base on which all other improvements were built."
+        "en": "Segregation at source ensures wet waste becomes compost, clean dry waste gets recycled, and hazardous items are treated safely, keeping garbage out of landfills and protecting sanitation workers."
       },
-      "citizen_action": {
-        "en": "Keep separate bins at home and hand over waste already separated to the collector every day."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "example": "Indore reached 100% segregation and stopped sending about 630 tonnes a day to the dumpsite after segregation took hold.",
       "evidence_type": "Official guidance; Case study",
       "dataset_verification": "Verified",
       "sources": [
         {
-          "doc": "NITI_BC",
-          "pages": "p.32",
-          "quotes": []
-        },
-        {
-          "doc": "WWC",
-          "pages": "p.42",
-          "quotes": []
-        },
-        {
-          "doc": "NBCC",
-          "pages": "p.18",
+          "doc": "GUIDANCE",
+          "pages": "section 7",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_002",
@@ -87,26 +81,26 @@
         "how many types of waste to separate",
         "kitne dustbin chahiye",
         "কটা ডাস্টবিন লাগবে",
-        "four stream segregation"
+        "four stream segregation",
+        "How many bins do I need?",
+        "how many dustbins should i keep at home"
       ],
       "answer": {
-        "en": "Under the Solid Waste Management Rules, 2026, every waste generator must segregate and store waste in four separate streams at source: wet waste, dry waste, sanitary waste and special care waste. Earlier guidance used two or three streams (wet/dry, or wet/dry/domestic hazardous), so you may still see older posters. Follow the four-stream rule and any specific instructions from your local body."
+        "en": "Keep two daily bins, Green for wet waste and Blue for dry waste, plus separate closed containers or boxes for Red (hazardous waste and e-waste) and Yellow (household medical waste). Wrapped sanitary waste goes with dry waste, handed over separately. Construction rubble goes in no household bin: book a municipal C&D pickup."
       },
-      "citizen_action": {
-        "en": "Set up four containers or bags at home: wet, dry, sanitary (wrapped), special care."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "example": "Wet: vegetable peels; Dry: paper, plastic bottles; Sanitary: used diapers, sanitary napkins; Special care: paint cans, pesticide containers, used CFL bulbs.",
       "evidence_type": "Official rule",
       "dataset_verification": "Verified - note: conflicts with older 2-/3-stream guidance (NITI 2021, NBCC 2022); confirm local bin colours with your ULB",
       "sources": [
         {
-          "doc": "SWM26",
-          "pages": "p.84, Rule 5(1)(b) (Hindi text p.8, Rule 5(1)(kha))",
+          "doc": "GUIDANCE",
+          "pages": "section 2, section 7",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_003",
@@ -117,36 +111,25 @@
         "Earlier campaigns said two bins or three bins. Which is correct?",
         "two bins or three bins which is right",
         "2 bin or 3 bin or 4 bin",
-        "earlier they said two dustbins"
+        "earlier they said two dustbins",
+        "I have seen posters with two or three bins. Which is right?"
       ],
       "answer": {
-        "en": "Different documents give different numbers because they were written at different times. NITI Aayog's 2021 guidelines describe wet, dry and inert waste (colour-coded green, blue and black). MoHUA's 2022 communication framework promoted three bins for wet, dry and domestic hazardous waste ('Har Din Ke Liye Teen Bin'). Many cities used 'two bins, one bag' or more fractions. The SWM Rules, 2026 now legally require four streams: wet, dry, sanitary and special care. The 2026 Rules are the current legal requirement; check your local body's bye-laws for colours and collection days."
+        "en": "Follow the municipality's four-stream system (Green, Blue, Red, Yellow) so hazardous and medical items never mix with recyclable dry waste."
       },
-      "citizen_action": {
-        "en": "Follow the four streams under the 2026 Rules and your ULB's local instructions."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "example": "Indore: 'Do Bin Har Din'; Jamshedpur and Chandrapur: two bins plus a bag for sanitary/hazardous; Panaji colonies: 16 fractions.",
       "evidence_type": "Official rule; Official guidance",
       "dataset_verification": "Requires review - conflict between sources flagged; confirm current municipal guidance",
       "sources": [
         {
-          "doc": "SWM26",
-          "pages": "p.84 Rule 5(1)(b)",
-          "quotes": []
-        },
-        {
-          "doc": "NITI_BC",
-          "pages": "p.32, p.24",
-          "quotes": []
-        },
-        {
-          "doc": "NBCC",
-          "pages": "p.18-19",
+          "doc": "GUIDANCE",
+          "pages": "section 7",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_004",
@@ -161,7 +144,7 @@
         "ভেজা বর্জ্য কী"
       ],
       "answer": {
-        "en": "Wet waste is organic, biodegradable waste. The SWM Rules, 2026 define it as organic waste including kitchen waste, food waste and vegetable waste. It can be composted or used to make biogas."
+        "en": "Wet waste is organic, biodegradable waste: kitchen waste, food waste and vegetable waste. It can be composted or used to make biogas."
       },
       "citizen_action": {
         "en": "Put these in the wet waste bin; do not mix with plastic or paper."
@@ -173,8 +156,11 @@
       "sources": [
         {
           "doc": "SWM26",
-          "pages": "p.83, Rule 2(zzl)",
-          "quotes": []
+          "pdf_page": 83,
+          "pages": "p.83, Rule 3(1)(zzl)",
+          "quotes": [
+            "“wet waste” means and includes organic waste including kitchen waste, food waste, vegetable waste"
+          ]
         },
         {
           "doc": "UNH",
@@ -182,8 +168,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "partly_quoted"
     },
     {
       "id": "iec_005",
@@ -209,8 +195,11 @@
       "sources": [
         {
           "doc": "SWM26",
-          "pages": "p.83, Rule 2(zzl)",
-          "quotes": []
+          "pdf_page": 83,
+          "pages": "p.83, Rule 3(1)(zzl)",
+          "quotes": [
+            "“wet waste” means and includes organic waste including kitchen waste, food waste, vegetable waste"
+          ]
         },
         {
           "doc": "UNH",
@@ -218,8 +207,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "partly_quoted"
     },
     {
       "id": "iec_006",
@@ -234,7 +223,7 @@
         "শুকনো বর্জ্য কী"
       ],
       "answer": {
-        "en": "Under the SWM Rules, 2026, dry waste is waste other than wet waste, sanitary waste and special care waste. In practice it is mostly recyclable material such as plastic, paper, glass and metal. UN-Habitat's toolkit lists plastics, glass, paper and metals as dry waste."
+        "en": "Dry waste is waste that is not wet, sanitary or hazardous. Most of it is recyclable material such as plastic, paper, glass and metal."
       },
       "citizen_action": {
         "en": "Keep dry waste clean and dry in a separate bin or bag and hand it to the collector or a recycler."
@@ -246,8 +235,11 @@
       "sources": [
         {
           "doc": "SWM26",
-          "pages": "p.81, Rule 2(s)",
-          "quotes": []
+          "pdf_page": 81,
+          "pages": "p.81, Rule 3(1)(s)",
+          "quotes": [
+            "“dry waste” means waste other than wet waste sanitary waste, special care waste and includes recyclable waste and non-recyclable waste"
+          ]
         },
         {
           "doc": "UNH",
@@ -255,8 +247,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "partly_quoted"
     },
     {
       "id": "iec_007",
@@ -267,32 +259,27 @@
         "Do I need to clean packaging before putting it in dry waste?",
         "should i wash milk packets before throwing",
         "clean packaging before dry waste",
-        "dirty food packets dry waste"
+        "dirty food packets dry waste",
+        "Do I need to wash packaging before putting it in the blue bin?",
+        "should i rinse packaging"
       ],
       "answer": {
-        "en": "Yes, it helps. UN-Habitat notes that contaminated paper costs more to recycle. Food sticking to packaging can also spoil other recyclables. A quick rinse or wipe and letting it dry is usually enough."
+        "en": "A quick rinse or wipe to remove food and liquids is enough. Food residue ruins paper and cardboard recyclables."
       },
-      "citizen_action": {
-        "en": "Rinse or wipe food containers and packets before putting them in the dry bin."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "waste_category": "dry_recyclable",
       "example": "Rinse a milk packet; scrape food from a takeaway box; keep newspaper away from wet waste.",
       "evidence_type": "Official guidance; Research finding",
       "dataset_verification": "Verified",
       "sources": [
         {
-          "doc": "UNH",
-          "pages": "p.6",
-          "quotes": []
-        },
-        {
-          "doc": "NITI_BC",
-          "pages": "p.33 (milk and chips packets)",
+          "doc": "GUIDANCE",
+          "pages": "section 7",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_008",
@@ -306,24 +293,22 @@
         "sanitary kachra kya hai"
       ],
       "answer": {
-        "en": "The SWM Rules, 2026 define sanitary waste as waste made up of used diapers, sanitary towels or napkins, tampons and condoms. It must be kept separate from wet and dry waste."
+        "en": "Sanitary waste is used diapers, sanitary pads, tampons and condoms. Wrap it securely and hand it over separately with dry waste (Blue). Never flush it or throw it in a drain."
       },
-      "citizen_action": {
-        "en": "Keep sanitary waste separate, wrapped, in its own bin."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "waste_category": "sanitary",
       "example": "Used diapers, sanitary pads, tampons, condoms.",
       "evidence_type": "Official rule",
       "dataset_verification": "Verified",
       "sources": [
         {
-          "doc": "SWM26",
-          "pages": "p.82, Rule 2(zp)",
+          "doc": "GUIDANCE",
+          "pages": "section 3",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_009",
@@ -338,29 +323,22 @@
         "স্যানিটারি প্যাড কীভাবে ফেলব"
       ],
       "answer": {
-        "en": "Wrap used sanitary waste securely as soon as it is generated, in the pouches provided by manufacturers or brand owners, or as your local body instructs, and put it in a separate sanitary waste bin. In Pune, waste pickers demonstrated wrapping sanitary waste and marking it with a red dot so collectors can identify it without touching it."
+        "en": "Wrap it securely right after use in the original pouch or in newspaper, mark it with a red dot or cross if possible, and hand it over separately with dry waste. Never flush it or throw it in a drain."
       },
-      "citizen_action": {
-        "en": "Wrap securely, mark it if your city asks, put it in the sanitary bin and hand it over separately."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "waste_category": "sanitary",
       "example": "Wrap a used pad in the pouch supplied, or in newspaper, and mark it with a red dot (Pune Red Dot campaign practice).",
       "evidence_type": "Official rule; Case study",
       "dataset_verification": "Verified - red-dot marking is a city practice, not a national rule",
       "sources": [
         {
-          "doc": "SWM26",
-          "pages": "p.84, Rule 5(1)(c) and Rule 39(32)(f) (~p.106)",
-          "quotes": []
-        },
-        {
-          "doc": "WWC",
-          "pages": "p.156-164 (Pune)",
+          "doc": "GUIDANCE",
+          "pages": "section 3, section 5",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_010",
@@ -370,32 +348,26 @@
       "questions": [
         "Why can't sanitary pads go with other waste?",
         "why keep sanitary pads separate",
-        "can sanitary pads go with dry waste"
+        "can sanitary pads go with dry waste",
+        "Why can't sanitary pads go with other waste unwrapped?"
       ],
       "answer": {
-        "en": "When sanitary and hazardous waste was mixed with recyclables in Pune, waste pickers faced infection risk from needles and pads. In Karad, pads not handed to collectors clogged drains and public places. Keeping it separate protects sanitation workers and keeps recyclables clean."
+        "en": "Unwrapped sanitary waste exposes sanitation workers to infections and clogs drains. Wrapping it and handing it over separately ensures safe incineration."
       },
-      "citizen_action": {
-        "en": "Never flush pads or diapers; wrap and hand them over separately."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "waste_category": "sanitary",
       "example": "Pads in the dry bin get handled by sorters; pads flushed or thrown in drains cause blockages.",
       "evidence_type": "Case study; Official guidance",
       "dataset_verification": "Verified",
       "sources": [
         {
-          "doc": "WWC",
-          "pages": "p.152-156 (Karad, Pune)",
-          "quotes": []
-        },
-        {
-          "doc": "NBCC",
-          "pages": "p.12, 18-19",
+          "doc": "GUIDANCE",
+          "pages": "section 7",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_011",
@@ -421,8 +393,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_012",
@@ -436,10 +408,11 @@
         "special care kachra kya hai"
       ],
       "answer": {
-        "en": "Special care waste is household waste that needs careful handling. The English text of the SWM Rules, 2026 lists items such as discarded paint drums, pesticide cans or containers or bottles, and compact fluorescent lamps or bulbs, limited to household-level waste. Earlier documents called this domestic hazardous waste."
+        "en": "Special care waste is household waste that needs careful handling. Old paint drums, pesticide cans or bottles, CFL bulbs, tube lights, expired medicines, broken mercury thermometers and used batteries go in the red bin. Used needles, syringes and soiled gauze go in the yellow bin. Keep all of them separate from wet and dry waste."
       },
+      "answer_note": "Corrected against the SWM Rules, 2026 (2026-12-09); the dataset's answer contradicted Rule 3(1)(zx).",
       "citizen_action": {
-        "en": "Store these separately in a safe place and hand them to the collector on the designated day or at a deposition centre."
+        "en": "Store these separately in a safe, closed container and hand them over separately to the waste collector or at your municipality's collection centre."
       },
       "waste_category": "domestic_hazardous",
       "example": "Old paint tins, insecticide spray cans, pesticide bottles, fused CFLs and tube lights.",
@@ -448,8 +421,11 @@
       "sources": [
         {
           "doc": "SWM26",
-          "pages": "p.83, Rule 2(zx)",
-          "quotes": []
+          "pdf_page": 82,
+          "pages": "p.82, Rule 3(1)(zx)",
+          "quotes": [
+            "“special care waste” means and includes discarded paint drums, pesticide cans or containers or bottles, compact fluorescent lamp or bulbs, tube lights, expired medicines, broken mercury thermometers, waste batteries, used or waste needles and syringes and contaminated gauge, or any other waste notified by Central Pollution Control Board from time to time, generated at the household level"
+          ]
         },
         {
           "doc": "NITI_BC",
@@ -457,8 +433,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "partly_quoted"
     },
     {
       "id": "iec_013",
@@ -469,27 +445,28 @@
         "Where do I give special care waste?",
         "where to give special care waste",
         "who collects special care waste",
-        "special care waste kahan dein"
+        "special care waste kahan dein",
+        "which day is collection for hazardous waste",
+        "when is hazardous waste collected",
+        "when do they collect red bin waste"
       ],
       "answer": {
-        "en": "The SWM Rules, 2026 require local bodies to set up deposition centres for special care waste - one for every five square kilometres of area or part of it - and material recovery facilities may act as deposition centres. Hand it over at a deposition centre or to door-to-door collection when your local body collects it."
+        "en": "Keep Red (hazardous waste and e-waste) and Yellow (household medical waste) in separate closed containers, out of children's reach, and hand them over separately to the waste collector or at the municipality's collection centre. Ask your waste collector or the municipality for the collection day."
       },
-      "citizen_action": {
-        "en": "Find your nearest deposition centre from your ULB; do not put these items in wet or dry bins."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "waste_category": "domestic_hazardous",
       "example": "Paint drums, pesticide cans and CFLs taken to a ward deposition centre.",
       "evidence_type": "Official rule",
       "dataset_verification": "Requires review - page numbers approximate; check local centre locations",
       "sources": [
         {
-          "doc": "SWM26",
-          "pages": "Rule 39(46), 39(48) (~p.108-109); Rule 9(7)(ii) p.88",
+          "doc": "GUIDANCE",
+          "pages": "section 6.1, section 8",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_014",
@@ -500,31 +477,25 @@
         "What happens if household waste is mixed?",
         "what happens if i mix waste",
         "mixed garbage problem",
-        "mila hua kachra dene se kya hota hai"
+        "mila hua kachra dene se kya hota hai",
+        "What happens if waste is mixed?"
       ],
       "answer": {
-        "en": "Mixed waste cannot be properly composted or recycled, and usually ends up at dumpsites. Case studies describe the results: Panaji's community bins became dumping points and a heap of mixed waste caused leachate and a landslide; Vengurla's mixed waste caused air, groundwater and marine pollution; Alappuzha's dumped waste clogged canals and spread mosquitoes linked to dengue and chikungunya."
+        "en": "Mixed waste cannot be composted or recycled properly and ends up in dumpsites, polluting soil, air and water. Hidden glass, needles and sanitary waste also injure and infect workers."
       },
-      "citizen_action": {
-        "en": "Keep streams separate from the moment waste is generated."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "example": "Food mixed with paper makes paper unrecyclable; pads in recyclables endanger sorters.",
       "evidence_type": "Case study; Official guidance",
       "dataset_verification": "Verified",
       "sources": [
         {
-          "doc": "WWC",
-          "pages": "p.32, 44, 69",
-          "quotes": []
-        },
-        {
-          "doc": "NITI_BC",
-          "pages": "p.32",
+          "doc": "GUIDANCE",
+          "pages": "section 7",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_015",
@@ -535,31 +506,26 @@
         "Why did the collector refuse my mixed waste?",
         "collector did not take my mixed waste",
         "why collector refused garbage",
-        "kachrawala mila hua kachra nahi le raha"
+        "kachrawala mila hua kachra nahi le raha",
+        "Why did the collector refuse my waste?",
+        "collector refused to take my garbage"
       ],
       "answer": {
-        "en": "Many cities stopped accepting unsegregated waste to make segregation a habit. Indore's vehicles stopped accepting unsegregated waste as part of progressive enforcement, and MoHUA's framework suggests officials refuse to collect mixed waste. Separate your waste and hand it over again; ask your collector if you are unsure of the categories."
+        "en": "Under municipal bye-laws, collectors are instructed not to accept unsegregated waste. Separate it into the correct categories and hand it over on the next round."
       },
-      "citizen_action": {
-        "en": "Segregate and hand over again; ask the collector or ULB helpline about categories."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "example": "Indore 'Do Bin Har Din' collection vehicles accepted only segregated waste.",
       "evidence_type": "Case study; Official guidance",
       "dataset_verification": "Verified - local practice varies",
       "sources": [
         {
-          "doc": "WWC",
-          "pages": "p.38-43 (Indore)",
-          "quotes": []
-        },
-        {
-          "doc": "NBCC",
-          "pages": "p.17",
+          "doc": "GUIDANCE",
+          "pages": "section 7",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_016",
@@ -573,24 +539,22 @@
         "pata nahi geela hai ya sukha"
       ],
       "answer": {
-        "en": "NITI Aayog notes that people find it hard to identify waste types, and items like plastic-lined packaging and wires with plastic tubing are difficult to separate. When unsure, keep the item clean and put it with dry waste, and ask your collector or ULB; do not put it in wet waste."
+        "en": "Empty it and wipe it clean, then put it in the Blue dry-waste bin, never in wet waste."
       },
-      "citizen_action": {
-        "en": "Put clean doubtful packaging in dry waste and check with your collector."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "waste_category": "dry_other",
       "example": "Tetra packs, chips packets, foil-lined pouches, wires.",
       "evidence_type": "Research finding",
       "dataset_verification": "Verified - 'dry by default' is a suggested IEC practice, confirm with ULB",
       "sources": [
         {
-          "doc": "NITI_BC",
-          "pages": "p.24, Sec 6.3",
+          "doc": "GUIDANCE",
+          "pages": "section 5",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_017",
@@ -601,36 +565,25 @@
         "My domestic help handles the waste. Whose job is segregation?",
         "maid handles garbage who should segregate",
         "domestic help segregation responsibility",
-        "kaamwali bai kachra alag kare ya hum"
+        "kaamwali bai kachra alag kare ya hum",
+        "Whose job is segregation at home?"
       ],
       "answer": {
-        "en": "The person who generates waste is responsible under the SWM Rules, 2026. NITI Aayog found that in many homes cleaning is delegated to domestic workers, so the person creating waste is often not the one segregating it. Explain the categories to everyone who handles waste in your home and set up labelled bins."
+        "en": "Everyone who generates waste is responsible. Share the task across all family members and explain the bin rules clearly to domestic helpers."
       },
-      "citizen_action": {
-        "en": "Train everyone in the household, including domestic workers, and label bins."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "example": "Family members dispose food in the wet bin themselves; domestic worker shown labelled bins.",
       "evidence_type": "Research finding; Official rule",
       "dataset_verification": "Verified",
       "sources": [
         {
-          "doc": "NITI_BC",
-          "pages": "p.26 Sec 6.6.2",
-          "quotes": []
-        },
-        {
-          "doc": "SWM26",
-          "pages": "p.84 Rule 5(1)(b)",
-          "quotes": []
-        },
-        {
-          "doc": "UNH",
-          "pages": "message 2",
+          "doc": "GUIDANCE",
+          "pages": "section 7",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_018",
@@ -643,7 +596,7 @@
         "should men also segregate waste"
       ],
       "answer": {
-        "en": "No - it is everyone's responsibility. NITI Aayog notes household waste work falls mainly on women: urban women spend 293 minutes a day on unpaid domestic work versus 94 minutes for urban men. Sharing segregation tasks among all family members makes the habit stronger and fairer."
+        "en": "No, it is everyone's responsibility. Household waste work often falls mainly on women. Sharing segregation tasks among all family members makes the habit stronger and fairer."
       },
       "citizen_action": {
         "en": "Share waste tasks among all household members."
@@ -663,8 +616,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_019",
@@ -678,23 +631,21 @@
         "ghar me dustbin kaise rakhein"
       ],
       "answer": {
-        "en": "NITI Aayog found unintuitive bin design makes segregation harder and recommends choice architecture that minimises conscious thinking, such as well-placed bins and signage. Keep bins side by side where waste is generated, colour-code or label them with pictures, and keep the sanitary bin with a lid."
+        "en": "Keep separate containers for Green (wet) and Blue (dry) waste every day, plus safe closed containers for Red (hazardous and e-waste) and Yellow (medical) waste, out of children's reach. Put the Green bin near the kitchen sink, use a lidded bin for wrapped sanitary waste, and teach everyone at home, including domestic staff, the colour codes."
       },
-      "citizen_action": {
-        "en": "Place labelled bins where waste is created, with picture labels."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "example": "Wet bin next to the kitchen sink; dry bag near the study/desk; pictorial labels.",
       "evidence_type": "Research finding",
       "dataset_verification": "Verified",
       "sources": [
         {
-          "doc": "NITI_BC",
-          "pages": "p.20 Sec 5.5; p.24 Sec 6.3; p.32 Sec 7.3",
+          "doc": "GUIDANCE",
+          "pages": "section 6.1",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_020",
@@ -708,7 +659,7 @@
         "rethink refuse reduce reuse recycle"
       ],
       "answer": {
-        "en": "UN-Habitat's toolkit uses five Rs: Rethink (is it really waste?), Refuse (say no to single-use items), Reduce (avoid creating waste in the first place), Reuse (use items again) and Recycle (turn materials into new products)."
+        "en": "The five Rs are: Rethink (is it really waste?), Refuse (say no to single-use items), Reduce (avoid creating waste in the first place), Reuse (use items again) and Recycle (turn materials into new products)."
       },
       "citizen_action": {
         "en": "Apply the Rs in order: refuse and reduce first, recycle last."
@@ -723,8 +674,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_021",
@@ -738,7 +689,7 @@
         "কীভাবে বর্জ্য কমাব"
       ],
       "answer": {
-        "en": "The most effective way is not to create it in the first place. Refuse single-use items, buy only what you need, avoid food waste, and choose reusable products. The waste hierarchy - prevention first - is the most commonly adopted principle in the World Bank compendium."
+        "en": "The most effective way is not to create it in the first place. Refuse single-use items, buy only what you need, avoid food waste, and choose reusable products. Prevention comes first, recycling last."
       },
       "citizen_action": {
         "en": "Carry reusables and refuse single-use items."
@@ -758,8 +709,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_022",
@@ -773,7 +724,7 @@
         "purani cheezon ka dobara use"
       ],
       "answer": {
-        "en": "Reuse saves energy, resources and money. UN-Habitat gives the example of turning old jeans into a bag. Indian cities have run reuse campaigns: Bhopal's Bartan Bank (utensil bank) and Kitaab Ghar (book sharing), and Panaji promoted cloth bags and steel plates."
+        "en": "Reuse saves energy, resources and money: for example, turn old jeans into a bag. Indian cities have run reuse campaigns: Bhopal's Bartan Bank (utensil bank) and Kitaab Ghar (book sharing), and Panaji promoted cloth bags and steel plates."
       },
       "citizen_action": {
         "en": "Repair, repurpose or share items before discarding them."
@@ -793,8 +744,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_023",
@@ -808,7 +759,7 @@
         "recycling kyun zaroori hai"
       ],
       "answer": {
-        "en": "Recycling recovers materials and saves landfill space. UN-Habitat's example: aluminium cans can become new cans or even engine blocks, and plastic bottles can become raw material for t-shirts. Recycling only works when dry waste is segregated and clean."
+        "en": "Recycling recovers materials and saves landfill space: aluminium cans can become new cans, and plastic bottles can become raw material for t-shirts. Recycling only works when dry waste is segregated and clean."
       },
       "citizen_action": {
         "en": "Give clean dry waste to your collector, waste picker or kabadiwala."
@@ -823,8 +774,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_024",
@@ -839,7 +790,7 @@
         "পুরোনো কাগজ বিক্রি"
       ],
       "answer": {
-        "en": "Yes. NITI Aayog notes that wastes with market value are the ones people already tend to segregate, and suggests dry waste can be sold to the raddiwala. Cities also run exchange schemes - Panaji's 'Shop with Your Waste' let residents exchange clean recyclables for notebooks, pens or erasers."
+        "en": "Yes. Clean dry waste with market value, such as newspaper, cardboard, metal and plastic bottles, can be sold to the raddiwala. Some cities also run exchange schemes: Panaji's 'Shop with Your Waste' let residents exchange clean recyclables for notebooks, pens or erasers."
       },
       "citizen_action": {
         "en": "Sell or exchange clean recyclables through local channels; give the rest to the dry waste collector."
@@ -859,8 +810,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_025",
@@ -874,7 +825,7 @@
         "khana barbad kaise na karein"
       ],
       "answer": {
-        "en": "UN-Habitat's message is 'No food goes to waste!' - plan what you cook and buy, store food properly, and compost what cannot be eaten. Food waste can become compost and biogas."
+        "en": "Plan what you cook and buy, store food properly, and compost what cannot be eaten. Food waste can become compost and biogas."
       },
       "citizen_action": {
         "en": "Plan meals and compost unavoidable food scraps."
@@ -889,8 +840,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_026",
@@ -901,13 +852,15 @@
         "How can I start composting at home?",
         "how do i begin composting",
         "start compost at home",
-        "ghar pe compost shuru kaise karein"
+        "ghar pe compost shuru kaise karein",
+        "can I get a free compost bin",
+        "where can I get compost bins"
       ],
       "answer": {
-        "en": "Composting turns food waste into fertiliser. Start with a bin, pot or pit, add only wet waste (peels, food scraps, leaves), mix in dry material such as dry leaves or coco peat, and keep it covered and aerated. Mysuru's vegetable vendors compost their own waste in drums covered with coco peat. The SWM Rules, 2026 ask local bodies and departments to promote home composting, so ask your ULB about training or compost bins."
+        "en": "Composting turns food waste into manure. Start with a bin, pot or pit, add only wet waste (peels, food scraps, leaves), mix in dry material such as dry leaves or coco peat, and keep it covered and aerated. Ask your municipality about composting training or compost bins."
       },
       "citizen_action": {
-        "en": "Set up a small compost unit, add only wet waste, and ask your ULB for training or subsidised bins."
+        "en": "Set up a small compost unit, add only wet waste, and ask your municipality about training or compost bins."
       },
       "example": "Drum composting with coco peat (Mysuru vendors); pit composting (Vengurla households); compost bins distributed (Nepal municipalities).",
       "evidence_type": "Case study; Official rule; Official guidance",
@@ -925,12 +878,23 @@
         },
         {
           "doc": "SWM26",
-          "pages": "Rule 39(24) (~p.106), Rule 25(1)(iii) p.97",
-          "quotes": []
+          "pdf_page": 105,
+          "pages": "p.105, Rule 39(24)",
+          "quotes": [
+            "All Urban Local bodies shall involve communities in waste management and promotion of home composting"
+          ]
+        },
+        {
+          "doc": "SWM26",
+          "pdf_page": 97,
+          "pages": "p.97, Rule 25(1)(iii)",
+          "quotes": [
+            "promote home composting through incentives"
+          ]
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "partly_quoted"
     },
     {
       "id": "iec_027",
@@ -957,12 +921,15 @@
         },
         {
           "doc": "SWM26",
-          "pages": "p.97 Rule 25(1)(iii)",
-          "quotes": []
+          "pdf_page": 97,
+          "pages": "p.97, Rule 25(1)(iii)",
+          "quotes": [
+            "promote home composting through incentives"
+          ]
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "partly_quoted"
     },
     {
       "id": "iec_028",
@@ -975,7 +942,7 @@
         "why compost if municipality collects"
       ],
       "answer": {
-        "en": "Composting at source reduces what has to be transported and processed, and produces useful manure. Alappuzha reports about 9,000 households making their own fertiliser, Taliparamba about 9,500 households composting at home. NITI Aayog recommends wet waste be composted in situ by households, communities and institutions where possible."
+        "en": "Composting at source reduces what has to be transported and processed, and produces useful manure. Households, communities and institutions should compost wet waste where it is made whenever possible. In Alappuzha, about 9,000 households make their own fertiliser."
       },
       "citizen_action": {
         "en": "Compost if you have space; otherwise hand wet waste separately to the collector."
@@ -995,8 +962,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_029",
@@ -1010,10 +977,10 @@
         "housing society wet waste rule"
       ],
       "answer": {
-        "en": "If it is a bulk waste generator, yes. Under the SWM Rules, 2026, gated communities and institutions over 5,000 sq m, RWAs, markets, hotels and restaurants must ensure source segregation within one year of notification. Bulk waste generators must register on the central online portal and process wet or horticulture waste in a decentralised way, such as composting or biomethanation; new bulk generators must set up their own wet waste processing facility."
+        "en": "If it is a bulk waste generator, yes. Housing societies and institutions above the notified daily waste threshold must segregate at source, register on the central online portal and process wet and garden waste on-site, for example by composting."
       },
       "citizen_action": {
-        "en": "Check whether your society is a bulk generator, register on the portal and set up on-site composting."
+        "en": "Ask your municipality whether your society is a bulk waste generator; if it is, register on the portal and set up on-site composting."
       },
       "example": "Bhopal: 80 RWAs and 102 public gardens manage waste on-site.",
       "evidence_type": "Official rule; Case study",
@@ -1021,8 +988,21 @@
       "sources": [
         {
           "doc": "SWM26",
-          "pages": "p.84 Rule 5(2), p.84-85 Rule 6(a),(c),(d)",
-          "quotes": []
+          "pdf_page": 84,
+          "pages": "p.84, Rules 5(2), 6(a)",
+          "quotes": [
+            "All gated communities and institutions with more than 5,000 sq.m. area and all resident welfare associations, market associations, hotels, restaurants, shall, within one year from the date of notification of these rules in the Official Gazette and in partnership with the local body, ensure segregation of waste at source",
+            "register themselves with the concerned local body through the centralised online portal"
+          ]
+        },
+        {
+          "doc": "SWM26",
+          "pdf_page": 85,
+          "pages": "p.85, Rule 6(c), 6(d)",
+          "quotes": [
+            "make necessary arrangements to collect and process wet waste or horticulture waste if applicable, generated by them, in a decentralised manner through composting or biomethanation or any other approved technology",
+            "set up and operate wet waste processing facility of adequate capacity, including for horticulture waste to ensure processing of complete wet waste generated by them, in case of all new bulk waste generators"
+          ]
         },
         {
           "doc": "WWC",
@@ -1030,8 +1010,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "partly_quoted"
     },
     {
       "id": "iec_030",
@@ -1044,7 +1024,7 @@
         "can a school make compost"
       ],
       "answer": {
-        "en": "Yes. UN-Habitat suggests composting areas in schools and asks 'Why don't you start composting in your garden or at school?'. Taliparamba involved around 15 schools in its Thelima project."
+        "en": "Yes. Schools can set up a composting area in the garden, managed by students. Taliparamba involved around 15 schools in its Thelima project."
       },
       "citizen_action": {
         "en": "Start a school compost corner managed by students."
@@ -1064,8 +1044,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_031",
@@ -1079,7 +1059,7 @@
         "chips ka packet recycle hota hai"
       ],
       "answer": {
-        "en": "Some can, many are hard to recycle. NITI Aayog notes that plastic-lined packaging is hard to separate. Multi-layered wrappers (chips packets, foil pouches) have low recycling value. Cities handle them in other ways: Jamshedpur promoted eco-bricks (PET bottles filled with multi-layered plastic), Dhenkanal made non-recyclable plastic into paver blocks, and Kumbakonam sent plastic to cement factories as fuel. Put clean wrappers in dry waste so they can be routed correctly."
+        "en": "Some can, but many are hard to recycle. Plastic-lined packaging is hard to separate, and multi-layered wrappers (chips packets, foil pouches) have low recycling value. Put clean, dry wrappers in the blue dry-waste bin so they can be sent for energy recovery, and buy less heavily packaged products."
       },
       "citizen_action": {
         "en": "Keep wrappers clean and dry, put them in dry waste, and reduce buying heavily packaged products."
@@ -1099,8 +1079,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_032",
@@ -1115,7 +1095,7 @@
         "প্লাস্টিক কম ব্যবহার"
       ],
       "answer": {
-        "en": "Refuse single-use items such as plastic cutlery, plates and straws, carry your own bag and bottle, and choose reusable alternatives. Reducing single-use plastic is one of the key behaviours in MoHUA's national framework. Bhopal ran a 'Carry Your Own Bottle' campaign, and Panaji promoted cloth bags and steel plates."
+        "en": "Refuse single-use items such as plastic cutlery, plates and straws, carry your own bag and bottle, and choose reusable alternatives. Bhopal ran a 'Carry Your Own Bottle' campaign, and Panaji promoted cloth bags and steel plates."
       },
       "citizen_action": {
         "en": "Carry a bag, bottle and box; say no to straws and disposable cutlery."
@@ -1140,8 +1120,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_033",
@@ -1154,7 +1134,7 @@
         "is non-woven bag plastic"
       ],
       "answer": {
-        "en": "No. NITI Aayog found that people often mistake non-woven bags for cloth bags. Non-woven bags are usually made of plastic (polypropylene). Choose genuine cloth or jute bags you can reuse many times."
+        "en": "No. People often mistake non-woven bags for cloth bags, but they are usually made of plastic (polypropylene). Choose genuine cloth or jute bags you can reuse many times."
       },
       "citizen_action": {
         "en": "Use cotton or jute bags and reuse them."
@@ -1169,8 +1149,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_034",
@@ -1199,8 +1179,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_035",
@@ -1226,8 +1206,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_036",
@@ -1240,7 +1220,7 @@
         "shop plastic bag alternatives"
       ],
       "answer": {
-        "en": "Shops can stop giving thin bags, encourage customers to bring bags, and keep two bins for customers. In Bobbili, shops were given two bins and shop owners were made responsible for their customers' disposal. NITI Aayog suggests using billing queues in malls, supermarkets and retail stores to deliver awareness messages."
+        "en": "Shops can stop giving thin bags, encourage customers to bring their own bags, and keep two bins for customers. In Bobbili, shops were given two bins and shop owners were made responsible for their customers' waste."
       },
       "citizen_action": {
         "en": "Keep two bins, prompt customers, avoid thin bags."
@@ -1260,8 +1240,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_037",
@@ -1276,10 +1256,11 @@
         "পুরোনো ব্যাটারি কোথায় ফেলব"
       ],
       "answer": {
-        "en": "Do not put batteries in wet or dry waste. Store them separately and hand them over through your local body's special care / hazardous collection, a deposition centre, or an authorised collector. NITI Aayog recommends clear warnings on household hazardous waste such as batteries. UN-Habitat advises storing batteries, bulbs and e-waste separately. Note: the SWM Rules, 2026 exclude battery waste and e-waste from their scope because they are covered by separate rules, so check your ULB's instructions."
+        "en": "Do not put used batteries in wet or dry waste. Keep them in a dry, closed box and put them in the red bin, handed over separately to the waste collector or at your municipality's collection centre."
       },
+      "answer_note": "Corrected against the SWM Rules, 2026 (2026-12-09); the dataset's answer contradicted Rule 3(1)(zx).",
       "citizen_action": {
-        "en": "Store used batteries in a closed box and give them to the designated collection point."
+        "en": "Store used batteries in a closed box and hand them over separately."
       },
       "waste_category": "domestic_hazardous",
       "example": "AA cells, remote batteries, button cells, mobile phone batteries.",
@@ -1298,12 +1279,31 @@
         },
         {
           "doc": "SWM26",
-          "pages": "Hindi text p.2 Rule 2",
-          "quotes": []
+          "pdf_page": 79,
+          "pages": "p.79, Rule 2",
+          "quotes": [
+            "The rule does not cover industrial waste, hazardous waste, hazardous chemicals, bio medical waste, e-waste, battery waste and radio-active waste"
+          ]
+        },
+        {
+          "doc": "SWM26",
+          "pdf_page": 82,
+          "pages": "p.82, Rule 3(1)(zx)",
+          "quotes": [
+            "broken mercury thermometers, waste batteries, used or waste needles and syringes and contaminated gauge, or any other waste notified by Central Pollution Control Board from time to time, generated at the household level"
+          ]
+        },
+        {
+          "doc": "SWM26",
+          "pdf_page": 108,
+          "pages": "p.108, Rule 39(48)",
+          "quotes": [
+            "services for collection of solid waste particularly the special care waste along with setting up of deposition centres"
+          ]
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "partly_quoted"
     },
     {
       "id": "iec_038",
@@ -1319,29 +1319,22 @@
         "পুরোনো মোবাইল কোথায় দেব"
       ],
       "answer": {
-        "en": "Keep e-waste separate from household waste. The SWM Rules, 2026 exclude e-waste from their scope (it falls under separate rules) but allow material recovery facilities to act as deposition centres for e-waste under those rules. Bhopal ran an 'E-Waste Clinic' campaign to collect it. Hand e-waste to an authorised collector, take-back scheme or your ULB's e-waste collection."
+        "en": "Old phones, chargers, cables, earphones, computers and small appliances are e-waste. Keep them separate from wet and dry waste and put them in the Red bin, or hand them to an authorised e-waste collector. Never break devices open or burn cables to recover metal."
       },
-      "citizen_action": {
-        "en": "Give e-waste to an authorised collector or ULB collection drive; never burn wires."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "waste_category": "e_waste",
       "example": "Old phones, chargers, earphones, keyboards, wires.",
       "evidence_type": "Official rule; Case study",
       "dataset_verification": "Requires review - check local authorised e-waste channels",
       "sources": [
         {
-          "doc": "SWM26",
-          "pages": "Hindi text p.2 Rule 2",
-          "quotes": []
-        },
-        {
-          "doc": "WWC",
-          "pages": "p.88 Rule 9(7)(ii); p.83, 88 (Bhopal)",
+          "doc": "GUIDANCE",
+          "pages": "section 3, section 5",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_039",
@@ -1355,29 +1348,22 @@
         "cfl bulb kahan phenke"
       ],
       "answer": {
-        "en": "CFLs and bulbs are listed as special care waste in the SWM Rules, 2026. Do not break them or mix them with other waste; keep them in their box or wrapped, and hand them to special care waste collection or a deposition centre."
+        "en": "Keep CFL bulbs and tube lights unbroken in their original cardboard sleeve or wrapped in newspaper, and hand them over separately with Red-bin hazardous waste, so no mercury escapes."
       },
-      "citizen_action": {
-        "en": "Wrap, label and hand over as special care waste."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "waste_category": "domestic_hazardous",
       "example": "Fused CFL, tube light, broken bulb.",
       "evidence_type": "Official rule",
       "dataset_verification": "Verified",
       "sources": [
         {
-          "doc": "SWM26",
-          "pages": "p.83 Rule 2(zx)",
-          "quotes": []
-        },
-        {
-          "doc": "NITI_BC",
-          "pages": "p.33 (broken glass)",
+          "doc": "GUIDANCE",
+          "pages": "section 5",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_040",
@@ -1392,10 +1378,11 @@
         "মেয়াদ উত্তীর্ণ ওষুধ কোথায় ফেলব"
       ],
       "answer": {
-        "en": "Keep expired medicines separate from wet and dry waste. NITI Aayog groups hazardous and medical household waste together for clear warnings. A summary of the Hindi text of the SWM Rules, 2026 lists expired medicines under special care waste, but the English definition reviewed lists only paint, pesticide containers and CFLs. Hand them over through special care waste collection or ask your local body/pharmacy."
+        "en": "Keep expired medicines in their original strips or bottles, separate from wet and dry waste, and put them in the red bin, handed over separately to the waste collector or at your municipality's collection centre."
       },
+      "answer_note": "Corrected against the SWM Rules, 2026 (2026-12-09); the dataset's answer contradicted Rule 3(1)(zx).",
       "citizen_action": {
-        "en": "Store separately and hand over as special care waste or as your ULB directs."
+        "en": "Store them separately and hand them over with red-bin waste."
       },
       "waste_category": "domestic_hazardous",
       "example": "Expired tablets, syrups, ointments.",
@@ -1409,12 +1396,23 @@
         },
         {
           "doc": "SWM26",
-          "pages": "Hindi text p.6 Rule 3",
-          "quotes": []
+          "pdf_page": 82,
+          "pages": "p.82, Rule 3(1)(zx)",
+          "quotes": [
+            "“special care waste” means and includes discarded paint drums, pesticide cans or containers or bottles, compact fluorescent lamp or bulbs, tube lights, expired medicines"
+          ]
+        },
+        {
+          "doc": "SWM26",
+          "pdf_page": 108,
+          "pages": "p.108, Rule 39(48)",
+          "quotes": [
+            "services for collection of solid waste particularly the special care waste along with setting up of deposition centres"
+          ]
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "partly_quoted"
     },
     {
       "id": "iec_041",
@@ -1426,31 +1424,26 @@
         "can i burn garbage",
         "is burning leaves allowed",
         "kachra jalana mana hai",
-        "আবর্জনা পোড়ানো যায়"
+        "আবর্জনা পোড়ানো যায়",
+        "Can I burn garbage or leaves?",
+        "is it allowed to burn waste"
       ],
       "answer": {
-        "en": "No. The SWM Rules, 2026 say waste generators must not throw, burn or bury solid waste on streets, open public spaces, or in drains or water bodies. Burning creates smoke and pollution; several case cities (Vengurla, Ambikapur, Keonjhar) faced open burning before improving collection. Compost leaves or hand them over."
+        "en": "No. Open burning of leaves or trash is illegal, causes severe air pollution, and attracts municipal fines."
       },
-      "citizen_action": {
-        "en": "Compost dry leaves or give them for horticulture waste collection; report burning to your ULB."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "example": "Burning garden leaves, plastic or garbage heaps.",
       "evidence_type": "Official rule; Case study",
       "dataset_verification": "Verified",
       "sources": [
         {
-          "doc": "SWM26",
-          "pages": "p.84 Rule 5(1)(f)",
-          "quotes": []
-        },
-        {
-          "doc": "WWC",
-          "pages": "p.69, 166, 200",
+          "doc": "GUIDANCE",
+          "pages": "section 7",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_042",
@@ -1464,7 +1457,7 @@
         "sadak pe kachra phenkna mana hai"
       ],
       "answer": {
-        "en": "Yes. Generators must not throw, burn or bury waste on streets or open public spaces, or dispose of it in drains or water bodies (Rule 5(1)(f), SWM Rules 2026). Local bodies must also set criteria for spot fines and notify fine provisions in their bye-laws."
+        "en": "Throwing, burning or burying waste on streets or open public spaces, or dumping it in drains or water bodies, is prohibited, and it attracts spot fines under municipal bye-laws."
       },
       "citizen_action": {
         "en": "Carry litter until you find a bin; use the correct stream."
@@ -1475,12 +1468,24 @@
       "sources": [
         {
           "doc": "SWM26",
-          "pages": "p.84 Rule 5(1)(f); Rule 39(7), 39(31), 39(37) (~p.104-107)",
-          "quotes": []
+          "pdf_page": 84,
+          "pages": "p.84, Rule 5(1)(f)",
+          "quotes": [
+            "not throw, burn or bury the solid waste generated by them, on streets, open public spaces outside his premises or dispose in the drain or water bodies"
+          ]
+        },
+        {
+          "doc": "SWM26",
+          "pdf_page": 106,
+          "pages": "p.106, Rules 39(31), 39(37)",
+          "quotes": [
+            "Urban Local bodies shall prescribe criteria for levying of spot fine for violation of provisions of these rules",
+            "Local bodies shall also notify suitable fine provisions in the by-laws."
+          ]
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "quoted"
     },
     {
       "id": "iec_043",
@@ -1492,31 +1497,26 @@
         "fine for littering",
         "penalty for not segregating",
         "kachra phenkne pe jurmana",
-        "নোংরা ফেলার জরিমানা"
+        "নোংরা ফেলার জরিমানা",
+        "Can I be fined for not segregating?",
+        "is there a fine for not segregating waste"
       ],
       "answer": {
-        "en": "Yes, depending on your local body's bye-laws. The SWM Rules, 2026 require local bodies to prescribe criteria for spot fines and notify fine provisions in bye-laws. Cities have used fines: Chandrapur Rs 200-2,000, Gangtok Rs 500 per household and Rs 2,000-5,000 for commercial establishments, Bobbili Rs 100 for unclean premises. Amounts vary by city."
+        "en": "Littering, burning waste and failing to segregate at source attract spot fines and penalties under municipal solid waste bye-laws. The amounts are set in your municipality's bye-laws."
       },
-      "citizen_action": {
-        "en": "Know your city's bye-laws; segregate and avoid littering."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "example": "Fines for littering, non-segregation, or using banned plastic.",
       "evidence_type": "Official rule; Case study",
       "dataset_verification": "Requires review - fine amounts are city-specific",
       "sources": [
         {
-          "doc": "SWM26",
-          "pages": "Rule 39(31), 39(37) (~p.106-107)",
-          "quotes": []
-        },
-        {
-          "doc": "WWC",
-          "pages": "p.174-179, 124-127, 56",
+          "doc": "GUIDANCE",
+          "pages": "section 7",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_044",
@@ -1542,8 +1542,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_045",
@@ -1554,31 +1554,25 @@
         "Is it ok to throw waste into drains or nallahs?",
         "can i throw garbage in drain",
         "throwing waste in nala",
-        "nale me kachra daal sakte hain"
+        "nale me kachra daal sakte hain",
+        "Can I throw waste in a drain or nallah?"
       ],
       "answer": {
-        "en": "No. The SWM Rules, 2026 prohibit disposing of waste in drains or water bodies. Gangtok's plastic-blocked drains contributed to landslides in the 1990s; Alappuzha's waste clogged canals; Surat had waste dumped in drains before its 1994 plague outbreak."
+        "en": "No. Dumping waste in drains, canals or water bodies is strictly prohibited: it causes waterlogging and breeds disease-carrying mosquitoes."
       },
-      "citizen_action": {
-        "en": "Never put waste in drains; report blocked drains to your ULB."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "example": "Plastic bags, pads and food waste thrown in drains.",
       "evidence_type": "Official rule; Case study",
       "dataset_verification": "Verified",
       "sources": [
         {
-          "doc": "SWM26",
-          "pages": "p.84 Rule 5(1)(f)",
-          "quotes": []
-        },
-        {
-          "doc": "WWC",
-          "pages": "p.124, 32, 108",
+          "doc": "GUIDANCE",
+          "pages": "section 7",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_046",
@@ -1609,8 +1603,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_047",
@@ -1641,8 +1635,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_048",
@@ -1653,37 +1647,42 @@
         "Do I need to inform the municipality before a big event or function?",
         "do i need permission for a wedding event waste",
         "inform municipality before function",
-        "big event waste rules"
+        "big event waste rules",
+        "Do I need to inform the municipality before a big event?",
+        "event of more than 100 people waste"
       ],
       "answer": {
-        "en": "Under the SWM Rules, 2026, organising an event of more than 100 persons at an unlicensed place requires informing the local body at least three working days in advance, and waste must be segregated at source at the event."
+        "en": "Yes. Events of more than 100 people at unlicensed venues must notify the municipality at least three working days in advance and provide separate wet and dry bins."
       },
-      "citizen_action": {
-        "en": "Notify the ULB 3 working days ahead and arrange segregated bins at the venue."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "example": "Weddings, religious gatherings, community functions in open grounds.",
       "evidence_type": "Official rule",
       "dataset_verification": "Verified",
       "sources": [
         {
-          "doc": "SWM26",
-          "pages": "p.84 Rule 5(1)(j) (Hindi p.9 Rule 5(1)(ña))",
+          "doc": "GUIDANCE",
+          "pages": "section 6.1",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_049",
       "record_id": "IEC-049",
       "topic": "littering",
-      "audience": "official",
+      "audience": "citizen",
       "questions": [
-        "How are large gatherings kept clean?"
+        "How are large gatherings kept clean?",
+        "how to maintain cleanliness during large gatherings",
+        "how to keep a big event clean",
+        "keeping a festival or mela clean",
+        "cleanliness at a puja pandal or wedding",
+        "bhid me safai kaise rakhein"
       ],
       "answer": {
-        "en": "NITI Aayog cites the Prayagraj Kumbh 2019: 20,000 dustbins, 120 tipper vehicles and 40 compactors were deployed, and 10,000 tonnes of waste were removed over 50 days. Adequate bins and regular collection make correct disposal easy for visitors."
+        "en": "Big gatherings stay clean when there are enough bins and regular collection: at the Prayagraj Kumbh in 2019, 20,000 dustbins, 120 tipper vehicles and 40 compactors removed 10,000 tonnes of waste over 50 days."
       },
       "citizen_action": {
         "en": "Use the bins provided; carry reusable plates and bottles to events."
@@ -1698,8 +1697,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_050",
@@ -1713,7 +1712,7 @@
         "kachrawale ko kachra kaise dein"
       ],
       "answer": {
-        "en": "All urban local bodies must arrange door-to-door collection of segregated solid waste (SWM Rules 2026, Rule 39(4)). Hand over each stream separately, sanitary waste wrapped, at the collection time. In Indore a resource person accompanies each vehicle to guide residents, and Vengurla ran two collection rounds a day."
+        "en": "Your municipality collects segregated waste door to door. Hand over each stream separately at the collection time, with sanitary waste wrapped, and red and yellow waste kept apart."
       },
       "citizen_action": {
         "en": "Be ready at collection time and hand over streams separately."
@@ -1724,8 +1723,11 @@
       "sources": [
         {
           "doc": "SWM26",
-          "pages": "Rule 39(4) (~p.104)",
-          "quotes": []
+          "pdf_page": 104,
+          "pages": "p.104, Rule 39(4)",
+          "quotes": [
+            "All Urban Local bodies shall arrange for door to door collection of segregated solid waste composed of wet waste, dry waste, sanitary waste and special care waste"
+          ]
         },
         {
           "doc": "WWC",
@@ -1733,8 +1735,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "partly_quoted"
     },
     {
       "id": "iec_051",
@@ -1748,10 +1750,10 @@
         "kachra uthane ka paisa"
       ],
       "answer": {
-        "en": "Yes. Under the SWM Rules, 2026, waste generators must pay the user fee set in local body bye-laws, and local bodies may collect monthly user charges. Reliable service increases willingness to pay: the World Bank cases from Pune (SWaCH) and Tonga show fee recovery rose to about 100% and about 85% respectively when collection was regular."
+        "en": "Waste generators must pay the user fee set in the municipality's bye-laws; the amount is set by your municipality. Regular, reliable collection is what the fee pays for."
       },
       "citizen_action": {
-        "en": "Pay the user fee as notified by your ULB."
+        "en": "Pay the user fee as notified by your municipality."
       },
       "example": "Monthly user fee to waste collector or ULB; Taliparamba Rs 50 per household.",
       "evidence_type": "Official rule; Case study",
@@ -1759,8 +1761,19 @@
       "sources": [
         {
           "doc": "SWM26",
-          "pages": "p.84 Rule 5(1)(h)",
-          "quotes": []
+          "pdf_page": 84,
+          "pages": "p.84, Rule 5(1)(h)",
+          "quotes": [
+            "pay such user fee for solid waste management, as specified in the bye-laws of the local bodies"
+          ]
+        },
+        {
+          "doc": "SWM26",
+          "pdf_page": 106,
+          "pages": "p.106, Rule 39(32)(i)",
+          "quotes": [
+            "pay monthly user fee or charges to waste collectors or local bodies or any other person authorised by the local body"
+          ]
         },
         {
           "doc": "WWC",
@@ -1773,8 +1786,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "partly_quoted"
     },
     {
       "id": "iec_052",
@@ -1788,7 +1801,7 @@
         "safaimitra ka samman"
       ],
       "answer": {
-        "en": "Waste pickers recover recyclables and earn their livelihood from it; the SWM Rules, 2026 define them and require local bodies to integrate them into the system and maintain a ward-wise database. MoHUA's framework promotes their dignity and safety with messages such as 'SafaiMitra - Hamare Mitra!'. Segregating and wrapping sanitary waste protects their health."
+        "en": "Waste pickers and sanitation workers (SafaiMitras) recover recyclables and earn their livelihood from them, and municipalities must include them in the waste system. Segregating your waste and wrapping sanitary waste protects their health and safety."
       },
       "citizen_action": {
         "en": "Greet collectors, segregate properly and never hand over sharp or hazardous items mixed in."
@@ -1799,8 +1812,20 @@
       "sources": [
         {
           "doc": "SWM26",
-          "pages": "p.83 Rule 2(zzj), Rule 39(53)-(54) (~p.109)",
-          "quotes": []
+          "pdf_page": 83,
+          "pages": "p.83, Rule 3(1)(zzj)",
+          "quotes": [
+            "“waste picker” means a person or groups of persons informally engaged in collection and recovery of reusable and recyclable solid waste"
+          ]
+        },
+        {
+          "doc": "SWM26",
+          "pdf_page": 108,
+          "pages": "p.108, Rules 39(53), 39(54)",
+          "quotes": [
+            "Urban Local Bodies shall prepare ward wise database",
+            "Local bodies shall integrate waste pickers or informal waste collectors"
+          ]
         },
         {
           "doc": "NBCC",
@@ -1813,8 +1838,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "partly_quoted"
     },
     {
       "id": "iec_053",
@@ -1826,31 +1851,26 @@
         "garbage collector not coming",
         "what if waste collector does not come",
         "kachrawala nahi aaya",
-        "ময়লা নিতে আসেনি"
+        "ময়লা নিতে আসেনি",
+        "What if the garbage collector does not come?",
+        "collector skipped my house"
       ],
       "answer": {
-        "en": "Use your city's complaint channel. MoHUA promotes the Swachhata App for grievance redressal. Vengurla ran a toll-free complaint number and complaints were usually resolved within hours. Kakinada's complaints fell from 591 to 17 after it improved monitoring."
+        "en": "If the collector skips collection or mixes your segregated waste, lodge a complaint on the Citizen App rather than dumping waste outside."
       },
-      "citizen_action": {
-        "en": "Register complaints through the app or helpline rather than dumping waste."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "example": "Swachhata App; city helpline; ward office.",
       "evidence_type": "Official guidance; Case study",
       "dataset_verification": "Verified",
       "sources": [
         {
-          "doc": "NBCC",
-          "pages": "p.18-19, 23",
-          "quotes": []
-        },
-        {
-          "doc": "WWC",
-          "pages": "p.73 (Vengurla), p.194-199 (Kakinada)",
+          "doc": "GUIDANCE",
+          "pages": "section 6.1",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_054",
@@ -1886,8 +1906,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_055",
@@ -1900,7 +1920,7 @@
         "rwa waste reduction ideas"
       ],
       "answer": {
-        "en": "Societies can: hold meetings to agree on segregation, appoint volunteers or Swachhata Champions, set up on-site composting, run a reuse/sharing corner, and track progress. MoHUA recommends regular ULB meetings with RWAs and recognising champions; Surat paid societies under its Anudan scheme (60-65 paise per sq m, minimum Rs 1,200/month) with over 600 societies benefiting; Indore awarded zero-waste tags to colonies."
+        "en": "Societies can hold meetings to agree on segregation, appoint volunteers or Swachhata Champions, set up on-site composting, run a reuse or sharing corner, and track progress. Indore awarded zero-waste tags to colonies that did this."
       },
       "citizen_action": {
         "en": "Form a green committee, set up composting and share progress with residents."
@@ -1920,8 +1940,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_056",
@@ -1962,8 +1982,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_057",
@@ -1977,10 +1997,10 @@
         "safai abhiyan me kaise judein"
       ],
       "answer": {
-        "en": "Many campaigns rely on volunteers: Vengurla's Swachhata Doots trained residents door-to-door; Panaji's student volunteers demonstrated segregation; Pakistan's Clean Green Champions logged activities online. MoHUA asks ULBs to engage citizen volunteers in every ward. Contact your ULB or ward office to join."
+        "en": "Many cities rely on volunteers: Vengurla's Swachhata Doots trained residents door to door, and Panaji's student volunteers demonstrated segregation. Contact your municipality or ward office to join."
       },
       "citizen_action": {
-        "en": "Register with your ULB or a local NGO as a volunteer."
+        "en": "Register with your municipality or a local NGO as a volunteer."
       },
       "example": "Door-to-door awareness, clean-up drives, school sessions.",
       "evidence_type": "Case study; Official guidance",
@@ -2002,8 +2022,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_058",
@@ -2029,8 +2049,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_059",
@@ -2066,8 +2086,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_060",
@@ -2080,7 +2100,7 @@
         "vegetable market waste management"
       ],
       "answer": {
-        "en": "Markets are bulk waste generators under the SWM Rules, 2026 and must segregate at source. MoHUA treats market associations as partners. Mysuru's vegetable vendors compost in drums with coco peat; Indore awarded zero-waste tags to markets."
+        "en": "Markets are bulk waste generators and must segregate at source. Vendors can compost organic waste on-site: Mysuru's vegetable vendors compost in drums with coco peat."
       },
       "citizen_action": {
         "en": "Vendors segregate and compost organic waste on-site."
@@ -2091,8 +2111,11 @@
       "sources": [
         {
           "doc": "SWM26",
-          "pages": "p.84 Rule 5(2)",
-          "quotes": []
+          "pdf_page": 84,
+          "pages": "p.84, Rule 5(2)",
+          "quotes": [
+            "all resident welfare associations, market associations, hotels, restaurants, shall, within one year from the date of notification of these rules in the Official Gazette and in partnership with the local body, ensure segregation of waste at source"
+          ]
         },
         {
           "doc": "NBCC",
@@ -2105,8 +2128,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "partly_quoted"
     },
     {
       "id": "iec_061",
@@ -2120,7 +2143,7 @@
         "hotel waste rules"
       ],
       "answer": {
-        "en": "They are bulk waste generators. They must segregate at source, register on the central online portal, arrange collection of dry, sanitary and special care waste, and process wet and horticulture waste through composting, biomethanation or another approved method (SWM Rules 2026, Rules 5(2) and 6). NITI Aayog suggests code-of-conduct guidance for bulk generators."
+        "en": "They are bulk waste generators. They must segregate at source, register on the central online portal, arrange collection of dry, sanitary and hazardous waste, and process wet and garden waste on-site through composting, biomethanation or another approved method."
       },
       "citizen_action": {
         "en": "Register, segregate and process wet waste on-site."
@@ -2131,8 +2154,21 @@
       "sources": [
         {
           "doc": "SWM26",
-          "pages": "p.84-85 Rules 5(2), 6(a)-(d)",
-          "quotes": []
+          "pdf_page": 84,
+          "pages": "p.84, Rules 5(2), 6(a)",
+          "quotes": [
+            "market associations, hotels, restaurants",
+            "register themselves with the concerned local body through the centralised online portal"
+          ]
+        },
+        {
+          "doc": "SWM26",
+          "pdf_page": 85,
+          "pages": "p.85, Rule 6(b), 6(c)",
+          "quotes": [
+            "make necessary arrangements for collecting and handing over of dry waste, sanitary waste, special care waste, to the local body or agency authorised by it",
+            "make necessary arrangements to collect and process wet waste or horticulture waste if applicable, generated by them, in a decentralised manner through composting or biomethanation or any other approved technology"
+          ]
         },
         {
           "doc": "NITI_BC",
@@ -2140,8 +2176,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "partly_quoted"
     },
     {
       "id": "iec_062",
@@ -2154,7 +2190,7 @@
         "how can children help keep area clean"
       ],
       "answer": {
-        "en": "Children can segregate at home, remind family members, avoid littering, join school competitions and clean-ups, and make eco-bricks or recycled art. UN-Habitat notes children often influence their parents; in Patan, Nepal children 'woke up' parents about sanitary behaviour, and in Kakinada students carried messages home to slum households."
+        "en": "Children can segregate at home, remind family members, avoid littering, join school competitions and clean-ups, and make eco-bricks or recycled art. Children often influence their parents: in Kakinada, students carried the message home to their families."
       },
       "citizen_action": {
         "en": "Be the family's segregation champion and join school green clubs."
@@ -2174,8 +2210,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_063",
@@ -2211,8 +2247,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_064",
@@ -2240,8 +2276,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_065",
@@ -2279,8 +2315,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_066",
@@ -2316,8 +2352,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_067",
@@ -2348,8 +2384,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_068",
@@ -2380,8 +2416,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_069",
@@ -2412,8 +2448,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_070",
@@ -2444,8 +2480,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_071",
@@ -2476,8 +2512,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_072",
@@ -2513,8 +2549,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_073",
@@ -2550,8 +2586,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_074",
@@ -2582,8 +2618,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_075",
@@ -2619,8 +2655,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_076",
@@ -2646,8 +2682,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_077",
@@ -2683,14 +2719,14 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_078",
       "record_id": "IEC-078",
       "topic": "iec_methods",
-      "audience": "citizen",
+      "audience": "official",
       "questions": [
         "How are apps and social media used?",
         "is there an app for waste complaints",
@@ -2722,8 +2758,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_079",
@@ -2734,36 +2770,30 @@
         "The truck mixes everything anyway, so why should I segregate?",
         "truck mixes everything why segregate",
         "garbage van mixes waste anyway",
-        "gadi sab mila deti hai to alag kyun karein"
+        "gadi sab mila deti hai to alag kyun karein",
+        "The collection vehicle mixes everything anyway. Why should I bother?",
+        "the garbage vehicle mixes segregated waste",
+        "why segregate if the vehicle mixes it",
+        "the collector mixes my segregated waste",
+        "how to report a collector mixing waste",
+        "collector mixes wet and dry waste"
       ],
       "answer": {
-        "en": "Where collection is weak this does happen, and NITI Aayog recognises it discourages citizens. But segregated collection is now required: all urban local bodies must arrange door-to-door collection of segregated waste. If you see mixing, report it - and keep segregating, because cities like Indore and Alappuzha show 100% segregation and processing is achievable."
+        "en": "Collection vehicles have separate compartments or bags for segregated streams. If you see staff mixing segregated waste, report the vehicle number on the Citizen App, and continue segregating."
       },
-      "citizen_action": {
-        "en": "Keep segregating and report any mixing to the ULB."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "example": "Compartmentalised vehicles; separate days for streams.",
       "evidence_type": "Official rule; Case study",
       "dataset_verification": "Verified",
       "sources": [
         {
-          "doc": "NITI_BC",
-          "pages": "p.23",
-          "quotes": []
-        },
-        {
-          "doc": "SWM26",
-          "pages": "Rule 39(4) (~p.104)",
-          "quotes": []
-        },
-        {
-          "doc": "WWC",
-          "pages": "p.32-43",
+          "doc": "GUIDANCE",
+          "pages": "section 7",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_080",
@@ -2776,7 +2806,7 @@
         "why should citizens manage waste"
       ],
       "answer": {
-        "en": "No. Waste generators have legal duties under the SWM Rules, 2026: segregate into four streams, wrap sanitary waste, not litter or burn, and pay user fees. MoHUA's framework calls for 'Jan Andolan' - a people's movement - and says swachhata is everyone's business."
+        "en": "No. Everyone who generates waste has duties: segregate it into the four bins, wrap sanitary waste, never litter or burn waste, and pay the user fee. Keeping the city clean is everyone's business."
       },
       "citizen_action": {
         "en": "Do your part at home every day."
@@ -2787,8 +2817,14 @@
       "sources": [
         {
           "doc": "SWM26",
-          "pages": "p.84 Rule 5(1)",
-          "quotes": []
+          "pdf_page": 84,
+          "pages": "p.84, Rule 5(1)(b), (c), (f), (h)",
+          "quotes": [
+            "segregate and store the waste generated by them in four separate streams at source",
+            "wrap securely the used sanitary waste",
+            "not throw, burn or bury the solid waste generated by them",
+            "pay such user fee for solid waste management"
+          ]
         },
         {
           "doc": "NBCC",
@@ -2801,8 +2837,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "partly_quoted"
     },
     {
       "id": "iec_081",
@@ -2813,31 +2849,26 @@
         "If a bag says 'eco-friendly', can I throw it in wet waste?",
         "eco friendly bag in wet waste",
         "biodegradable bag which bin",
-        "compostable bag which bin"
+        "compostable bag which bin",
+        "Can I put eco-friendly bags in wet waste?",
+        "can compostable bags go in the green bin"
       ],
       "answer": {
-        "en": "Not unless your local body specifically says so. Wet waste is defined as organic waste such as kitchen, food and vegetable waste. Many 'eco' or non-woven bags are not cloth and may not break down in home compost. Put such bags in dry waste."
+        "en": "No. Most non-woven bags are polypropylene plastic, and certified bioplastics rarely break down in home composters. Put them in the Blue bin unless your municipality runs an industrial composting plant."
       },
-      "citizen_action": {
-        "en": "Put bags in dry waste unless your ULB says otherwise."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "example": "Non-woven 'eco' bags, plastic-like compostable labels.",
       "evidence_type": "Official rule; Research finding",
       "dataset_verification": "Requires review - local guidance on compostable plastics may differ",
       "sources": [
         {
-          "doc": "SWM26",
-          "pages": "p.83 Rule 2(zzl)",
-          "quotes": []
-        },
-        {
-          "doc": "NITI_BC",
-          "pages": "p.24",
+          "doc": "GUIDANCE",
+          "pages": "section 5",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_082",
@@ -2850,7 +2881,7 @@
         "one wrapper won't make a difference"
       ],
       "answer": {
-        "en": "Small amounts add up. UN-Habitat reminds us that uncollected waste ends up on our land and in our oceans, and some plastics take hundreds of years to decompose. Social norm research shows each person's visible behaviour influences others."
+        "en": "Small amounts add up. Uncollected waste ends up on our land, in drains and in rivers, and some plastics take hundreds of years to decompose. What each person does also shows others what is normal."
       },
       "citizen_action": {
         "en": "Carry small waste until you find the right bin."
@@ -2870,8 +2901,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_083",
@@ -2885,24 +2916,22 @@
         "bagan ka kachra"
       ],
       "answer": {
-        "en": "Garden waste is biodegradable. Compost it or hand it over separately as horticulture waste; do not burn it. Bulk generators must process horticulture waste on-site."
+        "en": "Small twigs and leaves go in the Green bin or a home compost pit. Keep large branches stacked neatly on your premises for municipal garden-waste pickup. Never burn them."
       },
-      "citizen_action": {
-        "en": "Compost leaves or bag them for horticulture collection."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "waste_category": "garden",
       "example": "Dry leaves, grass clippings, small branches.",
       "evidence_type": "Official rule",
       "dataset_verification": "Verified",
       "sources": [
         {
-          "doc": "SWM26",
-          "pages": "p.84 Rule 5(1)(f); p.84-85 Rule 6(c)",
+          "doc": "GUIDANCE",
+          "pages": "section 5",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_084",
@@ -2917,29 +2946,22 @@
         "পুজোর ফুল কোথায় ফেলব"
       ],
       "answer": {
-        "en": "Flowers and organic offerings are wet waste and can be composted. Keep plastic, foil and decorations out of them and put those in dry waste. Do not throw offerings into drains, rivers or water bodies, which the SWM Rules, 2026 prohibit."
+        "en": "Put flowers and leaves in the Green bin, and plastic bags, foil and synthetic thread in the Blue bin. Never dump offerings in rivers, ponds or drains."
       },
-      "citizen_action": {
-        "en": "Separate organic offerings for compost; plastic items in dry waste."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "waste_category": "wet",
       "example": "Flowers, garlands, leaves vs plastic decorations.",
       "evidence_type": "Official rule",
       "dataset_verification": "Requires review - practical example derived from definitions",
       "sources": [
         {
-          "doc": "SWM26",
-          "pages": "p.84 Rule 5(1)(f), p.83 Rule 2(zzl)",
-          "quotes": []
-        },
-        {
-          "doc": "NBCC",
-          "pages": "p.15",
+          "doc": "GUIDANCE",
+          "pages": "section 5",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_085",
@@ -2954,24 +2976,22 @@
         "ভাঙা কাচ কীভাবে ফেলব"
       ],
       "answer": {
-        "en": "NITI Aayog recommends clear warnings for broken glass along with other household hazards. Wrap broken glass in thick paper, label it, and hand it over separately so collectors are not injured."
+        "en": "Wrap it securely in thick layers of newspaper or put it in a cardboard box, label it 'Broken Glass / Sharp', and hand it over separately with dry waste."
       },
-      "citizen_action": {
-        "en": "Wrap, label 'glass', and hand over separately."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "waste_category": "dry_other",
       "example": "Broken tumbler, mirror pieces.",
       "evidence_type": "Official guidance",
       "dataset_verification": "Requires review - wrapping practice is suggested IEC advice",
       "sources": [
         {
-          "doc": "NITI_BC",
-          "pages": "p.33",
+          "doc": "GUIDANCE",
+          "pages": "section 5",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_086",
@@ -2983,27 +3003,26 @@
         "do diapers go in wet waste",
         "baby diaper disposal",
         "diaper kahan phenke",
-        "ডায়াপার কোথায় ফেলব"
+        "ডায়াপার কোথায় ফেলব",
+        "Do diapers go in the green bin because they contain human waste?"
       ],
       "answer": {
-        "en": "No. Used diapers are sanitary waste under the SWM Rules, 2026. Wrap them and put them in the sanitary waste bin, separate from wet and dry waste."
+        "en": "No. Diapers contain plastic and absorbent gels that do not compost. Empty solids into the toilet, wrap the diaper tightly in newspaper, and put it with wrapped sanitary waste."
       },
-      "citizen_action": {
-        "en": "Wrap diapers and hand them over as sanitary waste."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "waste_category": "sanitary",
       "example": "Baby and adult diapers.",
       "evidence_type": "Official rule",
       "dataset_verification": "Verified",
       "sources": [
         {
-          "doc": "SWM26",
-          "pages": "p.82 Rule 2(zp); p.84 Rule 5(1)(c)",
+          "doc": "GUIDANCE",
+          "pages": "section 7",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_087",
@@ -3018,29 +3037,22 @@
         "পুরোনো জামাকাপড় কী করব"
       ],
       "answer": {
-        "en": "Usable clothes should be reused or donated first; UN-Habitat's example is turning old jeans into a bag. Torn textiles that cannot be reused are dry waste (not wet, sanitary or special care)."
+        "en": "Donate clean, wearable clothes and usable shoes. Torn, unwearable cloth goes in the Blue dry-waste bin."
       },
-      "citizen_action": {
-        "en": "Reuse or donate; put unusable textiles in dry waste."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "waste_category": "dry_other",
       "example": "Donating clothes; making rags or bags.",
       "evidence_type": "Official guidance; Official rule",
       "dataset_verification": "Verified",
       "sources": [
         {
-          "doc": "UNH",
-          "pages": "message 6",
-          "quotes": []
-        },
-        {
-          "doc": "SWM26",
-          "pages": "p.81 Rule 2(s)",
+          "doc": "GUIDANCE",
+          "pages": "section 5",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_088",
@@ -3071,8 +3083,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_089",
@@ -3085,7 +3097,7 @@
         "health effects of waste"
       ],
       "answer": {
-        "en": "Poor waste handling breeds mosquitoes and flies and pollutes water. Alappuzha's dumped waste spread mosquitoes linked to dengue and chikungunya; Ambikapur reports acute diarrhoea cases fell from 156 (2015) to 77 (2020) after improvement; UN-Habitat cites radio campaigns in Juba and Yobe State associated with less random dumping and fewer diarrhoea, cholera and typhoid cases. NITI Aayog recommends linking messages to health impacts."
+        "en": "Poor waste handling breeds mosquitoes and flies and pollutes water. In Alappuzha, dumped waste spread mosquitoes linked to dengue and chikungunya; in Ambikapur, diarrhoea cases fell by half after waste management improved."
       },
       "citizen_action": {
         "en": "Segregate, don't dump, and keep surroundings clean."
@@ -3110,8 +3122,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_090",
@@ -3137,8 +3149,8 @@
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "draft",
+      "verification": "page_reference"
     },
     {
       "id": "iec_091",
@@ -3148,31 +3160,25 @@
       "questions": [
         "Can I bury household waste in my backyard?",
         "can i bury garbage",
-        "bury waste in backyard"
+        "bury waste in backyard",
+        "Can I bury waste in my backyard?"
       ],
       "answer": {
-        "en": "Not as a way of getting rid of mixed waste - the SWM Rules, 2026 prohibit burying solid waste on streets or open public spaces. Burying only wet waste in a managed compost pit on your premises is different: that is home composting, which the rules ask authorities to promote."
+        "en": "Never bury mixed waste or plastic. You may bury only wet kitchen and garden waste in a covered home compost pit on your own property."
       },
-      "citizen_action": {
-        "en": "Compost only wet waste in a managed pit; never bury plastic or mixed waste."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "example": "Pit composting of kitchen waste (Vengurla) vs burying plastics (not allowed).",
       "evidence_type": "Official rule; Case study",
       "dataset_verification": "Requires review - the rule text refers to streets/public spaces; confirm local bye-laws on private premises",
       "sources": [
         {
-          "doc": "SWM26",
-          "pages": "p.84 Rule 5(1)(f), Rule 39(24)",
-          "quotes": []
-        },
-        {
-          "doc": "WWC",
-          "pages": "p.74",
+          "doc": "GUIDANCE",
+          "pages": "section 7",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     },
     {
       "id": "iec_092",
@@ -3185,28 +3191,21 @@
         "consequence of not segregating"
       ],
       "answer": {
-        "en": "Depending on your city: collectors may refuse mixed waste, you may receive notices or fines under local bye-laws, or face higher charges. Karad raised water/electricity tariffs for repeat offenders; Alappuzha issued notices to 48,000 households. Most cities start with awareness and retraining before penalties."
+        "en": "Collectors are instructed not to accept unsegregated waste, and failing to segregate at source attracts spot fines and penalties under municipal solid waste bye-laws. Separate your waste into the correct categories and hand it over on the next round."
       },
-      "citizen_action": {
-        "en": "Segregate - ask for help if you are unsure."
-      },
+      "answer_note": "From the department's approved chatbot guidance.",
       "example": "Karad: five-day retraining, then higher tariffs for repeat offenders.",
       "evidence_type": "Case study; Official rule",
       "dataset_verification": "Requires review - penalties are city-specific",
       "sources": [
         {
-          "doc": "WWC",
-          "pages": "p.150-155, 32-37",
-          "quotes": []
-        },
-        {
-          "doc": "SWM26",
-          "pages": "Rule 39(31),(37)",
+          "doc": "GUIDANCE",
+          "pages": "section 7",
           "quotes": []
         }
       ],
-      "verification": "page_reference",
-      "status": "draft"
+      "status": "approved",
+      "verification": "page_reference"
     }
   ]
 }

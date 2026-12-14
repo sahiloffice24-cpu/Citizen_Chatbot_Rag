@@ -26,7 +26,10 @@ PAGE_PATH = Path(__file__).resolve().parent / "static" / "index.html"
 
 # Complaint photos: the API document's sample was about 600 KB; allow up to 5 MB.
 MAX_PHOTO_BYTES = 5 * 1024 * 1024
-PHOTO_TYPES = {"image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"}
+# The Grievance API document gives imageFile as image/jpeg only (POST /api/Grievance/submit).
+PHOTO_TYPES = {"image/jpeg", "image/jpg", "image/pjpeg"}
+JPEG_START = b"\xff\xd8\xff"  # every JPEG file starts with these bytes
+JPEG_ONLY = "The photo must be a JPEG image. Please take the photo with your camera, or choose a JPEG photo."
 
 
 class ChatRequest(BaseModel):
@@ -110,11 +113,13 @@ async def chat_with_photo(
     """Like /chat, with a photo: used when the citizen taps "Submit with photo"."""
     _mark(http)
     if (photo.content_type or "").lower() not in PHOTO_TYPES:
-        raise HTTPException(status_code=415, detail="The photo must be a JPEG, PNG, WebP or HEIC image.")
+        raise HTTPException(status_code=415, detail=JPEG_ONLY)
     data = await photo.read(MAX_PHOTO_BYTES + 1)
     if len(data) > MAX_PHOTO_BYTES:
         raise HTTPException(status_code=413, detail="The photo is larger than 5 MB.")
     if not data:
         raise HTTPException(status_code=400, detail="The photo is empty.")
+    if not data.startswith(JPEG_START):  # the declared type alone is not trusted
+        raise HTTPException(status_code=415, detail=JPEG_ONLY)
     return await process_chat(message, state=state, photo=(photo.filename or "photo.jpg", data, photo.content_type),
                               lang=lang)

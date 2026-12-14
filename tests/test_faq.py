@@ -44,13 +44,13 @@ def test_new_wordings_reach_the_right_entry(message, entry):
     assert say(message)["answer_guide"] == f"faq:{entry}"
 
 
-def test_answer_is_the_stored_text_with_its_source_and_draft_note():
+def test_answer_is_the_stored_text_with_its_source_and_no_visible_note():
     reply = say("my compost smells bad")
     entry = faq.knowledge()["by_id"]["compost_smell"]
     assert reply["answer"].startswith(entry["answer"]["en"])
     assert "Source" not in reply["answer"]  # not shown to citizens, kept for review:
     assert "PDF page 56" in reply["source"]
-    assert reply["sample_content"] is True and "not yet approved" in reply["note"]
+    assert reply["sample_content"] is True and "note" not in reply  # draft flag for review only, never shown
     assert reply["faq_sources"] == entry["sources"]
     assert reply["suggestions"]  # related questions on the same topic
 
@@ -112,6 +112,56 @@ def test_out_of_scope_questions_never_get_a_faq_answer():
     assert not [m for m, want in CASES if want is None and str(say(m).get("answer_guide")).startswith("faq:")]
 
 
+# ---------- advice questions go to the FAQ, problem reports to complaints (2026-12-09) ----------
+
+@pytest.mark.parametrize("message, guide", [
+    # Found 2026-12-08: these got the complaint lists or "I can only answer questions about this app".
+    ("How are large gatherings kept clean", "faq:iec_049"),
+    ("How are large gatherings kept clean?", "faq:iec_049"),
+    ("during large gatherings how do i maintain cleanliness", "faq:iec_049"),
+    ("how to keep a big event clean", "faq:iec_049"),
+    # No single entry answers "my area": ask back with the closest FAQ questions.
+    ("how can i improve the cleanliness in my area?", "faq:did_you_mean"),
+    ("how do i keep my area clean", "faq:did_you_mean"),
+    ("tips to keep my neighbourhood clean", "faq:did_you_mean"),
+    ("apne area me safai kaise rakhein", "faq:did_you_mean"),
+])
+def test_advice_questions_get_the_waste_faq(message, guide):
+    assert say(message)["answer_guide"] == guide
+
+
+@pytest.mark.parametrize("message, guide", [
+    ("garbage not collected", "report_problem"),
+    ("the road is dirty", "report_problem"),
+    ("how do i complain about the dirty road", "report_problem"),
+    ("how can i report garbage lying on the road", "report_problem"),
+    ("what cleanliness problems can i report", "cleanliness_issues"),
+    ("what complaints can i raise", "complaint_types"),
+    ("how can i file a complaint with the municipality", "flow:grievance:category"),
+])
+def test_problem_reports_still_reach_complaints(message, guide):
+    assert say(message)["answer_guide"] == guide
+
+
+@pytest.mark.parametrize("message, advice", [
+    ("how can i improve the cleanliness in my area?", True),
+    ("tips to keep my neighbourhood clean", True),
+    ("apne area me safai kaise rakhein", True),
+    ("garbage not collected", False),
+    ("how do i complain about the dirty road", False),
+    ("why is nobody cleaning my street", False),
+    ("the drain is blocked", False),
+])
+def test_advice_or_problem(message, advice):
+    assert faq.is_advice(message) is advice
+
+
+def test_advice_suggestions_are_never_about_a_different_audience_alone():
+    # "my area" is not a question about children: the children entry is offered, not answered.
+    reply = say("how do i keep my area clean")
+    assert reply["answer_guide"] == "faq:did_you_mean" and len(reply["suggestions"]) >= 2
+
+
 # ---------- the data ----------
 
 def test_every_entry_has_an_answer_questions_and_a_quoted_source():
@@ -121,10 +171,12 @@ def test_every_entry_has_an_answer_questions_and_a_quoted_source():
         assert entry["sources"], entry["id"]
         for src in entry["sources"]:
             assert src["doc"] in data["documents"], entry["id"]
-            if entry.get("verification") == "page_reference":
-                assert src["pages"], entry["id"]  # dataset records: page reference, quotes still to be added
+            if src.get("quotes"):
+                assert src["pdf_page"] >= 1, entry["id"]
             else:
-                assert src["pdf_page"] >= 1 and src["quotes"], entry["id"]
+                assert src["pages"], entry["id"]  # dataset records: page reference, quotes still to be added
+        if entry.get("verification") == "quoted":
+            assert all(src.get("quotes") for src in entry["sources"]), entry["id"]
 
 
 def test_entry_ids_are_unique():
@@ -139,4 +191,110 @@ PDF_DIR = Path(os.getenv("IEC_PDF_DIR", r"D:\IEC"))
 def test_every_quote_is_on_its_cited_pdf_page():
     pytest.importorskip("pypdf")
     from tools import verify_faq_sources
-    assert verify_faq_sources.main(PDF_DIR) == 0
+    assert verify_faq_sources.main([PDF_DIR, Path(__file__).resolve().parent.parent / "Datasets"]) == 0
+
+
+def test_swm_rules_2026_answers_carry_quotes():
+    # Every answer citing the SWM Rules 2026 quotes them (data/iec/swm26_quotes.json, 2026-12-09).
+    data = faq.knowledge()
+    cited = [(e["id"], s) for e in data["entries"] for s in e["sources"] if s["doc"] == "SWM26"]
+    assert cited and all(s.get("quotes") and s.get("pdf_page") for _, s in cited)
+
+
+@pytest.mark.parametrize("entry_id", ["iec_012", "iec_037", "iec_040"])
+def test_special_care_answers_follow_the_swm_rules_and_the_red_bin(entry_id):
+    # SWM Rules 2026, Rule 3(1)(zx): expired medicines and household batteries are special care
+    # waste. The dataset's answer said otherwise; corrected 2026-12-09, red bin for citizens.
+    entry = faq.knowledge()["by_id"][entry_id]
+    answer = faq.entry_answer(entry)["answer"]
+    assert "red bin" in answer.lower() and entry.get("answer_note")
+    assert "lists only" not in answer and "exclude battery waste" not in answer
+
+
+
+# ---------- approved chatbot guidance (IEC/Waste_Segregation_Chatbot_Guidance_Revised.docx) ----------
+
+@pytest.mark.parametrize("message, entry", [
+    ("Why should I segregate my waste?", "iec_001"),
+    ("The collection vehicle mixes everything anyway. Why should I bother?", "iec_079"),
+    ("Whose job is segregation at home?", "iec_017"),
+    ("Do I need to wash packaging before putting it in the blue bin?", "iec_007"),
+    ("Can I burn dry leaves or garbage?", "iec_041"),
+    ("Can I bury waste in my backyard?", "iec_091"),
+    ("Can I throw waste in a drain or nallah?", "iec_045"),
+    ("Can I be fined for not segregating?", "iec_043"),
+    ("Do I need to inform the municipality before a big event?", "iec_048"),
+])
+def test_approved_guidance_faq_is_answered_without_draft_note(message, entry):
+    reply = say(message)
+    assert reply["answer_guide"] == f"faq:{entry}"
+    assert "note" not in reply and "sample_content" not in reply
+
+
+def test_how_to_segregate_keeps_the_bin_guide():
+    # "How" is not "why": only a near-exact wording replaces the waste guide's own answer.
+    assert say("How do I segregate waste?")["answer_guide"] == "iec:segregation"
+
+
+@pytest.mark.parametrize("entry", ["iec_008", "iec_009", "iec_086"])
+def test_sanitary_waste_goes_with_dry_waste_not_a_separate_bin(entry):
+    answer = faq.knowledge()["by_id"][entry]["answer"]["en"]
+    assert "sanitary bin" not in answer and "sanitary waste bin" not in answer
+
+
+def test_no_prices_or_other_cities_fines_in_approved_or_composting_answers():
+    import re
+    for entry in faq.knowledge()["entries"]:
+        if entry.get("status") == "approved" or entry.get("topic", "").startswith("composting"):
+            assert not re.search(r"₹|Rs ?\d", entry["answer"]["en"]), entry["id"]
+
+
+def test_complaints_go_to_the_citizen_app_not_another_app():
+    for entry_id in ("iec_053", "iec_079"):
+        answer = faq.knowledge()["by_id"][entry_id]["answer"]["en"]
+        assert "Citizen App" in answer and "Swachhata" not in answer
+
+
+def test_no_source_is_named_in_what_citizens_see():
+    import re
+    named = re.compile(r"SWM|Solid Waste Management Rules|MoHUA|NITI Aayog|UN-Habitat|World Bank|Swachh Bharat Mission"
+                       r"|guidebook|CPCB|Plastic Waste Management|framework|toolkit|compendium|Gazette")
+    for entry in faq.knowledge()["entries"]:
+        texts = [entry["questions"][0]] + list(entry["answer"].values()) + list((entry.get("citizen_action") or {}).values())
+        if entry.get("topic") == "programmes":
+            # "What is Swachh Bharat Mission?" is asked by name: the programme may be named, no other source.
+            texts = [named.sub(lambda m: "" if m.group(0) == "Swachh Bharat Mission" else m.group(0), t) for t in texts]
+        assert not any(named.search(t) for t in texts), entry["id"]
+
+
+# Questions that used to be answered by the wrong topic (complaint status, collection history...).
+@pytest.mark.parametrize("message, guide", [
+    ("how to dispose of old mattress", "iec:item:old_mattress"),
+    ("where do I throw old furniture", "iec:item:old_furniture"),
+    ("what happens to my garbage after collection", "faq:after_collection"),
+    ("is biogas good for home", "faq:biogas_home"),
+    ("which day is collection for hazardous waste", "faq:iec_013"),
+    ("can I get free compost bin", "faq:iec_026"),
+    ("the collector mixes my segregated waste", "faq:iec_079"),
+    ("how to report a collector mixing waste", "faq:iec_079"),
+    ("what is swachh bharat mission", "faq:swachh_bharat_mission"),
+    ("what is swachh survekshan", "faq:swachh_survekshan"),
+    ("can I compost in winter", "faq:compost_winter"),
+    ("who can donate blood", "blood_donor_eligibility"),
+    ("what is the difference between wet and dry waste", "faq:wet_vs_dry"),
+    ("what is the fine for littering", "faq:iec_043"),
+])
+def test_former_wrong_answers(message, guide):
+    assert say(message)["answer_guide"] == guide
+
+
+def test_fine_and_fee_answers_do_not_start_with_yes():
+    for message in ("what is the fine for littering", "how much is the user fee for garbage"):
+        reply = say(message)
+        if reply["answer_guide"].startswith("faq:"):
+            assert not reply["answer"].startswith("Yes"), message
+
+
+def test_dustbin_complaints_are_not_taken_by_the_dustbin_faq():
+    for message in ("dustbin is overflowing", "dustbin not emptied", "public dustbin is broken"):
+        assert say(message)["answer_guide"] != "faq:get_dustbins", message

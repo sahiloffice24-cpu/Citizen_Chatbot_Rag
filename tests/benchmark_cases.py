@@ -358,4 +358,10 @@ CASES = [
     ('मैं रक्तदान करना चाहता हूँ', 'blood_donor_register'),  # refined
     ('আমি রক্তদান করতে চাই', 'blood_donor_register'),  # refined
     ('रक्तदाता चाहिए', 'blood_donors_all'),  # refined
+    # Fixed 9 Dec 2026: advice questions go to the waste FAQ (tests/test_faq.py); problem
+    # reports and complaint wordings must still reach the complaints.
+    ('garbage not collected', 'report_problem'),  # advice routing
+    ('how do i complain about the dirty road', 'report_problem'),  # advice routing
+    ('how can i report garbage lying on the road', 'report_problem'),  # advice routing
+    ('what cleanliness problems can i report', 'cleanliness_issues'),  # advice routing
 ]

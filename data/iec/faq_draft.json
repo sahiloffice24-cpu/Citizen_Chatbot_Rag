@@ -26,7 +26,12 @@
     "banned",
     "ban",
     "নিষিদ্ধ",
-    "single"
+    "single",
+    "biogas",
+    "survekshan",
+    "bharat",
+    "সর্বেক্ষণ",
+    "सर्वेक्षण"
   ],
   "documents": {
     "owm_home": {
@@ -41,6 +46,12 @@
       "date": "12 August 2021",
       "file": "Plastic Waste Management Rules, 2016, (Second Amendments), 2021.pdf",
       "caution": "Later amendments to the Plastic Waste Management Rules exist. Check the current consolidated rules before approving these entries."
+    },
+    "sbmu2": {
+      "title": "Swachh Bharat Mission - Urban 2.0: Operational Guidelines",
+      "publisher": "MoHUA",
+      "date": "October 2021",
+      "file": "swachh-bharat-2.pdf"
     }
   },
   "entries": [
@@ -251,7 +262,7 @@
         "ফ্ল্যাটে কম্পোস্ট কীভাবে করব"
       ],
       "answer": {
-        "en": "Earthen pot composting suits flats and houses without a garden. It needs at least two pots; stacked pots take about 2 square feet. It costs roughly ₹1000-₹3000 depending on the size of the pots."
+        "en": "Earthen pot composting suits flats and houses without a garden. It needs at least two pots; stacked pots take about 2 square feet."
       },
       "sources": [
         {
@@ -325,7 +336,7 @@
         "আবাসনে একসাথে কম্পোস্ট"
       ],
       "answer": {
-        "en": "Drum composting handles larger amounts and can serve an apartment community of 7-10 households by adding more drums. The closed drum keeps rodents out. The waste must be turned every day. It costs roughly ₹5000-₹10000."
+        "en": "Drum composting handles larger amounts and can serve an apartment community of 7-10 households by adding more drums. The closed drum keeps rodents out. The waste must be turned every day."
       },
       "sources": [
         {
@@ -357,7 +368,7 @@
         "সবচেয়ে সস্তা কম্পোস্ট পদ্ধতি"
       ],
       "answer": {
-        "en": "Pipe composting is one of the simplest and cheapest methods for small households (about ₹2000). PVC pipes with holes are fixed in the soil or a large pot; one pipe fills in about 2 weeks. It does not work in very sandy or rocky ground."
+        "en": "Pipe composting is one of the simplest and cheapest methods for small households. PVC pipes with holes are fixed in the soil or a large pot; one pipe fills in about 2 weeks. It does not work in very sandy or rocky ground."
       },
       "sources": [
         {
@@ -389,7 +400,7 @@
         "কেঁচো সার কীভাবে বানাব"
       ],
       "answer": {
-        "en": "In vermicomposting, earthworms turn organic waste into black, nutrient-rich compost. It takes about 40-60 days. Earthworms cost about ₹1000 per kg from a local nursery."
+        "en": "In vermicomposting, earthworms turn organic waste into black, nutrient-rich compost. It takes about 40-60 days. Earthworms are available from local nurseries."
       },
       "sources": [
         {
@@ -456,7 +467,7 @@
         "শুকনো পাতা কী করব"
       ],
       "answer": {
-        "en": "Dry leaves can be turned into nutrient-rich garden soil in a leaf composter (a wire-mesh cylinder, about ₹5000). Compost or mulch can be taken out from the bottom after about 90 days. Keep the composter away from heat or fire, because leaves catch fire easily."
+        "en": "Dry leaves can be turned into nutrient-rich garden soil in a leaf composter (a wire-mesh cylinder). Compost or mulch can be taken out from the bottom after about 90 days. Keep the composter away from heat or fire, because leaves catch fire easily. Never burn leaves."
       },
       "sources": [
         {
@@ -900,6 +911,135 @@
         }
       ],
       "notes": "Check later amendments before approving.",
+      "status": "draft"
+    },
+    {
+      "id": "biogas_home",
+      "topic": "composting",
+      "questions": [
+        "Is a biogas system good for home?",
+        "is biogas good for home",
+        "how to make biogas at home",
+        "home biogas plant",
+        "biogas from kitchen waste",
+        "ghar pe biogas kaise banaye",
+        "বাড়িতে বায়োগ্যাস"
+      ],
+      "answer": {
+        "en": "A home biogas system turns food waste into gas for cooking, and its slurry can be used as fertiliser for plants. A drum system needs about 5-8 square feet in a warm, sunny or well-ventilated place and handles about 1-3 kg of food waste a day. It must be fed every day, and gas production slows below about 25°C. If you travel often or cannot feed it daily, composting suits better, because it can handle irregular inputs."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 59,
+          "quotes": [
+            "The biogas produced can be used for cooking when connected to a burner / stove."
+          ]
+        },
+        {
+          "doc": "owm_home",
+          "pdf_page": 57,
+          "quotes": [
+            "The slurry (digested sludge) can be used as a soil conditioner for plants."
+          ]
+        },
+        {
+          "doc": "owm_home",
+          "pdf_page": 62,
+          "quotes": [
+            "Approximately 5-8 square feet for the biogas set up excluding the space for the stove."
+          ]
+        },
+        {
+          "doc": "owm_home",
+          "pdf_page": 65,
+          "quotes": [
+            "temperature below 25°C can slow down the production of biogas"
+          ]
+        },
+        {
+          "doc": "owm_home",
+          "pdf_page": 56,
+          "quotes": [
+            "Biogas unit and vermicomposting will need regular input of organic waste"
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "compost_winter",
+      "topic": "composting_faq",
+      "questions": [
+        "Can I compost in winter?",
+        "composting in cold weather",
+        "compost is slow in winter",
+        "sardi me compost kaise banaye",
+        "শীতে কম্পোস্ট"
+      ],
+      "answer": {
+        "en": "Yes, but composting slows down in the cold. Move the compost bin to a spot that gets sunlight during the day and cover it with gunny sacks at night, add layers of browns to insulate it, add water if the pile dries up, and use a larger container, which builds up more heat."
+      },
+      "sources": [
+        {
+          "doc": "owm_home",
+          "pdf_page": 17,
+          "quotes": [
+            "Move your compost bin to areas which get sunlight during the day and cover it with gunny sacks during night.",
+            "Use layers of browns to layer and insulate the compost."
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "swachh_bharat_mission",
+      "topic": "programmes",
+      "questions": [
+        "What is Swachh Bharat Mission?",
+        "what is swachh bharat",
+        "swachh bharat mission urban",
+        "what is sbm",
+        "স্বচ্ছ ভারত মিশন কী",
+        "स्वच्छ भारत मिशन क्या है"
+      ],
+      "answer": {
+        "en": "Swachh Bharat Mission (Urban) is the national mission for clean cities. Its current phase aims to make cities garbage free: door-to-door collection, segregation at source and scientific processing of waste. You take part by segregating your waste at home and handing it over to the collector."
+      },
+      "sources": [
+        {
+          "doc": "sbmu2",
+          "pdf_page": 1,
+          "quotes": [
+            "Making Cities Garbage Free"
+          ]
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "swachh_survekshan",
+      "topic": "programmes",
+      "questions": [
+        "What is Swachh Survekshan?",
+        "swachh survekshan",
+        "cleanliness survey of cities",
+        "city cleanliness ranking",
+        "স্বচ্ছ সর্বেক্ষণ কী",
+        "स्वच्छ सर्वेक्षण क्या है"
+      ],
+      "answer": {
+        "en": "Swachh Survekshan is a national survey that ranks cities on sanitation and cleanliness. Citizens take part by giving feedback, and how well a city resolves citizens' complaints also counts."
+      },
+      "sources": [
+        {
+          "doc": "sbmu2",
+          "pdf_page": 11,
+          "quotes": [
+            "to rank cities on various sanitation and cleanliness parameters"
+          ]
+        }
+      ],
       "status": "draft"
     }
   ]

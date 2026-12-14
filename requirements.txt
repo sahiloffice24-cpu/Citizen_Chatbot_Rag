@@ -5,3 +5,5 @@ uvicorn
 python-dotenv
 pytest
 python-multipart
+# Only for rebuilding data/rag/doc_passages.json (python -m tools.build_doc_index)
+pypdf

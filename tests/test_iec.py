@@ -44,14 +44,61 @@ def test_item_is_recognised(message, item):
     assert iec.answer(message)["answer_guide"] == f"iec:item:{item}"
 
 
+# Everyday wording (Hinglish, Benglish, SMS spelling), through the whole chat. 2026-12-10: "bacha hua
+# khana kis bin m dale" was answered as twigs ("dale" = put became "dal", an alias of twigs).
+@pytest.mark.parametrize("message,item", [
+    ("bacha hua khana kis bin m dale ?", "leftover_food"),
+    ("bacha hua khana kis bin me dale", "leftover_food"),
+    ("bacha khana kidhar fenke", "leftover_food"),
+    ("khana bach gaya kya kare", "leftover_food"),
+    ("raat ka bacha khana kaha phenku", "leftover_food"),
+    ("baasi khana kaha dalu", "leftover_food"),
+    ("bachi hui dal kaha dale", "leftover_food"),
+    ("dal chawal bacha hai kaha dale", "leftover_food"),
+    ("subah ka bacha nashta kaha dale", "leftover_food"),
+    ("rater bachi khabar kothay fele debo", "leftover_food"),
+    ("baki khabar kon bin e felbo", "leftover_food"),
+    ("wher do i thro old food", "leftover_food"),
+    ("bacha hua khana", "leftover_food"),
+    ("bacha hua chawal kaha dale", "cooked_rice"),
+    ("ped ki dal kaha dale", "twigs"),
+    ("ped ki tahni kaha dale", "twigs"),
+    ("chai patti kaha dale", "tea_leaves"),
+    ("chai ki patti kaha dalu", "tea_leaves"),            # "patti" alone is a bandage
+    ("kele ka chilka kaha fenke", "banana_peel"),
+    ("ande ke chilke kis dabbe me", "eggshells"),
+    ("aloo ke chilke kis bin me", "vegetable_peels"),
+    ("mutton ki haddiyan kaha fenke", "meat_bones"),
+    ("plastic botal kaha dale", "plastic_bottle"),
+    ("cold drink ki botal kaha fenke", "plastic_bottle"),
+    ("beer ki botal kaha dale", "glass_bottle"),
+    ("polithin kaha dale", "plastic_bag"),
+    ("doodh ki thaili kaha dale", "milk_packet"),
+    ("tuta kanch kaha dale", "broken_glass"),
+    ("sukhe patte kaha dale", "garden_leaves"),
+    ("akhbar raddi kaha de", "newspaper"),
+    ("pen drive kharab ho gaya kaha de", "storage_device"),
+    ("rotten veggies which bin", "spoiled_vegetables"),
+])
+def test_everyday_wording_is_understood(message, item):
+    assert say(message)["answer_guide"] == f"iec:item:{item}"
+
+
+@pytest.mark.parametrize("message", ["har din ka kachra kaha dale", "har roz kachra kaun le jayega",
+                                     "khana", "tooti bottle kaha dale", "dal makhani"])
+def test_everyday_words_are_not_mistaken_for_items(message):
+    # "har" (every) is not bones, "dal" (lentils) and "dale" (put) are not twigs.
+    assert say(message).get("answer_guide") not in ("iec:item:meat_bones", "iec:item:twigs")
+
+
 def test_item_answer_has_bin_why_how_and_source():
     reply = say("where do i throw a battery")
     lines = reply["answer"].splitlines()
     assert lines[0] == "🔋 Used battery → 🔴 Red bin (hazardous waste)"
     assert any(l.startswith("Why: ") for l in lines) and any(l.startswith("How: ") for l in lines)
     assert "Source" not in reply["answer"]  # not shown to citizens, kept for review:
-    assert reply["source"].startswith("Source: SWM Rules 2016, Rule 3(1)(17)")
-    assert reply["sample_content"] is True and "not yet approved" in reply["note"]
+    assert reply["source"].startswith("Source: Waste Segregation Guidance (department)")
+    assert "sample_content" not in reply and "note" not in reply  # approved guidance
     assert reply["suggestions"] == [iec.QUIZ_START]
 
 
@@ -61,14 +108,24 @@ def test_e_waste_goes_in_the_red_bin():
     assert "household bin" not in answer
 
 
-def test_rubble_goes_in_the_blue_bin():
-    assert iec.answer("where do i throw bricks")["answer"].splitlines()[0].endswith("→ 🔵 Blue bin (dry waste)")
+@pytest.mark.parametrize("message", ["where do i throw bricks", "where do i throw old tiles",
+                                     "where do i dispose an old commode", "where do i throw cement"])
+def test_construction_waste_goes_in_no_household_bin(message):
+    # Approved guidance, section 4.3: C&D waste is picked up separately, never the blue bin.
+    answer = iec.answer(message)["answer"]
+    assert answer.splitlines()[0].endswith("→ Separate municipal C&D pickup (not for household bins)")
+    assert "Blue bin" not in answer
 
 
 def test_every_category_uses_one_of_the_four_bins():
     cat = iec.catalogue()
     assert set(cat["bins"]) == {"green", "blue", "red", "yellow"}
-    assert {k: c.get("bin") for k, c in cat["categories"].items() if c.get("bin") not in cat["bins"]} == {}
+    # Only construction waste has no household bin (approved guidance, section 2).
+    assert {k: c.get("bin") for k, c in cat["categories"].items() if c.get("bin") not in cat["bins"]} == {"c_and_d": None, "bulky": None}
+
+
+def test_segregation_answer_names_separate_construction_pickup():
+    assert "Separate municipal C&D pickup" in iec.segregation_answer()["answer"]
 
 
 def test_sanitary_waste_is_wrapped():
@@ -77,12 +134,13 @@ def test_sanitary_waste_is_wrapped():
 
 def test_banned_plastic_says_so_with_its_rule():
     reply = iec.answer("where do i throw a plastic straw")
-    assert "banned from 1 July 2022" in reply["answer"]
+    assert "🚫 Single-use plastic straws are banned." in reply["answer"]
+    assert "How:" not in reply["answer"]
     assert "Plastic Waste (Amendment) Rules 2021, Rule 4(2)" in reply["source"]
 
 
 def test_item_tip_is_shown():
-    assert "Take the batteries out first" in iec.answer("where do i throw an old remote")["answer"]
+    assert "Tape the terminals of lithium batteries" in iec.answer("where do i throw an old battery")["answer"]
 
 
 def test_answer_in_bengali():
@@ -173,7 +231,7 @@ def test_no_two_items_share_a_name():
     cat = iec.catalogue()
     clashes = [(item["id"], phrase) for item in cat["items"]
                for phrase in list(item["name"].values()) + item.get("aliases", [])
-               if (key := tuple(iec._content(iec._tokens(phrase)))) and cat["index"][key]["id"] != item["id"]]
+               if (key := tuple(iec._content(iec._tokens(phrase), name=True))) and cat["index"][key]["id"] != item["id"]]
     assert not clashes
 
 
@@ -234,3 +292,36 @@ def test_pen_drive_is_e_waste(message):
 def test_where_can_i_put_an_unknown_item_asks_its_material():
     assert iec.unknown_item("where can i put my yoga mat") == "yoga mat"
     assert iec.unknown_item("where can i keep my documents") is None   # storing, not throwing away
+
+
+# Found 2026-12-09: misspelled "segregation" got "I can only answer..." or, next to
+# "information", the citizen's own profile details.
+@pytest.mark.parametrize("message", [
+    "give me segrigratin informatin", "segregration", "segrigation", "seggregation kaise kare",
+    "how to segragate waste",
+])
+def test_misspelled_segregation_gets_the_segregation_guide(message):
+    assert asyncio.run(chat.process_chat(message))["answer_guide"] == "iec:segregation"
+
+
+@pytest.mark.parametrize("message, guide", [
+    ("my information", "citizen_details"), ("what is a segment", "out_of_scope"), ("sergeant", "out_of_scope"),
+])
+def test_words_that_only_look_like_segregation_keep_their_answers(message, guide):
+    assert asyncio.run(chat.process_chat(message))["answer_guide"] == guide
+
+
+
+@pytest.mark.parametrize("message, item", [
+    ("earbuds with plastic sticks", "earbuds"),  # "sticks" is not a typo of the FAQ's "thick"
+    ("plastic flags and balloon sticks", "plastic_flag"),
+    ("where do I throw plastic ice-cream or candy stick", "ice_cream_stick"),
+    ("Can I put eco-friendly bags in wet waste?", "non_woven_bag"),
+])
+def test_item_is_not_taken_by_a_faq_or_another_item(message, item):
+    assert say(message)["answer_guide"] == f"iec:item:{item}"
+
+
+def test_every_item_has_its_approved_reply_in_three_languages():
+    for item in iec.catalogue()["items"]:
+        assert all(item["why"].get(lang) for lang in ("en", "bn", "hi")), item["id"]

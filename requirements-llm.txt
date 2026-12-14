@@ -1,0 +1,3 @@
+# Optional: the LLM fallback (app/llm.py) with LLM_PROVIDER=anthropic.
+# Not needed for openai / azure (they use httpx, already in requirements.txt), nor while the LLM is off.
+anthropic

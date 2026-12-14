@@ -47,7 +47,7 @@ def test_quiz_starts_on_quiz_words(message):
     assert "Question 1 of 10" in reply["answer"] or "1/10" in reply["answer"]
     assert reply["input"]["type"] == "choice"
     assert reply["input"]["options"][-1] == quiz.STOP
-    assert reply["sample_content"] is True and reply["note"]
+    assert "sample_content" not in reply  # approved guidance
 
 
 @pytest.mark.parametrize("message", ["play cricket game", "which bin for plastic", "garbage van", "games"])
@@ -167,9 +167,12 @@ def test_catalogue_is_complete():
         assert all(b["button"].get(lang) and b["name"].get(lang) for lang in i18n.LANGS), key
 
 
-def test_sample_status_is_shown_until_approved():
-    assert ITEMS["status"] != "approved"
-    assert quiz.catalogue()["sample"] is True
+def test_sample_status_follows_the_files():
+    assert quiz.catalogue()["sample"] is (ITEMS["status"] != "approved")
+
+
+def test_construction_waste_is_not_in_the_quiz():
+    assert not any(i["category"] == "c_and_d" for i in quiz.catalogue()["items"])
 
 
 @pytest.mark.parametrize("lang", ["bn", "hi"])

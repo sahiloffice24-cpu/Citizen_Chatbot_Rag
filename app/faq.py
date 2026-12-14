@@ -28,8 +28,9 @@ from .i18n import get_lang, tr
 IEC_DIR = Path(__file__).resolve().parent.parent / "data" / "iec"
 FAQ_PATH = IEC_DIR / "faq_draft.json"  # entries with exact quotes (tools/verify_faq_sources.py)
 # Every FAQ file the chatbot reads. faq_iec_dataset.json: converted from Datasets/ by
-# tools/convert_iec_dataset.py (page references, quotes still to be added).
-FAQ_FILES = (FAQ_PATH, IEC_DIR / "faq_iec_dataset.json")
+# tools/convert_iec_dataset.py (page references, quotes still to be added). faq_guidance.json:
+# written from the approved guidance docx for questions its own FAQ does not word.
+FAQ_FILES = (FAQ_PATH, IEC_DIR / "faq_iec_dataset.json", IEC_DIR / "faq_guidance.json")
 
 MIN_SCORE = 0.5
 # The best entry must beat the next one by this much to be answered outright.
@@ -38,7 +39,6 @@ MARGIN = 0.08
 # and beats the guide's score by OVERRIDE_MARGIN (see better_than).
 OVERRIDE_MIN = 0.6
 OVERRIDE_MARGIN = 0.15
-DRAFT_NOTE = "Waste guidance drafted from official documents, not yet approved by the department."
 ENGLISH_ONLY_NOTE = "This answer is available in English only for now."
 
 # Hinglish and Benglish filler words, on top of the chatbot's own filler words.
@@ -57,7 +57,9 @@ GENERIC = {"waste", "garbage", "home", "house", "ghar", "bari", "thing", "item",
            "day", "today", "every", "often", "bad", "good", "stop", "check", "step", "before", "after", "without",
            "allow", "count", "build", "white", "safe", "cut", "single", "use", "make", "add", "put", "why",
            # "waste management tips" is too general to pick one answer
-           "management", "manage", "tip", "idea", "advice"}
+           "management", "manage", "tip", "idea", "advice",
+           # advice verbs: "how can I improve..." names no topic
+           "improve", "maintain"}
 
 LATIN = re.compile(r"^[a-z]+$")
 BENGALI_ENDINGS = ("গুলো", "গুলি", "দের", "টার", "টির", "টা", "টি", "ের", "রা", "কে", "তে", "য়", "র", "ে")
@@ -65,7 +67,8 @@ BENGALI_ENDINGS = ("গুলো", "গুলি", "দের", "টার", "�
 
 def _stem(word: str) -> str:
     if LATIN.match(word):
-        for ending, keep in (("ness", ""), ("ies", "y"), ("ing", ""), ("ed", ""), ("es", ""), ("s", "")):
+        # "cleanliness" is about clean, not "cleanli"
+        for ending, keep in (("liness", ""), ("ness", ""),("ies", "y"), ("ing", ""), ("ed", ""), ("es", ""), ("s", "")):
             if word.endswith(ending) and len(word) - len(ending) >= 3:
                 return word[: -len(ending)] + keep
         return word
@@ -136,9 +139,11 @@ def knowledge() -> dict | None:
 
 def _correct(words: list[str], kb: dict) -> list[str]:
     """Fix a misspelled word against the FAQ's own words ("compst" -> compost, "magots" -> maggot)."""
+    from . import iec
+    known = set(iec.catalogue()["vocab"])  # real item words: "sticks" is not a typo of "thick"
     out = []
     for w in words:
-        if w not in kb["idf"] and LATIN.match(w) and len(w) >= 5:
+        if w not in kb["idf"] and LATIN.match(w) and len(w) >= 5 and w not in known:
             match = difflib.get_close_matches(w, kb["vocab"], n=1, cutoff=0.8)
             if match and abs(len(match[0]) - len(w)) <= 1:  # "friend" is not a typo of "friendly"
                 w = match[0]
@@ -199,8 +204,7 @@ def entry_answer(entry: dict) -> dict:
     lang = get_lang()
     text = entry["answer"].get(lang) or entry["answer"]["en"]
     notes = []
-    if kb["draft"] or entry.get("status") != "approved":
-        notes.append(tr(DRAFT_NOTE))
+    draft = entry.get("status") != "approved"  # kept in the reply data for review, never shown to citizens
     if lang != "en" and not entry["answer"].get(lang):
         notes.append(tr(ENGLISH_ONLY_NOTE))
     if entry.get("waste_category"):
@@ -221,6 +225,7 @@ def entry_answer(entry: dict) -> dict:
     }
     if notes:
         reply["note"] = " ".join(notes)
+    if draft:
         reply["sample_content"] = True
     # Two more questions on the same topic, as buttons.
     related = [e["questions"][0] for e in kb["entries"] if e.get("topic") == entry.get("topic") and e is not entry][:2]
@@ -256,6 +261,90 @@ def better_than(message: str, guide_score: float, guide: dict | None = None) -> 
     return answer(message)
 
 
+# ---------- advice questions ("how can I keep my area clean?") ----------
+
+# Asking how to do something: advice, not a problem report.
+ADVICE = re.compile(
+    r"\b(how\s+(can|do|should|could|to|are|is|will|we)|what\s+(can|should)\s+(i|we|one)\s+do|ways?\s+to|tips?|"
+    r"improve|maintain|kaise|kibhabe)\b|কীভাবে|কিভাবে|কেমন করে|कैसे",
+    re.IGNORECASE)
+# A described problem, or asking to complain: stays with the complaint lists.
+PROBLEM = re.compile(
+    r"\b(not|no\s+one|nobody|never|nahi|nai|hasn'?t|haven'?t|isn'?t|didn'?t|dirty|filthy|ganda|gandi|gandagi|"
+    r"overflow\w*|burn\w*|block\w*|choke\w*|clog\w*|stink\w*|smell\w*|dump\w*|lying|broken|dead|leak\w*|"
+    r"complain\w*|grievance|report\w*|register\w*|shikayat)\b|নেই|নি\b|নোংরা|অভিযোগ|नहीं|गंदा|गंदगी|शिकायत",
+    re.IGNORECASE)
+# Below MIN_SCORE an advice question still gets the closest FAQ questions as buttons.
+ADVICE_MIN = 0.3
+# Words of asking for advice, not of a topic.
+ADVICE_VERBS = {"keep", "kept", "improve", "maintain", "tip"}
+
+
+def is_advice(message: str) -> bool:
+    """ "How can I improve cleanliness in my area?" asks for advice; "garbage not collected"
+    and "how do I complain about the dirty road" describe a problem."""
+    return bool(ADVICE.search(message)) and not PROBLEM.search(message)
+
+
+def _says_key_word(message: str, entry: dict) -> bool:
+    """The message names the key word (the rarest one) of the entry's closest example:
+    "how do I keep my area clean" does not ask what *children* can do."""
+    kb = knowledge()
+    question = set(_correct(_words(message), kb))
+    example = max((ex for e, ex in kb["examples"] if e is entry),
+                  key=lambda ex: _similarity(question, ex, kb["idf"]))
+    key = max(example, key=lambda w: kb["idf"].get(w, 0.0))
+    return key in question
+
+
+def advice(message: str) -> dict | None:
+    """The FAQ reply for an advice question: the entry when it fits clearly and the
+    message names its key word, otherwise "Did you mean" with the closest FAQ
+    questions, or None when nothing is close."""
+    reply = answer(message)
+    ranked = rank(message)
+    if reply and (reply["answer_guide"] == "faq:did_you_mean" or _says_key_word(message, ranked[0][1])):
+        return reply
+    kb = knowledge()
+    question = set(_correct(_words(message), kb)) - ADVICE_VERBS
+    # Only questions on the same topic: "keep my area clean" is not "what if I keep not segregating".
+    options = [e for s, e in ranked if s >= ADVICE_MIN
+               and any(question & ex for entry, ex in kb["examples"] if entry is e)][:3]
+    return _did_you_mean(options) if options else None
+
+
+def _did_you_mean(entries: list[dict]) -> dict:
+    options = [e["questions"][0] for e in entries]
+    shown = [tr(q) for q in options]
+    return {
+        "answer": tr("Did you mean:") + "\n" + "\n".join(f"{i}. {q}" for i, q in enumerate(shown, 1)),
+        "answer_guide": "faq:did_you_mean",
+        "suggestions": options,
+        "suggestion_labels": shown,
+    }
+
+
+# An approved entry (the department's chatbot guidance) answers before the rest of the
+# chatbot only on a strong match: "Can I burn dry leaves?" is its FAQ, not a burning complaint.
+APPROVED_MIN = 0.7
+# Over the waste guide's own category or segregation answer ("How do I segregate waste?"),
+# only a near-exact wording: "Why should I segregate my waste?", "Whose job is segregation?".
+APPROVED_OVER_GUIDE = 0.9
+
+
+def approved_answer(message: str, min_score: float = APPROVED_MIN) -> dict | None:
+    """The approved FAQ entry this message clearly asks, or None. The best entry overall
+    must be approved, score at least min_score and be clearly ahead of the next approved
+    entry (a close draft entry does not stop it: the approved text is the department's)."""
+    ranked = rank(message)
+    if not ranked or ranked[0][0] < min_score or ranked[0][1].get("status") != "approved":
+        return None
+    rest = [s for s, e in ranked[1:] if e.get("status") == "approved"]
+    if rest and ranked[0][0] - rest[0] < MARGIN:
+        return None
+    return entry_answer(ranked[0][1])
+
+
 def answer(message: str, anchored: bool = False) -> dict | None:
     """A FAQ reply for this message, a "did you mean" reply when two entries are close, or None.
 
@@ -269,11 +358,4 @@ def answer(message: str, anchored: bool = False) -> dict | None:
     close = [e for s, e in ranked[1:3] if best_score - s < MARGIN]
     if not close:
         return entry_answer(best)
-    options = [best["questions"][0]] + [e["questions"][0] for e in close]
-    shown = [tr(q) for q in options]
-    return {
-        "answer": tr("Did you mean:") + "\n" + "\n".join(f"{i}. {q}" for i, q in enumerate(shown, 1)),
-        "answer_guide": "faq:did_you_mean",
-        "suggestions": options,
-        "suggestion_labels": shown,
-    }
+    return _did_you_mean([best] + close)
