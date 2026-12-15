@@ -74,6 +74,7 @@ def say(message, state=None):
     ("tell me something about this town", "city_info"),   # keyword said: city idea
     ("must i pay for garbage collection", "faq:iec_051"),  # keyword said: payments
     ("my compost pit stinks", "faq:compost_smell"),
+    ("What do I do with waste after a puja?", "faq:iec_084"),  # keyword said: city culture
 ])
 def test_meaning_fixes_keyword_mistakes(meaning, logged_in, message, guide):
     assert say(message)["answer_guide"].startswith(guide)

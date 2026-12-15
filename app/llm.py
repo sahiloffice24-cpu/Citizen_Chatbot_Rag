@@ -105,6 +105,7 @@ def _log(event: dict) -> None:
 def mask(text: str) -> str:
     """Phone, Aadhaar and account numbers and e-mail addresses are never sent or kept."""
     text = re.sub(r"\S+@\S+", "#", text.strip())
+    text = re.sub(r"\d(?:[\s.()-]{0,2}\d){6,}", "#", text)  # a number typed in groups: "987 654 3210"
     return re.sub(r"\d{4,}", "#", text)[:MAX_QUESTION]
 
 

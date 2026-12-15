@@ -42,6 +42,8 @@ NO_DATA = "No information was found."
 MIN_SCORE = 0.3
 # Words too broad to carry a match alone when the rest of the question is unknown.
 BROAD = {"garbage", "waste"}
+# Asking how to reach the city: "how do I reach Kolkata from Nepal" is about the app.
+TRAVEL = {"reach", "train", "air", "road"}
 # "Who can donate blood?" asks who is eligible, not to register.
 ELIGIBILITY = re.compile(r"\b(who|eligible|eligibility|age|old|often|limit|minimum|maximum|criteria|kaun|kon)\b"
                          r"|কে |কারা|যোগ্য|বয়স|কত দিন|कौन|योग्य|उम्र|कितने दिन", re.IGNORECASE)
@@ -137,10 +139,11 @@ def _load(guides_mtime: float, synonyms_mtime: float) -> dict:
     kb["phrases"] = sorted(phrases.items(), key=lambda p: -len(p[0]))
     # Words too common to carry a match alone ("what time is it" is not about garbage).
     kb["weak"] = {w.lower() for w in raw.get("_weak_words", [])}
-    kb["not_typos"] = {w.lower() for w in raw.get("_not_typos", [])}
+    kb["not_typos"] = {w.lower() for w in [*raw.get("_not_typos", []), *raw.get("_other_places", [])]}
     # Subjects outside the app ("weather", "cricket", "movie"), and the app's own core
     # subjects ("garbage", "toilet", "complaint"): see out_of_scope().
     kb["off_topic"] = {w.lower() for w in raw.get("_off_topic_words", [])}
+    kb["places"] = {w.lower() for w in raw.get("_other_places", [])}
     kb["core"] = {w.lower() for w in raw.get("_core_words", [])}
     kb["small_talk"] = [
         {**entry, "words": {w.lower() for w in entry.get("words", [])}}
@@ -514,9 +517,12 @@ def out_of_scope(message: str) -> bool:
     kb = knowledge()
     said = {w for w in words(message, kb)}
     said |= {w[:-1] for w in said if len(w) > 3 and w.endswith("s")}
-    if not said & kb["off_topic"]:
+    tokens = _tokens(message, kb)
+    # Another country ("capital of France"), unless asking how to travel from there.
+    elsewhere = said & kb["places"] and not tokens & TRAVEL
+    if not said & kb["off_topic"] and not elsewhere:
         return False
-    return not (_tokens(message, kb) & kb["core"])
+    return not (tokens & kb["core"])
 
 
 def small_talk(message: str) -> dict | None:

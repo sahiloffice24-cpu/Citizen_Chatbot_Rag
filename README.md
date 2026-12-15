@@ -90,6 +90,18 @@ A game in the chat (`app/quiz.py`): the bot shows an item ("🍌 Banana peel"), 
 - **Content:** the same item list as the IEC answers (`data/iec/waste_items.json`); each item's bin comes from its category. Items marked `"quiz": false` are left out.
 - **Content:** the approved guidance (see above). Construction waste is not in the quiz, since it goes in no household bin.
 
+### Planned: a more entertaining quiz (not built yet)
+
+Ideas to make the quiz more attractive. None needs a login, a database or an AI model. All text must be in English, Bengali and Hindi, and new text needs the department's approval.
+
+1. **Game card:** a big item picture, four coloured bin buttons and a progress bar. The item drops into the bin when the answer is right; the bin shakes when it is wrong. Sounds off by default, animation light enough for cheaper phones.
+2. **Streaks:** "🔥 3 in a row!" with bonus points for correct answers in a row.
+3. **Mascot:** a friendly character (for example "Safai Didi" or a talking dustbin) that reacts to each answer.
+4. **Result card:** a badge for the score (🌱 Beginner, ♻️ Bin Hero, 🏆 Swachh Champion) and the items answered wrong with their right bins, so people learn from them.
+5. **Festival rounds:** themed rounds for Durga Puja, Diwali and weddings, using the waste people have at that time (for example puja flowers, or leftover food after a wedding). Each item needs a theme tag in `data/iec/waste_items.json`; items not in the list yet need their bin approved by the department first.
+
+The game card is a change to the web page (`app/static/index.html`). If the Android app draws its own chat screen, its team has to build that part; streaks, mascot messages and badges can be sent as text in the `/chat` reply.
+
 ## Waste FAQ from official documents (draft content)
 
 Questions about composting and plastic rules are answered from `data/iec/faq_draft.json` (`app/faq.py`). No AI model is used: the answer is stored text, shown word for word with its source.

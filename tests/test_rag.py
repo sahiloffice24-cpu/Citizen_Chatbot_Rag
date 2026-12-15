@@ -624,3 +624,72 @@ def test_garbage_problem_is_not_filed_as_bulk_waste(message):
     # "waste" is in every waste category name; it must not pick "Bulk Waste / Special Waste".
     reply = asyncio.run(chat.process_chat(message))
     assert "Bulk Waste" not in reply["answer"].splitlines()[0]
+
+
+# ---------- off-topic questions say what the app is for ----------
+
+@pytest.mark.parametrize("message", [
+    "What is the capital of France?", "Tell me about Sweden", "Tell me about Japan",
+    "How do I cook chicken biryani?", "How to cook chicken curry",
+    "Which medicine should I take for fever?", "I have a headache what should I do", "मुझे बुखार है क्या करूं",
+])
+def test_off_topic_questions_get_the_citizen_app_message(message):
+    result = asyncio.run(chat.process_chat(message))
+    assert result["answer_guide"] == "out_of_scope"
+
+
+@pytest.mark.parametrize("message, guide", [
+    ("What is the capital of West Bengal?", "city_info"),
+    ("Tell me about Kolkata", "city_info"),
+    ("How do I reach Kolkata from Nepal?", "how_to_reach"),
+    ("Where do I throw fever medicine?", "iec:item:expired_medicine"),
+    ("Can I compost cooked chicken?", "faq:compost_meat_dairy"),
+])
+def test_questions_close_to_off_topic_ones_are_still_answered(message, guide):
+    assert asyncio.run(chat.process_chat(message))["answer_guide"] == guide
+
+
+def test_off_topic_questions_never_reach_the_llm(monkeypatch):
+    asked = []
+
+    async def fake(message):
+        asked.append(message)
+
+    monkeypatch.setattr(chat.llm, "answer", fake)
+    for message in ("Which medicine should I take for fever?", "Who won the cricket match yesterday?"):
+        asyncio.run(chat.process_chat(message))
+    assert asked == []
+    asyncio.run(chat.process_chat("Explain anaerobic digestion"))
+    assert asked == ["Explain anaerobic digestion"]
+
+
+# ---------- questions that shared words with the wrong answer ----------
+
+@pytest.mark.parametrize("message, guide", [
+    ("gila kachra kaun se dabbe me dale", "iec:category:wet"),          # "dabba" is the bin, not a plastic box
+    ("geela kachra kaun se dustbin me dale", "iec:category:wet"),
+    ("sukha kachra kis dabbe me dale", "iec:category:dry_recyclable"),
+    ("plastic ka dabba kis dabbe me dale", "iec:item:plastic_container"),
+    ("plastic ka dabba kahan phenke", "iec:item:plastic_container"),
+    ("How does waste affect the river?", "faq:iec_089"),
+    ("खाद कैसे बनाएं", "faq:iec_026"),
+    ("kachra gaadi kab aayegi", "garbage_vehicles"),
+])
+def test_waste_questions_reach_the_right_answer(message, guide):
+    assert asyncio.run(chat.process_chat(message))["answer_guide"] == guide
+
+
+@pytest.mark.parametrize("message", [
+    "Why is burning plastic dangerous for health?", "Why is plastic harmful for cows?",
+    "Is it okay to keep wet waste at home for two days?", "Why do landfills catch fire?",
+])
+def test_why_questions_do_not_get_the_complaint_list(message):
+    assert asyncio.run(chat.process_chat(message))["answer_guide"] not in chat.COMPLAINT_LISTS
+
+
+@pytest.mark.parametrize("message", [
+    "why is my drain blocked", "Why is the street light not working", "someone is burning garbage",
+    "why is the dustbin overflowing", "why is the toilet dirty", "Why are people burning garbage near my house",
+])
+def test_problems_worded_as_why_still_reach_complaints(message):
+    assert asyncio.run(chat.process_chat(message))["answer_guide"] == "report_problem"

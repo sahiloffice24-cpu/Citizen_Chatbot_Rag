@@ -179,3 +179,10 @@ def test_context_is_only_waste_documents():
     assert keys and all(k.startswith(("faq:", "iec:")) for k in keys)
     assert "iec:item:banana_peel" in keys
     assert "iec:item:metal_can" not in [d["key"] for d in llm.context("can i bury banana peel")]
+
+
+@pytest.mark.parametrize("number", ["9876543210", "98765 43210", "987 654 3210", "98-76-54-32-10", "+91 (987) 654-3210", "৯৮৭৬৫৪৩২১০"])
+def test_phone_numbers_are_masked_however_they_are_typed(number):
+    sent = llm.mask(f"my number is {number}, what is compost")
+    assert not any(c.isdigit() for c in sent.replace("+91", ""))
+    assert "what is compost" in sent

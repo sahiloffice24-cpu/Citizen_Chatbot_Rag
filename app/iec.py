@@ -386,7 +386,7 @@ def find_category(message: str) -> tuple[str, str] | None:
 
     def only_question(words: list[str]) -> bool:
         return all(w in _QUESTION_STEMS or w in _FILLER_STEMS or w in _CUE_STEMS or w in _BIN_STEMS
-                   or w in _GENERAL_STEMS or w in _INTENT_STEMS for w in words)
+                   or w in _GENERAL_STEMS or w in _INTENT_STEMS or w == "se" for w in words)
 
     for colour, names in COLOUR_WORDS.items():
         colour_words = {_stem(n) for n in names}
@@ -601,9 +601,14 @@ def log_unknown(thing: str) -> None:
 
 # ---------- entry point ----------
 
+# "dabba" is a box or a bin: after "which" it is the bin ("gila kachra kaun se dabbe me dale").
+_WHICH_BIN = re.compile(r"\b(kis|konse|kaunse|(?:kaun|kon)(?:\s+s[ei])?)\s+(?:dabb[ae]|dibb[ae]|balti)\b", re.IGNORECASE)
+
+
 def answer(message: str, allow_report: bool = False) -> dict | None:
     """An IEC answer for this message, or None if it is not a waste-disposal question.
     allow_report: also when it reads like a complaint (used only after nothing else understood it)."""
+    message = _WHICH_BIN.sub(r"\1 bin", message)
     item = find_item(message, allow_report)
     if item:
         return item_answer(item)

@@ -853,6 +853,9 @@
         "how do i begin composting",
         "start compost at home",
         "ghar pe compost shuru kaise karein",
+        "खाद कैसे बनाएं",
+        "khaad kaise banaye",
+        "কম্পোস্ট কীভাবে বানাব",
         "can I get a free compost bin",
         "where can I get compost bins"
       ],
@@ -2943,7 +2946,9 @@
         "what to do with puja flowers",
         "temple flowers disposal",
         "pooja ke phool kahan daalein",
-        "পুজোর ফুল কোথায় ফেলব"
+        "পুজোর ফুল কোথায় ফেলব",
+        "what to do with waste after a puja",
+        "puja waste"
       ],
       "answer": {
         "en": "Put flowers and leaves in the Green bin, and plastic bags, foil and synthetic thread in the Blue bin. Never dump offerings in rivers, ponds or drains."
@@ -3094,7 +3099,8 @@
       "questions": [
         "How does waste affect our health?",
         "how does garbage affect health",
-        "health effects of waste"
+        "health effects of waste",
+        "how does waste affect the river"
       ],
       "answer": {
         "en": "Poor waste handling breeds mosquitoes and flies and pollutes water. In Alappuzha, dumped waste spread mosquitoes linked to dengue and chikungunya; in Ambikapur, diarrhoea cases fell by half after waste management improved."

@@ -208,7 +208,9 @@
         "What time does the garbage vehicle come?",
         "Garbage van location now",
         "Is the garbage van coming?",
-        "Garbage pickup time"
+        "Garbage pickup time",
+        "kachra gaadi kab aayegi",
+        "ময়লার গাড়ি কখন আসবে"
       ],
       "intro": "{count} garbage vehicle(s) are out right now:",
       "item": [
