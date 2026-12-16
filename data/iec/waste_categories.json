@@ -1,5 +1,5 @@
 {
- "_about": "Waste categories for the IEC answers and the quiz (app/iec.py, app/quiz.py). Each item in waste_items.json names one category; the category decides the bin and the general advice. To change which bin a category goes in (local bin colours differ between cities), change its 'bin' only: every answer and the quiz follow. 'bin' is a key of 'bins' in waste_items.json, or null for waste that goes in no household bin.",
+ "_about": "Waste categories for the IEC answers and the quiz (app/iec.py, app/quiz.py). Each item in waste_items.json names one category; the category decides the bin and the general advice. To change which bin a category goes in (local bin colours differ between cities), change its 'bin' only: every answer and the quiz follow. 'bin' is a key of 'bins' in waste_items.json, or null for waste that goes in no household bin. 'department': lines of the department's item list (IEC/Categorywise Waste Content.docx) answered by this entry, word for word; tests/test_department_items.py checks that none is missing.",
  "status": "approved",
  "status_note": "English text from IEC/Waste_Segregation_Chatbot_Guidance_Revised.docx (sections 2-5), as approved for the chatbot. Bengali and Hindi follow the English and still need a native-speaker review. Department inputs still open in that document's section 8: local e-waste/battery drop-off centres, C&D helpline, red/yellow collection day.",
  "sources": {
@@ -8,7 +8,8 @@
   "sbmu2": "Swachh Bharat Mission (Urban) 2.0 Operational Guidelines, MoHUA, October 2021",
   "owm_home": "Organic Waste Management at Home: A Guidebook, MoHUA and GIZ",
   "niti": "Promoting Behaviour Change for Strengthening Waste Segregation at Source, NITI Aayog, 2021",
-  "pwm2021": "Plastic Waste Management (Amendment) Rules, 2021 (MoEFCC)"
+  "pwm2021": "Plastic Waste Management (Amendment) Rules, 2021 (MoEFCC)",
+  "department_list": "Categorywise Waste Content (department item list, IEC/Categorywise Waste Content.docx)"
  },
  "categories": {
   "wet": {
@@ -19,9 +20,9 @@
     "hi": "गीला कचरा"
    },
    "what": {
-    "en": "Kitchen and organic waste that decomposes naturally: cooked food, fruit and vegetable peels, tea leaves, flowers, leaves, bones and eggshells.",
-    "bn": "রান্নাঘরের ও জৈব বর্জ্য, যা স্বাভাবিকভাবে পচে যায়: রান্না করা খাবার, ফল ও সবজির খোসা, চা পাতা, ফুল, পাতা, হাড় ও ডিমের খোসা।",
-    "hi": "रसोई और जैविक कचरा जो अपने आप सड़ता है: पका खाना, फल और सब्ज़ियों के छिलके, चाय पत्ती, फूल, पत्ते, हड्डियां और अंडे के छिलके।"
+    "en": "Kitchen and organic waste that decomposes naturally: cooked food, fruit and vegetable peels, tea leaves, milk products, meat and fish scraps, flowers, leaves, bones and eggshells.",
+    "bn": "রান্নাঘরের ও জৈব বর্জ্য যা স্বাভাবিকভাবে পচে যায়: রান্না করা খাবার, ফল ও সবজির খোসা, চা পাতা, দুধের খাবার, মাংস ও মাছের অবশিষ্ট, ফুল, পাতা, হাড় ও ডিমের খোসা।",
+    "hi": "रसोई का और जैविक कचरा जो अपने आप गल जाता है: पका खाना, फल-सब्ज़ी के छिलके, चाय पत्ती, दूध की चीज़ें, मांस-मछली के टुकड़े, फूल, पत्ते, हड्डियां और अंडे के छिलके।"
    },
    "how": {
     "en": "Keep it strictly free of plastic bags and dry trash, and hand it over at the scheduled collection time. You can also compost it at home.",
@@ -34,7 +35,11 @@
     "hi": "साफ़ गीले कचरे से खाद या बायोगैस बनाई जा सकती है।"
    },
    "refs": [
-    "guidance: section 3, section 6.2"
+    "guidance: section 3, section 6.2",
+    "department_list: Wet Waste"
+   ],
+   "department": [
+    "Blood"
    ]
   },
   "garden": {
@@ -60,7 +65,8 @@
     "hi": "बगीचे का कचरा सड़ने वाला है और इससे अच्छी खाद बनती है। इसे जलाना गैरकानूनी है और इससे हवा दूषित होती है।"
    },
    "refs": [
-    "guidance: section 3, section 5"
+    "guidance: section 3, section 5",
+    "department_list: Wet Waste (section 3)"
    ]
   },
   "dry_recyclable": {
@@ -86,7 +92,8 @@
     "hi": "साफ़, सूखी चीज़ें छांटकर अधिकृत रीसाइक्लर को भेजी जा सकती हैं। खाने के बचे अंश कागज़ और गत्ते को खराब कर देते हैं।"
    },
    "refs": [
-    "guidance: section 3, section 6.3"
+    "guidance: section 3, section 6.3",
+    "department_list: Dry Waste"
    ]
   },
   "dry_other": {
@@ -112,7 +119,8 @@
     "hi": "रीसायकल न होने वाला सूखा कचरा लैंडफ़िल के बजाय ऊर्जा बनाने (RDF) के लिए भेजा जाता है।"
    },
    "refs": [
-    "guidance: section 3, section 5"
+    "guidance: section 3, section 5",
+    "department_list: Dry Waste"
    ]
   },
   "sanitary": {
@@ -140,6 +148,9 @@
    },
    "refs": [
     "guidance: section 3, section 5, section 7"
+   ],
+   "department": [
+    "sanitary waste"
    ]
   },
   "domestic_hazardous": {
@@ -150,9 +161,9 @@
     "hi": "घरेलू खतरनाक कचरा"
    },
    "what": {
-    "en": "Batteries, CFL bulbs, fluorescent tube lights, paint and pesticide cans, aerosol spray cans, expired medicines and broken mercury thermometers.",
-    "bn": "ব্যাটারি, সিএফএল বাল্ব, টিউবলাইট, রং ও কীটনাশকের ক্যান, স্প্রে ক্যান, মেয়াদোত্তীর্ণ ওষুধ ও ভাঙা পারদ থার্মোমিটার।",
-    "hi": "बैटरियां, सीएफएल बल्ब, ट्यूबलाइट, पेंट और कीटनाशक के डिब्बे, स्प्रे के डिब्बे, एक्सपायरी दवाइयां और टूटे पारे वाले थर्मामीटर।"
+    "en": "Batteries, CFL bulbs, fluorescent tube lights, paint and pesticide cans, toilet cleaner, acid and bleach, glue and thinner, nail polish and hair dye, aerosol spray cans, expired medicines and broken mercury thermometers.",
+    "bn": "ব্যাটারি, সিএফএল বাল্ব, টিউবলাইট, রং ও কীটনাশকের কৌটো, টয়লেট ক্লিনার, অ্যাসিড ও ব্লিচ, আঠা ও থিনার, নেলপলিশ ও চুলের রং, স্প্রে ক্যান, মেয়াদোত্তীর্ণ ওষুধ এবং ভাঙা পারদ থার্মোমিটার।",
+    "hi": "बैटरी, सीएफएल बल्ब, ट्यूबलाइट, पेंट और कीटनाशक के डिब्बे, टॉयलेट क्लीनर, एसिड और ब्लीच, गोंद और थिनर, नेल पॉलिश और हेयर डाई, स्प्रे के डिब्बे, एक्सपायर दवाइयां और टूटे पारे वाले थर्मामीटर।"
    },
    "how": {
     "en": "Keep it separate from all other waste, in a safe closed container out of children's reach. Never break or burn it, or pour liquids into drains. Hand it over separately to the waste collector.",
@@ -165,7 +176,8 @@
     "hi": "इन चीज़ों में ज़हरीले रसायन होते हैं, इसलिए इन्हें अलग रखकर सुरक्षित तरीके से निपटाना ज़रूरी है।"
    },
    "refs": [
-    "guidance: section 3, section 5"
+    "guidance: section 3, section 5",
+    "department_list: Hazardous Waste (section 1)"
    ]
   },
   "home_medical": {
@@ -176,9 +188,9 @@
     "hi": "घरेलू चिकित्सा कचरा"
    },
    "what": {
-    "en": "Used needles and insulin syringes, and cotton, gauze, bandages or gloves soiled with blood or body fluids.",
-    "bn": "ব্যবহৃত সূঁচ ও ইনসুলিন সিরিঞ্জ, এবং রক্ত বা শরীরের তরল লাগা তুলো, গজ, ব্যান্ডেজ বা গ্লাভস।",
-    "hi": "इस्तेमाल की गई सुइयां और इंसुलिन सिरिंज, और खून या शरीर के तरल लगी रुई, गॉज़, पट्टियां या दस्ताने।"
+    "en": "Used needles, insulin syringes, test strips and razor blades, used face masks, and cotton, gauze, bandages or gloves soiled with blood or body fluids.",
+    "bn": "ব্যবহৃত সুচ, ইনসুলিন সিরিঞ্জ, টেস্ট স্ট্রিপ ও রেজার ব্লেড, ব্যবহৃত মাস্ক, এবং রক্ত বা শরীরের তরল লাগা তুলো, গজ, ব্যান্ডেজ বা গ্লাভস।",
+    "hi": "इस्तेमाल की गई सुइयां, इंसुलिन सिरिंज, टेस्ट स्ट्रिप और रेज़र ब्लेड, इस्तेमाल किए मास्क, और खून या शरीर के तरल लगी रुई, गॉज़, पट्टी या दस्ताने।"
    },
    "how": {
     "en": "Recap needles or put sharps in a puncture-proof container. Wrap soiled dressings tightly in a leak-proof bag or paper. Hand them over separately from general household waste.",
@@ -191,7 +203,8 @@
     "hi": "सुइयां और खून लगी चीज़ें सफ़ाई कर्मचारियों को चोट और संक्रमण दे सकती हैं।"
    },
    "refs": [
-    "guidance: section 3, section 5"
+    "guidance: section 3, section 5",
+    "department_list: Biomedical Waste (households)"
    ]
   },
   "e_waste": {
@@ -217,7 +230,12 @@
     "hi": "ई-कचरे में कीमती धातुएं और खतरनाक हिस्से होते हैं, इसलिए इसे अलग रखकर ई-कचरा रीसायकलिंग के लिए भेजा जाता है।"
    },
    "refs": [
-    "guidance: section 3, section 5"
+    "guidance: section 3, section 5",
+    "department_list: Dry Waste (section J)"
+   ],
+   "department": [
+    "E-waste",
+    "Electronic waste"
    ]
   },
   "c_and_d": {
@@ -282,6 +300,102 @@
     "hi": "नगरपालिका का अलग भारी कचरा संग्रह (घर के डिब्बों के लिए नहीं)"
    },
    "review": "Furniture and mattresses are not named in the approved guidance; wording built from its bulky-pickup and donate-usable-items lines. Confirm with the department."
+  },
+  "used_oil": {
+   "bin": null,
+   "title": {
+    "en": "Used cooking oil",
+    "bn": "ব্যবহৃত রান্নার তেল",
+    "hi": "इस्तेमाल किया हुआ खाने का तेल"
+   },
+   "what": {
+    "en": "Oil left over after frying or cooking, at home or in a hotel or shop.",
+    "bn": "ভাজা বা রান্নার পরে বেঁচে যাওয়া তেল, বাড়ি, হোটেল বা দোকানের।",
+    "hi": "तलने या पकाने के बाद बचा तेल, घर, होटल या दुकान का।"
+   },
+   "how": {
+    "en": "Let it cool, pour it into a closed bottle and keep it separate from all other waste. Ask the municipality or your waste collector who collects used cooking oil. Never pour it into a sink or drain.",
+    "bn": "ঠান্ডা করে বন্ধ বোতলে ভরুন এবং অন্য সব বর্জ্য থেকে আলাদা রাখুন। কে ব্যবহৃত রান্নার তেল সংগ্রহ করে, তা পৌরসভা বা বর্জ্য সংগ্রহকারীকে জিজ্ঞাসা করুন। কখনও বেসিন বা নর্দমায় ঢালবেন না।",
+    "hi": "ठंडा करके बंद बोतल में भरें और बाकी सारे कचरे से अलग रखें। इस्तेमाल किया हुआ खाने का तेल कौन इकट्ठा करता है, यह नगरपालिका या कचरा उठाने वाले से पूछें। इसे कभी सिंक या नाली में न डालें।"
+   },
+   "why": {
+    "en": "It can be recycled, and it blocks drains when poured away.",
+    "bn": "এটি পুনর্ব্যবহার করা যায়, আর ঢেলে দিলে নর্দমা আটকে যায়।",
+    "hi": "यह रीसायकल हो सकता है, और बहाने पर नाली जाम करता है।"
+   },
+   "refs": [
+    "department_list: Hazardous Waste (section 2B)"
+   ],
+   "where": {
+    "en": "Separate collection for recycling (not for household bins or drains)",
+    "bn": "পুনর্ব্যবহারের জন্য আলাদা সংগ্রহ (ঘরের বিন বা নর্দমার জন্য নয়)",
+    "hi": "रीसायकल के लिए अलग संग्रह (घर के डिब्बों या नाली के लिए नहीं)"
+   },
+   "review": "In no household bin. Wording built from the department item list; confirm the collection point or agency with the department."
+  },
+  "healthcare": {
+   "bin": null,
+   "title": {
+    "en": "Hospital and clinic waste",
+    "bn": "হাসপাতাল ও ক্লিনিকের বর্জ্য",
+    "hi": "अस्पताल और क्लिनिक का कचरा"
+   },
+   "what": {
+    "en": "Biomedical waste from hospitals, clinics, laboratories and veterinary clinics.",
+    "bn": "হাসপাতাল, ক্লিনিক, ল্যাব ও পশু চিকিৎসালয়ের বায়োমেডিকেল বর্জ্য।",
+    "hi": "अस्पताल, क्लिनिक, लैब और पशु चिकित्सालय का बायोमेडिकल कचरा।"
+   },
+   "how": {
+    "en": "Never put it in household bins or mix it with municipal waste. The hospital, clinic or laboratory must hand it over to its authorised biomedical waste collector.",
+    "bn": "কখনও ঘরের বিনে দেবেন না বা পৌরসভার বর্জ্যের সঙ্গে মেশাবেন না। হাসপাতাল, ক্লিনিক বা ল্যাবকে এটি অনুমোদিত বায়োমেডিকেল বর্জ্য সংগ্রহকারীর হাতে দিতে হবে।",
+    "hi": "इसे कभी घर के डिब्बों में न डालें और नगरपालिका के कचरे में न मिलाएं। अस्पताल, क्लिनिक या लैब को इसे अपने अधिकृत बायोमेडिकल कचरा संग्रहकर्ता को देना होगा।"
+   },
+   "why": {
+    "en": "It can spread serious infection.",
+    "bn": "এটি থেকে গুরুতর সংক্রমণ ছড়াতে পারে।",
+    "hi": "इससे गंभीर संक्रमण फैल सकता है।"
+   },
+   "refs": [
+    "department_list: Biomedical Waste"
+   ],
+   "where": {
+    "en": "Authorised biomedical waste collection (not for household bins)",
+    "bn": "অনুমোদিত বায়োমেডিকেল বর্জ্য সংগ্রহ (ঘরের বিনের জন্য নয়)",
+    "hi": "अधिकृत बायोमेडिकल कचरा संग्रह (घर के डिब्बों के लिए नहीं)"
+   },
+   "review": "In no household bin. Wording built from the department item list; confirm the collection point or agency with the department."
+  },
+  "industrial": {
+   "bin": null,
+   "title": {
+    "en": "Industrial and laboratory chemical waste",
+    "bn": "শিল্প ও ল্যাবের রাসায়নিক বর্জ্য",
+    "hi": "औद्योगिक और लैब का रासायनिक कचरा"
+   },
+   "what": {
+    "en": "Chemicals, oils, sludge and contaminated material from factories, workshops and laboratories.",
+    "bn": "কারখানা, ওয়ার্কশপ ও ল্যাবের রাসায়নিক, তেল, কাদা ও দূষিত জিনিস।",
+    "hi": "कारखानों, वर्कशॉप और लैब के रसायन, तेल, कीचड़ और दूषित सामान।"
+   },
+   "how": {
+    "en": "Never put it in household bins, drains or open land. Keep it in closed, labelled containers and hand it over to an authorised hazardous-waste collector.",
+    "bn": "কখনও ঘরের বিন, নর্দমা বা খোলা জমিতে ফেলবেন না। বন্ধ, লেবেল লাগানো পাত্রে রেখে অনুমোদিত বিপজ্জনক বর্জ্য সংগ্রহকারীকে দিন।",
+    "hi": "इसे कभी घर के डिब्बों, नाली या खुली ज़मीन में न डालें। बंद, लेबल लगे डिब्बों में रखें और अधिकृत खतरनाक कचरा संग्रहकर्ता को दें।"
+   },
+   "why": {
+    "en": "These substances poison people, soil and water.",
+    "bn": "এই পদার্থগুলো মানুষ, মাটি ও জলকে বিষাক্ত করে।",
+    "hi": "ये पदार्थ लोगों, मिट्टी और पानी को ज़हरीला करते हैं।"
+   },
+   "refs": [
+    "department_list: Hazardous Waste (section 2G)"
+   ],
+   "where": {
+    "en": "Authorised hazardous-waste collection (not for household bins)",
+    "bn": "অনুমোদিত বিপজ্জনক বর্জ্য সংগ্রহ (ঘরের বিনের জন্য নয়)",
+    "hi": "अधिकृत खतरनाक कचरा संग्रह (घर के डिब्बों के लिए नहीं)"
+   },
+   "review": "In no household bin. Wording built from the department item list; confirm the collection point or agency with the department."
   }
  }
 }

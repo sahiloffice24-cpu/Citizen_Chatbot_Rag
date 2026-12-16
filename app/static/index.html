@@ -181,6 +181,57 @@
     .preview { margin-top: 8px; font-size: 12px; white-space: normal; }
     .preview summary { cursor: pointer; color: var(--accent); }
     .preview pre { margin: 6px 0 0; padding: 8px; border-radius: 8px; background: var(--chip); overflow-x: auto; font-size: 11px; white-space: pre; }
+    /* ---------- welcome buttons: App help, Waste sorting help, Play quiz ---------- */
+    .menu { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; white-space: normal; }
+    .menu-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--tile-1); color: var(--ink); text-align: left; cursor: pointer; }
+    .menu-btn[data-id="waste"] { background: var(--tile-2); }
+    .menu-btn[data-id="quiz"] { background: var(--tile-3); }
+    .menu-btn:hover, .menu-btn:focus-visible { border-color: var(--accent); }
+    .menu-btn .mi { font-size: 24px; line-height: 1; }
+    .menu-btn strong { display: block; font-size: 14.5px; }
+    .menu-btn small { display: block; color: var(--muted); font-size: 12px; }
+
+    /* ---------- quiz game card ---------- */
+    .msg.quiz { width: 100%; max-width: 100%; white-space: normal; }
+    .quiz-top { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .quiz-top .score { margin-left: auto; }
+    .quiz-top .streak { color: #b45309; }
+    .quiz-bar { height: 7px; margin: 6px 0 10px; border-radius: 99px; background: var(--chip); overflow: hidden; }
+    .quiz-bar i { display: block; height: 100%; border-radius: 99px; background: var(--brand-grad); }
+    .quiz-intro { margin-bottom: 10px; }
+    .quiz-ask { margin: 6px 0 10px; text-align: center; font-size: 16px; font-weight: 700; }
+    .quiz-item { display: grid; place-items: center; height: 112px; border-radius: 16px; background: linear-gradient(180deg, #f2f9ff, #e0f2fe); }
+    .pic { width: 92px; height: 92px; object-fit: contain; }
+    .pic.emoji { display: grid; place-items: center; font-size: 60px; line-height: 1; }
+    .quiz-bins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .quiz-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .quiz-opt { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 6px 3px; border: 2px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); cursor: pointer; font-size: 11.5px; font-weight: 600; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+    .quiz-opt:hover:enabled, .quiz-opt:focus-visible { border-color: var(--accent); }
+    .quiz-opt:disabled { cursor: default; color: var(--ink); }
+    .quiz-opt .pic { width: 56px; height: 60px; font-size: 38px; }
+    .quiz-picks .quiz-opt { padding: 8px 6px; font-size: 12.5px; }
+    .quiz-picks .quiz-opt .pic { width: 66px; height: 66px; font-size: 44px; }
+    .quiz-card.waiting .quiz-opt:disabled { opacity: .6; }
+    .quiz-card.waiting .quiz-opt.chosen { opacity: 1; border-color: var(--accent); }
+    .quiz-opt.right { border-color: #16a34a; background: #dcfce7; }
+    .quiz-opt.wrong { border-color: #dc2626; background: #fee2e2; animation: shake .45s ease-in-out; }
+    .quiz-opt.right .pic { animation: hop .5s ease-out; }
+    @keyframes shake { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+    @keyframes hop { 0%, 100% { transform: none; } 40% { transform: translateY(-8px) scale(1.08); } }
+    .quiz-feedback { margin-top: 10px; padding: 9px 11px; border-radius: 12px; background: #fee2e2; font-size: 13.5px; white-space: pre-wrap; }
+    .quiz-feedback.ok { background: #dcfce7; }
+    .quiz-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+    .quiz-foot .chip { padding: 8px 16px; }
+    .quiz-badge { text-align: center; padding: 12px; border-radius: 16px; background: linear-gradient(160deg, #fef3c7, #e0f2fe); }
+    .quiz-badge .big { font-size: 54px; line-height: 1.1; animation: hop .7s ease-out .2s; }
+    .quiz-badge .name { font-size: 18px; font-weight: 800; }
+    .quiz-badge .text { margin-top: 4px; white-space: pre-wrap; }
+    .quiz-missed-title { margin: 12px 0 6px; font-weight: 700; }
+    .quiz-missed { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; }
+    .quiz-missed .words { flex: 1; min-width: 0; }
+    .quiz-missed small { display: block; color: var(--muted); }
+    .quiz-missed .pic { width: 40px; height: 40px; font-size: 28px; }
+
     .typing { display: inline-flex; gap: 4px; padding: 14px 16px; }
     .typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite both; }
     .typing i:nth-child(2) { animation-delay: .2s; }
@@ -372,12 +423,16 @@
         "Citizen Help": "নাগরিক সহায়তা", "Online": "অনলাইন", "Topics": "বিষয়", "Today": "আজ",
         "Type your question...": "আপনার প্রশ্ন লিখুন...", "Speak your question": "প্রশ্নটি বলুন",
         "Hi! Need help? Ask me anything about city services.": "নমস্কার! সাহায্য দরকার? শহরের পরিষেবা নিয়ে যেকোনো প্রশ্ন করুন।",
-        "WELCOME": "নমস্কার! 👋 আমি আপনার সিটিজেন অ্যাপ সহায়ক।\nঅভিযোগ, ময়লার গাড়ি, পাবলিক টয়লেট, রক্তদাতা, আর কোন বর্জ্য কোন বিনে যাবে, এসব বিষয়ে সাহায্য করতে পারি।\n\nযা খুশি জিজ্ঞাসা করুন, বা একটি পরামর্শ ট্যাপ করুন:",
-        "What you can ask": "আপনি যা জিজ্ঞাসা করতে পারেন", "Where do I throw leftover food?": "বেঁচে যাওয়া খাবার কোথায় ফেলব?", "Play waste quiz": "বর্জ্য কুইজ খেলুন", "← All topics": "← সব বিষয়", "{n} questions": "{n}টি প্রশ্ন",
+        "WELCOME": "নমস্কার! 👋 আমি আপনার সিটিজেন অ্যাপ সহায়ক।\nঅভিযোগ, ময়লার গাড়ি, পাবলিক টয়লেট, রক্তদাতা, আর কোন বর্জ্য কোন বিনে যাবে, এসব বিষয়ে সাহায্য করতে পারি।\n\nযা খুশি জিজ্ঞাসা করুন, বা নিচে একটি বেছে নিন:",
+        "Main menu": "প্রধান মেনু", "Next": "পরেরটি", "See result": "ফলাফল দেখুন",
+        "What you can ask": "আপনি যা জিজ্ঞাসা করতে পারেন", "← All topics": "← সব বিষয়", "{n} questions": "{n}টি প্রশ্ন",
         "Use this date": "এই তারিখ", "Camera": "ক্যামেরা", "Gallery": "গ্যালারি", "Listening…": "শুনছি… বলুন",
         "What would be sent to the API": "API-তে যা পাঠানো হতো",
         "Unable to connect right now. Please try again.": "এখন সংযোগ করা যাচ্ছে না। আবার চেষ্টা করুন।",
         "Something went wrong. Please try again.": "কিছু ভুল হয়েছে। আবার চেষ্টা করুন।",
+        "No reply from the server in time. Please try again.": "সার্ভার থেকে সময়মতো উত্তর আসেনি। আবার চেষ্টা করুন।",
+        "No reply from the server in time, so it is not certain whether it was submitted. Please ask \"What is my complaint status?\" before trying again.": "সার্ভার থেকে সময়মতো উত্তর আসেনি, তাই জমা হয়েছে কি না নিশ্চিত নয়। আবার চেষ্টা করার আগে জিজ্ঞাসা করুন \"আমার অভিযোগের অবস্থা কী?\"",
+        "Unable to retrieve the information right now.": "এই মুহূর্তে তথ্য পাওয়া যাচ্ছে না।",
         "VOICE_INSECURE": "ভয়েস ইনপুট শুধু নিরাপদ (https) ঠিকানায় বা সিটিজেন অ্যাপের ভেতরে কাজ করে। অনুগ্রহ করে প্রশ্নটি লিখুন।",
         "VOICE_UNSUPPORTED": "এই ব্রাউজারে ভয়েস ইনপুট কাজ করে না। Chrome ব্যবহার করুন, অথবা প্রশ্নটি লিখুন।",
         "VOICE_BLOCKED": "মাইক্রোফোনের অনুমতি বন্ধ আছে। ভয়েস ইনপুটের জন্য ব্রাউজার সেটিংসে মাইক্রোফোন চালু করুন।",
@@ -388,12 +443,16 @@
         "Citizen Help": "नागरिक सहायता", "Online": "ऑनलाइन", "Topics": "विषय", "Today": "आज",
         "Type your question...": "अपना सवाल लिखें...", "Speak your question": "अपना सवाल बोलें",
         "Hi! Need help? Ask me anything about city services.": "नमस्ते! मदद चाहिए? शहर की सेवाओं के बारे में कुछ भी पूछें।",
-        "WELCOME": "नमस्ते! 👋 मैं आपका सिटिज़न ऐप सहायक हूँ।\nशिकायत, कचरा गाड़ी, सार्वजनिक शौचालय, रक्तदाता, और कौन-सा कचरा किस डिब्बे में जाए, इन सब में मदद कर सकता हूँ।\n\nकुछ भी पूछें, या कोई सुझाव टैप करें:",
-        "What you can ask": "आप क्या पूछ सकते हैं", "Where do I throw leftover food?": "बचा हुआ खाना कहाँ फेंकें?", "Play waste quiz": "कचरा क्विज़ खेलें", "← All topics": "← सभी विषय", "{n} questions": "{n} सवाल",
+        "WELCOME": "नमस्ते! 👋 मैं आपका सिटिज़न ऐप सहायक हूँ।\nशिकायत, कचरा गाड़ी, सार्वजनिक शौचालय, रक्तदाता, और कौन-सा कचरा किस डिब्बे में जाए, इन सब में मदद कर सकता हूँ।\n\nकुछ भी पूछें, या नीचे से एक चुनें:",
+        "Main menu": "मुख्य मेन्यू", "Next": "अगला", "See result": "नतीजा देखें",
+        "What you can ask": "आप क्या पूछ सकते हैं", "← All topics": "← सभी विषय", "{n} questions": "{n} सवाल",
         "Use this date": "यह तारीख", "Camera": "कैमरा", "Gallery": "गैलरी", "Listening…": "सुन रहा हूँ… बोलिए",
         "What would be sent to the API": "API को क्या भेजा जाता",
         "Unable to connect right now. Please try again.": "अभी कनेक्ट नहीं हो पा रहा। फिर कोशिश करें।",
         "Something went wrong. Please try again.": "कुछ गड़बड़ हुई। फिर कोशिश करें।",
+        "No reply from the server in time. Please try again.": "सर्वर से समय पर जवाब नहीं मिला। फिर कोशिश करें।",
+        "No reply from the server in time, so it is not certain whether it was submitted. Please ask \"What is my complaint status?\" before trying again.": "सर्वर से समय पर जवाब नहीं मिला, इसलिए पक्का नहीं है कि जमा हुआ या नहीं। फिर कोशिश करने से पहले पूछें \"मेरी शिकायत की स्थिति क्या है?\"",
+        "Unable to retrieve the information right now.": "अभी जानकारी नहीं मिल पा रही है।",
         "VOICE_INSECURE": "वॉइस इनपुट केवल सुरक्षित (https) पते पर या सिटिज़न ऐप के अंदर काम करता है। कृपया सवाल लिखें।",
         "VOICE_UNSUPPORTED": "इस ब्राउज़र में वॉइस इनपुट काम नहीं करता। Chrome इस्तेमाल करें, या सवाल लिखें।",
         "VOICE_BLOCKED": "माइक्रोफ़ोन की अनुमति बंद है। वॉइस इनपुट के लिए ब्राउज़र सेटिंग में माइक्रोफ़ोन चालू करें।",
@@ -402,7 +461,7 @@
       }
     };
     const ENGLISH = {
-      "WELCOME": "Hello! 👋 I'm your Citizen App assistant.\nI can help with complaints, garbage vans, public toilets, blood donors, and which bin your waste goes in.\n\nAsk me anything, or tap a suggestion:",
+      "WELCOME": "Hello! 👋 I'm your Citizen App assistant.\nI can help with complaints, garbage vans, public toilets, blood donors, and which bin your waste goes in.\n\nAsk me anything, or choose one:",
       "{n} questions": "{n} questions",
       "VOICE_INSECURE": "Voice input works on a secure (https) address or inside the Citizen App. Please type your question.",
       "VOICE_UNSUPPORTED": "Voice input doesn't work in this browser. Please use Chrome, or type your question.",
@@ -423,6 +482,9 @@
     const log = $("log"), panel = $("panel"), topicsBtn = $("topicsBtn"), input = $("question"), send = $("send");
     const sheet = $("sheet"), fab = $("fab"), fabHint = $("fabHint");
     let QUESTIONS = [];
+    let SECTIONS = [];           // the three welcome buttons, from GET /sections
+    let activeSection = null;    // "app" or "waste": sent with each message as a hint for unclear questions
+    let pendingNext = null;      // quiz: shows the next card (after "Next" is tapped)
     let started = false;
 
     function el(tag, className, text) {
@@ -539,6 +601,7 @@
           response = await fetch("/chat/photo", { method: "POST", body: form, headers: loginHeaders(), signal: controller.signal });
         } else {
           const body = { message, lang };
+          if (activeSection) body.section = activeSection;
           if (flowState) body.state = flowState;
           else if (wantsLocation) Object.assign(body, await getLocation() || {});
           response = await fetch("/chat", {
@@ -634,9 +697,166 @@
 
     function notice(text) { log.appendChild(el("div", "msg notice", text)); scrollDown(); }
 
-    function fillBot(bubble, data) {
+    // ---------- quiz game card (the `quiz` object of a /chat reply) ----------
+    const CALM = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function picture(thing) {
+      const emoji = () => { const e = el("span", "pic emoji", thing.emoji); e.setAttribute("aria-hidden", "true"); return e; };
+      if (!thing.image) return emoji();
+      const img = el("img", "pic");
+      img.alt = "";  // the name is always written next to it
+      img.src = thing.image;
+      img.addEventListener("error", () => img.replaceWith(emoji()));
+      return img;
+    }
+
+    // afterCard: the feedback on the last answer is already on the previous card.
+    function quizCard(quiz, data, afterCard) {
+      const card = el("div", "quiz-card");
+      const intro = quiz.intro || (afterCard ? "" : quiz.last && quiz.last.text);
+      if (intro) card.appendChild(el("div", "quiz-intro", intro));
+      const top = el("div", "quiz-top");
+      top.append(el("span", "", quiz.number + " / " + quiz.total));
+      if (quiz.streak >= 2) top.append(el("span", "streak", "🔥 " + quiz.streak));
+      top.append(el("span", "score", "⭐ " + quiz.score));
+      const bar = el("div", "quiz-bar"), fill = el("i");
+      fill.style.width = (100 * (quiz.number - 1) / quiz.total) + "%";
+      bar.appendChild(fill);
+      card.append(top, bar);
+      const picking = quiz.type === "pick_item";
+      if (picking) {
+        card.appendChild(el("div", "quiz-ask", quiz.question.replace(/^[^:]*: /, "")));
+      } else {
+        const stage = el("div", "quiz-item");
+        stage.appendChild(picture(quiz.item));
+        card.append(stage, el("div", "quiz-ask", quiz.item.name));
+      }
+      const options = el("div", picking ? "quiz-picks" : "quiz-bins");
+      quiz.options.forEach(option => {
+        const button = el("button", "quiz-opt");
+        button.type = "button";
+        button.dataset.id = option.id;
+        button.append(picture(option), el("span", "", option.name));
+        button.addEventListener("click", () => answerCard(card, button, option));
+        options.appendChild(button);
+      });
+      const foot = el("div", "quiz-foot"), stop = el("button", "chip", quiz.stop.label);
+      stop.type = "button";
+      stop.addEventListener("click", () => sendMessage(quiz.stop.value, null, quiz.stop.label));
+      foot.appendChild(stop);
+      card.append(options, foot);
+      if (data.note) card.appendChild(el("div", "note", data.note));
+      return card;
+    }
+
+    // The item flies into the bin that was tapped.
+    function dropInto(card, button) {
+      const item = card.querySelector(".quiz-item .pic"), bin = button.querySelector(".pic");
+      if (!item || !bin || CALM.matches || !item.animate) return Promise.resolve();
+      const from = item.getBoundingClientRect(), to = bin.getBoundingClientRect();
+      const x = to.left + to.width / 2 - from.left - from.width / 2, y = to.top + to.height / 2 - from.top - from.height / 2;
+      const flight = item.animate([
+        { transform: "none", opacity: 1 },
+        { transform: `translate(${x * .6}px, -24px) scale(.8)`, opacity: 1, offset: .45 },
+        { transform: `translate(${x}px, ${y}px) scale(.15)`, opacity: .2 }
+      ], { duration: 520, easing: "ease-in", fill: "forwards" });
+      return Promise.race([flight.finished.catch(() => {}), new Promise(done => setTimeout(done, 800))]);
+    }
+
+    async function answerCard(card, button, option) {
+      if (send.disabled) return;
+      closePanel();
+      stopListening();
+      const buttons = [...card.querySelectorAll("button")];
+      buttons.forEach(b => { b.disabled = true; });
+      button.classList.add("chosen");
+      card.classList.add("waiting");
+      send.disabled = true;
+      const data = await ask(option.value, false);
+      send.disabled = false;
+      card.classList.remove("waiting");
+      if (!card.isConnected) return;  // the chat was cleared meanwhile (log in, log out)
+      const last = data.quiz && data.quiz.last;
+      if (!last) {
+        if (data.keepState) {  // no connection: the same card can be tapped again
+          buttons.forEach(b => { b.disabled = false; });
+          button.classList.remove("chosen");
+          return notice(data.answer);
+        }
+        return addReply(data);  // e.g. the quiz expired
+      }
+      // Load the next card's pictures while the feedback is read.
+      [data.quiz.item, ...(data.quiz.options || [])].forEach(thing => { if (thing && thing.image) new Image().src = thing.image; });
+      flowState = data.state || null;
+      activeControls = null;
+      const finished = !data.state;
+      const foot = card.querySelector(".quiz-foot");
+      const next = el("button", "chip chip-primary", t(finished ? "See result" : "Next") + " →");
+      next.type = "button";
+      pendingNext = () => {
+        pendingNext = null;
+        next.disabled = true;
+        const reply = addReply(data, true);
+        const first = reply.querySelector(".quiz-opt");
+        if (first && document.activeElement === document.body) first.focus({ preventScroll: true });
+      };
+      next.addEventListener("click", () => { if (pendingNext) pendingNext(); });
+      if (last.correct) await dropInto(card, button);
+      if (!card.isConnected) return;
+      button.classList.add(last.correct ? "right" : "wrong");
+      card.querySelectorAll(".quiz-opt").forEach(b => { if (b.dataset.id === last.right) b.classList.add("right"); });
+      card.querySelector(".score").textContent = "⭐ " + data.quiz.score;
+      card.querySelector(".quiz-bar i").style.width = (finished ? 100 : 100 * (data.quiz.number - 1) / data.quiz.total) + "%";
+      card.insertBefore(el("div", "quiz-feedback" + (last.correct ? " ok" : ""), last.text), foot);
+      if (!pendingNext) return;  // a message was typed during the animation: the next card is already there
+      foot.replaceChildren(next);
+      next.focus({ preventScroll: true });
+      scrollDown();
+    }
+
+    function quizResult(quiz, data, afterCard) {
+      const card = el("div", "quiz-card");
+      if (!afterCard && quiz.last) card.appendChild(el("div", "quiz-intro", quiz.last.text));
+      const badge = el("div", "quiz-badge");
+      if (quiz.badge) badge.append(el("div", "big", quiz.badge.emoji), el("div", "name", quiz.badge.name));
+      badge.appendChild(el("div", "text", quiz.text + (quiz.streak_text ? "\n" + quiz.streak_text : "")));
+      card.appendChild(badge);
+      if (quiz.missed) {
+        card.appendChild(el("div", "quiz-missed-title", quiz.missed_title));
+        quiz.missed.forEach(item => {
+          const row = el("div", "quiz-missed"), words = el("span", "words", item.name);
+          words.appendChild(el("small", "", item.where));
+          row.append(picture(item), words, picture(item.bin));
+          card.appendChild(row);
+        });
+      }
+      if (data.note) card.appendChild(el("div", "note", data.note));
+      card.appendChild(chips(data.suggestions || [], data.suggestion_labels));
+      return card;
+    }
+
+    function addReply(data, afterCard) {
+      const bubble = el("div", "msg bot");
+      log.appendChild(bubble);
+      fillBot(bubble, data, afterCard);
+      return bubble;
+    }
+
+    function fillBot(bubble, data, afterCard) {
+      if (data.quiz) {
+        bubble.className = "msg bot quiz";
+        bubble.removeAttribute("aria-label");
+        const asking = data.quiz.type.startsWith("pick");
+        bubble.replaceChildren((asking ? quizCard : quizResult)(data.quiz, data, afterCard));
+        flowState = data.state || null;
+        input.placeholder = t(DEFAULT_PLACEHOLDER);
+        activeControls = asking ? bubble : null;
+        // A long result card is read from its top; a question is shown whole.
+        if (asking) scrollDown(); else bubble.scrollIntoView({ block: "start" });
+        return;
+      }
       bubble.className = "msg bot";
-      bubble.textContent = data.answer || "Unable to retrieve the information right now.";
+      bubble.textContent = data.answer || t("Unable to retrieve the information right now.");
       if (data.note) bubble.appendChild(el("div", "note", data.note));
       if (data.suggestions && data.suggestions.length) bubble.appendChild(chips(data.suggestions, data.suggestion_labels));
       if (!data.keepState) flowState = data.state || null;
@@ -669,6 +889,7 @@
       if (!text) return;
       closePanel();
       stopListening();
+      if (pendingNext) pendingNext();  // typed instead of tapping "Next"
       // Buttons from the previous step can't be used again.
       if (activeControls) activeControls.querySelectorAll("button, input").forEach(b => { b.disabled = true; });
       activeControls = null;
@@ -682,14 +903,6 @@
       const data = await ask(text, wantsLocation(text), photo);
       send.disabled = false;
       fillBot(bubble, data);
-    }
-
-    function firstQuestionPerTopic(limit) {
-      const seen = new Set(), out = [];
-      for (const q of QUESTIONS) {
-        if (!seen.has(q.topic)) { seen.add(q.topic); out.push(q); }
-      }
-      return out.slice(0, limit);
     }
 
     // The logged-in citizen's first name (from /me), so the welcome greets them by name.
@@ -712,12 +925,53 @@
       const hello = el("div", "msg bot");
       welcomeText = document.createTextNode(greetText(t("WELCOME")));
       hello.appendChild(welcomeText);
-      // Two services and two awareness (IEC) starters, so citizens see both sides of the bot.
-      const ideas = firstQuestionPerTopic(2);
-      const awareness = ["Where do I throw leftover food?", "Play waste quiz"];
-      hello.appendChild(chips(ideas.map(q => q.question).concat(awareness),
-                              ideas.map(q => q.label || q.question).concat(awareness.map(t))));
+      hello.appendChild(menu());
       log.appendChild(hello);
+    }
+
+    // The three big buttons: App help, Waste sorting help, Play quiz.
+    function menu() {
+      const box = el("div", "menu");
+      SECTIONS.forEach(section => {
+        const button = el("button", "menu-btn"), words = el("span"), icon = el("span", "mi", section.icon);
+        icon.setAttribute("aria-hidden", "true");
+        words.append(el("strong", "", section.label), el("small", "", section.hint));
+        button.type = "button";
+        button.dataset.id = section.id;
+        button.append(icon, words);
+        button.addEventListener("click", () => {
+          if (send.disabled) return;  // a reply is on its way
+          if (section.message) sendMessage(section.message, null, section.label);
+          else openSection(section);
+        });
+        box.appendChild(button);
+      });
+      return box;
+    }
+
+    // Example questions of one section. Nothing is sent: the section only goes along as a hint.
+    function openSection(section) {
+      if (pendingNext) pendingNext();
+      if (activeControls) activeControls.querySelectorAll("button, input").forEach(b => { b.disabled = true; });
+      activeControls = null;
+      flowState = null;  // leaves a quiz or an unfinished registration; nothing was submitted
+      input.placeholder = t(DEFAULT_PLACEHOLDER);
+      activeSection = section.id;
+      addUser(section.icon + " " + section.label);
+      const bubble = el("div", "msg bot", section.intro);
+      const row = chips(section.questions.map(q => q.question), section.questions.map(q => q.label));
+      const back = el("button", "chip", "☰ " + t("Main menu"));
+      back.type = "button";
+      back.addEventListener("click", () => {
+        const again = el("div", "msg bot", t("What you can ask"));
+        again.appendChild(menu());
+        log.appendChild(again);
+        scrollDown();
+      });
+      row.appendChild(back);
+      bubble.appendChild(row);
+      log.appendChild(bubble);
+      scrollDown();
     }
 
     // ---------- Topics panel ----------
@@ -851,6 +1105,7 @@
       log.replaceChildren();
       flowState = null;
       activeControls = null;
+      activeSection = pendingNext = null;
       input.value = "";
       input.placeholder = t(DEFAULT_PLACEHOLDER);
       send.disabled = false;
@@ -927,7 +1182,8 @@
     // ---------- language switch ----------
     const langSelect = $("langSelect");
     function loadQuestions() {
-      return fetch("/questions?lang=" + lang).then(r => r.json()).then(q => { QUESTIONS = q; }).catch(() => { QUESTIONS = []; });
+      const load = (path, use) => fetch(path + "?lang=" + lang).then(r => r.ok ? r.json() : []).then(use).catch(() => use([]));
+      return Promise.all([load("/questions", q => { QUESTIONS = q; }), load("/sections", s => { SECTIONS = s; })]);
     }
     function applyLang() {
       document.documentElement.lang = lang;
@@ -942,7 +1198,9 @@
       lang = langSelect.value;
       try { localStorage.setItem("chatLang", lang); } catch { /* private mode: not remembered */ }
       applyLang();
-      loadQuestions();
+      loadQuestions().then(() => {
+        if (started && !log.querySelector(".user")) resetChat();  // nothing asked yet: the welcome in the new language
+      });
     });
     applyLang();
     loadQuestions().finally(openFromLink);

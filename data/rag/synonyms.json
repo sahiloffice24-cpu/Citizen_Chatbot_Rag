@@ -550,7 +550,11 @@
     "নয়",
     "नहीं",
     "ना",
-    "नही"
+    "नही",
+    "hoyni",
+    "hoini",
+    "hoeni",
+    "hoy ni"
   ],
   "dirty": [
     "unclean",
@@ -649,7 +653,13 @@
     "उठाया",
     "उठा",
     "उठाता",
-    "ले गए"
+    "ले गए",
+    "neoa",
+    "newa",
+    "neowa",
+    "neya",
+    "tola",
+    "নেয়া"
   ],
   "famous": [
     "popular",
@@ -757,6 +767,14 @@
     "टैक्स"
   ],
   "light": [
+    "darkness",
+    "dark",
+    "andhera",
+    "andhere",
+    "ondhokar",
+    "অন্ধকার",
+    "अंधेरा",
+    "अंधेरे",
     "lights",
     "streetlight",
     "streetlights",
@@ -830,7 +848,7 @@
     "porishkar",
     "cleaning"
   ],
-  "lying": [
+  "lying": ["throws", "threw", "dumps", "पड़ा", "पड़ी", "पड़े", "पड़ा", "पड़ी", "पड़े", 
     "pada",
     "padi",
     "pade",
@@ -845,6 +863,10 @@
     "heaps"
   ],
   "mosquito": [
+    "machchar",
+    "মশা",
+    "মশার",
+    "मच्छर",
     "mosquitoes",
     "mosquitos",
     "machhar",
@@ -1036,7 +1058,7 @@
     "natural",
     "greenery"
   ],
-  "_weak_words": [
+  "_weak_words": ["charge", 
     "app",
     "come",
     "coming",
@@ -1122,7 +1144,9 @@
     "stock",
     "stories",
     "story",
-    "weather"
+    "weather",
+    "tissue",
+    "tissues"
   ],
   "registercomplaint": [
     "complaint darj",
@@ -1247,7 +1271,7 @@
     "shikayat karna",
     "shikayat karni"
   ],
-  "_off_topic_words": [
+  "_off_topic_words": ["বিরিয়ানি", "বিরিয়ানি", "बिरयानी", "kamaye", "kamana", "kamaun", "aadhaar", "aadhar", "admission", "electricity", "cylinder", "lpg", "passport", "pension", "visa", "insurance", "treatment", "treat", "ব্যথা", "ব্যথার", "চাকরি", "বিয়ে", "সিনেমা", "আবহাওয়া", "दर्द", "नौकरी", "शादी", "मौसम", "फिल्म", "naukri", "chakri", "shaadi", "shadi", "biye", "dard", "byatha", "mausam", "abohawa", "bukhar", 
     "actor",
     "actress",
     "amazon",
@@ -1350,7 +1374,7 @@
     "জ্বর",
     "ডাক্তার"
   ],
-  "_other_places": [
+  "_other_places": ["assam", "bihar", "odisha", "jharkhand", "sikkim", "tripura", "delhi", "mumbai", "chennai", "bangalore", "bengaluru", "hyderabad", "gujarat", "kerala", "punjab", "rajasthan", "maharashtra", "karnataka", "goa", "kashmir", 
     "afghanistan",
     "africa",
     "america",

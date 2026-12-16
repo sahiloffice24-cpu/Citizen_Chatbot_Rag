@@ -4,7 +4,7 @@ Order of answering (app/chat.py): flows and quiz -> QA engine (answer_guides) ->
 FAQ and waste items (RAG) -> matching by meaning -> **this** -> the "Did you mean" question.
 
 Rules (see README, "LLM fallback"):
-  * Off unless LLM_ENABLED=true and LLM_PROVIDER, LLM_API_KEY and LLM_MODEL are set.
+  * Off unless LLM_ENABLED=true, LLM_WRITE_ANSWERS=true and LLM_PROVIDER, LLM_API_KEY and LLM_MODEL are set.
     Off, the chatbot behaves exactly as before.
   * Grounded: the model sees only the few waste FAQ entries, waste items and categories
     closest to the question, and a few passages of our waste PDFs (app/docs.py, marked as
@@ -82,6 +82,12 @@ def settings() -> dict:
 def enabled() -> bool:
     s = settings()
     return s["enabled"] and s["provider"] in PROVIDERS and bool(s["api_key"]) and bool(s["model"])
+
+
+def writes_answers() -> bool:
+    """LLM_WRITE_ANSWERS: whether the model may also write an answer from our documents (this file).
+    Off by default: it then only picks one of our stored answers (app/ai_check.py)."""
+    return enabled() and _env("LLM_WRITE_ANSWERS", "false").lower() in {"1", "true", "yes", "on"}
 
 
 def log_path() -> str:
@@ -381,7 +387,7 @@ def _reply(answer: str, used: list[dict]) -> dict:
 
 async def answer(message: str) -> dict | None:
     """An answer written by the model from our documents, or None (then: "Did you mean")."""
-    if not enabled() or not message.strip():
+    if not writes_answers() or not message.strip():
         return None
     if iec._reports_problem(iec._tokens(message)) or (faq.PROBLEM.search(message) and not faq.QUESTION.search(message)):
         return None  # a problem report ("garbage not collected") is for complaints, never the LLM

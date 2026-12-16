@@ -54,17 +54,22 @@ def _mtime(path: Path) -> float:
     return path.stat().st_mtime if path.exists() else 0.0
 
 
+def _files(lang: str) -> tuple[Path, ...]:
+    """The waste FAQ's texts are kept apart; a text in <lang>.json wins."""
+    return I18N_DIR / f"faq_{lang}.json", I18N_DIR / f"{lang}.json"
+
+
 @lru_cache(maxsize=8)
-def _catalog(lang: str, mtime: float) -> dict[str, str]:
-    path = I18N_DIR / f"{lang}.json"
-    if not path.exists():
-        return {}
-    data = json.loads(path.read_text(encoding="utf-8"))
+def _catalog(lang: str, mtimes: tuple[float, ...]) -> dict[str, str]:
+    data: dict = {}
+    for path in _files(lang):
+        if path.exists():
+            data.update(json.loads(path.read_text(encoding="utf-8")))
     return {k: v for k, v in data.items() if not k.startswith("_") and isinstance(v, str)}
 
 
 def catalog(lang: str) -> dict[str, str]:
-    return _catalog(lang, _mtime(I18N_DIR / f"{lang}.json"))
+    return _catalog(lang, tuple(_mtime(path) for path in _files(lang)))
 
 
 def tr(text: str | None, lang: str | None = None) -> str | None:
@@ -83,7 +88,7 @@ def trf(text: str, **values) -> str:
 
 
 # Fields the APIs already send in Bengali (API document): shown instead of the English
-# field when the reply language is Bengali. Hindi has no such fields yet.
+# field when the reply language is Bengali. Hindi has no such fields: data/i18n/hi.json has the names.
 BENGALI_FIELDS = {
     "categoryNameEn": "categoryNameMr",
     "issueNameEn": "issueNameMr",
@@ -94,13 +99,17 @@ BENGALI_FIELDS = {
 
 
 def localize_record(record: dict) -> dict:
-    """A record with the API's own Bengali names swapped in, when replying in Bengali."""
-    if _lang.get() != "bn" or not isinstance(record, dict):
+    """A record with its names in the reply language: the API's own Bengali names, or our
+    translation (Hindi, or a Bengali name the API left out)."""
+    lang = _lang.get()
+    if lang == "en" or not isinstance(record, dict):
         return record
     out = dict(record)
     for english, bengali in BENGALI_FIELDS.items():
-        if out.get(bengali):
+        if lang == "bn" and out.get(bengali):
             out[english] = out[bengali]
+        elif isinstance(out.get(english), str):
+            out[english] = tr(out[english].strip())
     if isinstance(out.get("issues"), list):
         out["issues"] = [localize_record(i) for i in out["issues"]]
     return out

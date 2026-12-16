@@ -14,6 +14,14 @@ Links can open the chat directly: `/#chat` opens it, `/#ask=Where%20is%20the%20n
 
 The questions live in `app/questions.py` and are served at `GET /questions`. Each question maps to one existing API, and many questions share the same API. To add a question, add a line in `app/questions.py`; no API code changes are needed.
 
+## Welcome buttons
+
+The chat opens with three buttons: **App help**, **Waste sorting help** and **Play quiz** (`SECTIONS` in `app/questions.py`, served at `GET /sections?lang=`). The first two show example questions; the third starts the quiz. There is still **one chatbot** behind them: every question can be asked in every section.
+
+The page sends the opened section with each question (`section`: `app` or `waste`, optional in `/chat`). It is only a hint for unclear questions: when two answers are close, the opened section's is preferred, and its choices come first in "Did you mean". Clear questions get the same answer everywhere.
+
+"Which bin" with an item the chatbot does not know ("toilet cleaner bottle which bin") asks what the item is made of. It never falls into complaints or the toilet search because of a shared word.
+
 ## Questions you can ask
 
 Every section has several wordings that all call the same API.
@@ -72,8 +80,9 @@ Tip: Donate shoes that can still be worn.
 
 **Content source: `IEC/Waste_Segregation_Chatbot_Guidance_Revised.docx`**, the department's chatbot guidance. Every item reply is that document's "What the Chatbot Says" text (section 4), category texts come from sections 3 and 5, and item tips from the safe-handling table (section 5). Construction and demolition waste (bricks, rubble, tiles, cement, wash basins and commodes) goes in **no household bin**: the answer says to store it on the premises and book a separate municipal C&D pickup. Bengali and Hindi texts follow the English and still need a native-speaker check. The applied data lives only in the JSON files; to change an answer, edit the JSON.
 
-- **Items:** 111 items (106 household + 5 construction) in `data/iec/waste_items.json`, with names and spoken variants in all three languages. Small spelling mistakes are corrected ("batery"). Banned single-use plastic items (straws, plastic cutlery, earbuds…) say so (🚫), in the guidance's words.
-- **Categories and bins:** `data/iec/waste_categories.json` holds 9 categories (wet, garden, dry recyclable, dry other, sanitary, domestic hazardous, household medical, e-waste, construction debris). Each has its bin (`null` with a `where` text for construction waste, which has no household bin), what goes in it, how to prepare it, why, and its section of the guidance. **To change a bin colour, edit the category's `bin` only:** every answer and the quiz follow.
+- **Department item list:** `IEC/Categorywise Waste Content.docx` (1,096 lines, 970 different). Every line is named word for word under `department` of one item or category, and `tests/test_department_items.py` asks the chatbot about each one. For a new version, run `python -m tools.read_department_items`; that test then names the lines still to be placed. The list has no household bin colours (its bag colours are for hospitals), so bins follow the approved guidance. Where the two differ, the guidance is kept and the test's `KEPT` table says why; the department should confirm: tiles, sanitary ware and debris (C&D pickup, list says dry), large furniture (bulky pickup, list says dry), pads, diapers and condoms (wrapped, blue; list says biomedical), e-waste (red; list puts it under dry but separate).
+- **Items:** 163 items in `data/iec/waste_items.json`, with names and spoken variants in all three languages. Small spelling mistakes are corrected ("batery"). Banned single-use plastic items (straws, plastic cutlery, earbuds…) say so (🚫), in the guidance's words.
+- **Categories and bins:** `data/iec/waste_categories.json` holds 13 categories (used cooking oil, hospital waste, industrial chemicals and bulky items, which go in no household bin, and wet, garden, dry recyclable, dry other, sanitary, domestic hazardous, household medical, e-waste, construction debris). Each has its bin (`null` with a `where` text for construction waste, which has no household bin), what goes in it, how to prepare it, why, and its section of the guidance. **To change a bin colour, edit the category's `bin` only:** every answer and the quiz follow.
 - **Also answers:** "What is wet waste?", "What goes in the blue bin?", "How do I segregate waste?".
 - **Unknown items: ask, don't guess.** "Where do I throw my yoga mat?" → "What is it mainly made of?" with buttons, then the category's answer. The item name is written to `logs/iec_unknown_items.jsonl` (set `IEC_LOG_PATH`, or empty to switch off; long numbers are masked) so it can be added to the catalogue.
 - **Existing answers are untouched:** an item question needs a catalogue item plus a "where does it go" word (or only the item). All 390 existing benchmark and topic questions are checked by a test, and the unknown-item question is asked only when the chatbot would otherwise not understand.
@@ -82,25 +91,26 @@ Both files are marked `"status": "approved"`, so answers carry no "not yet appro
 
 ## Waste-sorting quiz (IEC)
 
-A game in the chat (`app/quiz.py`): the bot shows an item ("🍌 Banana peel"), the citizen taps a bin (🟢 Green wet / 🔵 Blue dry / 🔴 Red hazardous / 🟡 Yellow biomedical), gets told whether it was right and why, and sees a score after 10 items.
+A game in the chat (`app/quiz.py`): the bot shows a picture of an item, the citizen taps one of four dustbin pictures (green wet / blue dry / red hazardous / yellow biomedical), gets told whether it was right and why, and sees a badge and the items to remember after 10 questions. Questions 4 and 8 are the other way round: "Which of these goes in the blue bin?", with four items to pick from.
 
 - **Start:** any message with "quiz" (`কুইজ`, `क्विज़`), or "game"/"play" together with a waste word ("waste sorting game"). Nothing else starts it, and it does not change how other questions are answered.
-- **Android:** nothing new. It uses `/chat`, `state` and `input` buttons exactly like registration. The final reply has `quiz_score: {score, total}` and a "Play again" suggestion.
+- **Game card (web page):** a right answer drops into the bin, a wrong one shakes and the right bin is marked; a progress bar, score and streak ("🔥 3 in a row!"). No animation when the device asks for reduced motion.
+- **Pictures:** `app/static/quiz/bins/<bin>.svg` and `app/static/quiz/items/<item id>.svg`, drawn for this project. Items without a file show their emoji. **To add or replace one**, put a square `.webp`, `.png`, `.jpg` or `.svg` named after the item's id in that folder (for example `items/old_shoes.webp`); a photo is used before the `.svg`. No code change or restart. Use only pictures we made or may use. Newer emoji show as an empty box on older phones, so those items should always have a picture.
+- **Badges:** 🏆 Swachh Champion (9 or more of 10), ♻️ Bin Hero (5 or more), 🌱 Beginner.
+- **Android:** it works unchanged with `/chat`, `state` and `input` buttons exactly like registration. An app that draws its own chat can build the same card from the reply's `quiz` object: `type` (`pick_bin`, `pick_item`, `finished`, `stopped`), `number`, `total`, `score`, `streak`, `item`, `bin`, `options` (send back `value`; `image` is a path on this server, or null: show `emoji`), `last` (the result of the previous answer), and at the end `badge` and `missed`. The final reply has `quiz_score: {score, total}` and a "Play again" suggestion.
 - **Leaving:** "Stop quiz" ends it with the score so far. A real question typed during the quiz ("where is the nearest toilet?") ends the quiz and is answered as usual.
-- **Content:** the same item list as the IEC answers (`data/iec/waste_items.json`); each item's bin comes from its category. Items marked `"quiz": false` are left out.
+- **Content:** the same item list as the IEC answers (`data/iec/waste_items.json`); each item's bin comes from its category. Every item that has a household bin is in the quiz (151; only `condom` is marked `"quiz": false`). In English each is asked under its own name or one of its lines in the department's list ("Mango peels", "Apple cores"); that list has no Bengali or Hindi, so those show the item's name. A game has 3 green, 3 blue, 3 red and 1 yellow item.
 - **Content:** the approved guidance (see above). Construction waste is not in the quiz, since it goes in no household bin.
 
-### Planned: a more entertaining quiz (not built yet)
+### Planned: more for the quiz (not built yet)
 
-Ideas to make the quiz more attractive. None needs a login, a database or an AI model. All text must be in English, Bengali and Hindi, and new text needs the department's approval.
+Built on 16 December 2026: the game card, streaks, badges and "which of these goes in...". Still ideas, none needing a login, a database or an AI model. All text must be in English, Bengali and Hindi, and new text needs the department's approval.
 
-1. **Game card:** a big item picture, four coloured bin buttons and a progress bar. The item drops into the bin when the answer is right; the bin shakes when it is wrong. Sounds off by default, animation light enough for cheaper phones.
-2. **Streaks:** "🔥 3 in a row!" with bonus points for correct answers in a row.
-3. **Mascot:** a friendly character (for example "Safai Didi" or a talking dustbin) that reacts to each answer.
-4. **Result card:** a badge for the score (🌱 Beginner, ♻️ Bin Hero, 🏆 Swachh Champion) and the items answered wrong with their right bins, so people learn from them.
-5. **Festival rounds:** themed rounds for Durga Puja, Diwali and weddings, using the waste people have at that time (for example puja flowers, or leftover food after a wedding). Each item needs a theme tag in `data/iec/waste_items.json`; items not in the list yet need their bin approved by the department first.
-
-The game card is a change to the web page (`app/static/index.html`). If the Android app draws its own chat screen, its team has to build that part; streaks, mascot messages and badges can be sent as text in the `/chat` reply.
+1. **Mascot:** a friendly character (for example "Safai Didi" or a talking dustbin) that reacts to each answer.
+2. **Festival rounds:** themed rounds for Durga Puja, Diwali and weddings, using the waste people have at that time. Each item needs a theme tag in `data/iec/waste_items.json`; items not in the list yet need their bin approved by the department first.
+3. **Odd one out:** three items belong in the same bin and one does not.
+4. **Clean or dirty?** The same item in two states, such as a clean and a greasy pizza box. The bins must be approved first.
+5. **Sounds**, off by default, and bonus points for streaks.
 
 ## Waste FAQ from official documents (draft content)
 
@@ -122,11 +132,27 @@ and keep the right mix of greens and browns.
 - **Better than a weak match:** when the chatbot's usual matcher picks a guide with low confidence and a FAQ entry fits clearly better (score ≥ 0.6 and 0.15 above the guide), the FAQ answers ("What is special care waste?" no longer shows van locations). A problem report that is not a question ("people throw garbage in the drain") always stays a complaint.
 - **Adding entries:** edit the JSON; no code change or restart. Add a word to `anchor_words` only if no complaint, API or waste-item question uses it.
 
-⚠️ **Not approved (except the `approved` entries above).** Every other FAQ answer carries `sample_content: true` and a "not yet approved" note until the department reviews it and the file's `status` becomes `approved`. Bengali and Hindi answers are still to be written (the bot says "English only for now"). The plastic entries must be checked against later amendments. Segregation and bin answers wait for the **Solid Waste Management Rules 2026**, which replaced the 2016 rules on 1 April 2026.
+⚠️ **Not approved (except the `approved` entries above).** Every other FAQ answer carries `sample_content: true` and a "not yet approved" note until the department reviews it and the file's `status` becomes `approved`. Bengali and Hindi answers are in `data/i18n/faq_bn.json` and `faq_hi.json`, keyed by the exact English text (**machine-drafted on 16 December 2026: a native speaker must review them**). If an English text is edited, its translation no longer applies and the bot shows English with an "English only for now" note until a new one is added. The plastic entries must be checked against later amendments. Segregation and bin answers wait for the **Solid Waste Management Rules 2026**, which replaced the 2016 rules on 1 April 2026.
 
-Known issues found while testing, **not changed** (they are how the chatbot already behaved): "what counts as wet waste" starts the blood-donor flow, and "geela kachra kya hota hai" / "How can I manage kitchen waste at home?" answer with garbage vehicles.
+## AI check for unclear waste questions (the AI picks, our answer is shown)
 
-## LLM fallback (off until a key is set)
+`app/ai_check.py`. When the chatbot is unsure about a **waste** question, the AI gets the question and a numbered list of
+*our waste* questions, and replies with a number, `OFF` (not about waste) or `NONE`. The citizen sees our stored answer,
+word for word; text written by the AI is ignored.
+
+- **Waste segregation only.** Nothing about the app is sent: complaints, registrations, vehicles, toilets, blood donors,
+  profile, payments, city information, or a problem being reported. The bot answers those itself.
+- **No access to our API.** The AI is offered waste answers only, which come from files. No reply it can give starts a
+  registration or an API call (`tests/test_ai_check.py`).
+- **Only unclear questions.** Clear questions, waste items, greetings, the quiz and emergencies never go to it.
+- **Cost.** About 760 tokens in and 2 out per question. The same question is asked once (kept in memory until a
+  restart); `LLM_DAILY_LIMIT` (2000 a day per server process, 0 = none) caps the rest.
+- **If it fails** (timeout, rate limit, limit reached, strange reply) the citizen gets the answer as without AI.
+- **Private.** Only the typed waste question leaves our server. A message with a phone number, an ID, an e-mail address, or words such as "my name" or "my address" is not sent at all. The profile is never sent.
+- **On/off:** `LLM_ENABLED` with the `LLM_` key and model in `.env`. Picks are logged in `logs/llm_answers.jsonl`
+  (`"event": "check"`): often-picked wordings can be added to our own questions, and then cost nothing.
+
+## LLM fallback: answers written by the AI (off, `LLM_WRITE_ANSWERS=false`)
 
 The last step before "Did you mean" (`app/llm.py`). Questions are answered in this order:
 
@@ -137,7 +163,7 @@ The last step before "Did you mean" (`app/llm.py`). Questions are answered in th
 5. **LLM fallback**, only when steps 1–4 found nothing (`not_understood` or `out_of_scope`).
 6. "Did you mean" / ask back, exactly as before.
 
-**Switching it on:** in `.env` set `LLM_ENABLED=true`, `LLM_PROVIDER` (`anthropic`, `openai` or `azure`), `LLM_API_KEY` and `LLM_MODEL`, then restart. For `anthropic`, also run `pip install -r requirements-llm.txt`. With any of these blank the LLM is never called, and every answer is the same as without it (`tests/test_llm.py` checks this).
+**Switching it on:** in `.env` set `LLM_ENABLED=true`, `LLM_WRITE_ANSWERS=true`, `LLM_PROVIDER` (`anthropic`, `openai` or `azure`), `LLM_API_KEY` and `LLM_MODEL`, then restart. For `anthropic`, also run `pip install -r requirements-llm.txt`. With any of these blank the LLM is never called, and every answer is the same as without it (`tests/test_llm.py` checks this).
 
 Rules it follows:
 - **Grounded only.** The model gets the question plus up to 6 of our documents closest to it (waste FAQ entries, waste items, waste categories with their bin), and up to 3 passages from the waste PDFs (see *Waste PDFs as background* below). It must answer from them or reply `NO_ANSWER`. With no document close to the question (cricket, "asdfgh"), the model is not called at all.
@@ -212,6 +238,24 @@ How it avoids wrong answers:
 **Accuracy benchmark.** `tests/benchmark_cases.py` holds about 290 realistic questions (typos, joined words, Hinglish, Bengali, off-topic) with the answer each should get. `tests/test_benchmark.py` fails if accuracy drops below 95%; run `python -m tests.test_benchmark` for a report of every wrong answer.
 
 When a citizen's wording is misunderstood, add it as an example (or add a synonym), then add the question to `tests/benchmark_cases.py`.
+
+### Off-topic questions and emergencies
+
+A question must be *about* what it matches, not only share a word with it (`app/scope.py`):
+
+- **Real words are never typos.** `data/words/english.txt` (79,000 English words, from Hunspell/SCOWL, licence next
+  to it) stops "police" being read as "place". Rebuild it with `tools/build_english_words.py`.
+- **Words we do not use count against a match.** "Can I throw my *wife* in the drain" is not "can I throw garbage in
+  the drain". Nothing is listed by hand: a new FAQ entry or waste item makes its own words known.
+- **An action alone is not a topic.** "Can I *sell* my house" does not reach the answer on selling dry waste
+  (`ACTIONS` in `app/faq.py`); a guide needs one of its `needs` words (`data/rag/answer_guides.json`).
+- Nothing of ours named: the citizen is told directly what the chatbot is for. One of our topics named, but the
+  question not understood: "Did you mean".
+- **Emergencies first:** self-harm, violence, or a person in danger gets 112 (and Tele-MANAS 14416 for self-harm),
+  before any other answer. The wording still needs the department's approval.
+
+Add off-topic questions that slip through to `tests/test_scope.py`. Bengali, Hindi and Hinglish have no full word
+list, so there the hand-made `_off_topic_words` in `data/rag/synonyms.json` still matters.
 
 ## Additional read-only APIs (API layer only)
 

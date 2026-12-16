@@ -121,7 +121,8 @@ def test_every_category_uses_one_of_the_four_bins():
     cat = iec.catalogue()
     assert set(cat["bins"]) == {"green", "blue", "red", "yellow"}
     # Only construction waste has no household bin (approved guidance, section 2).
-    assert {k: c.get("bin") for k, c in cat["categories"].items() if c.get("bin") not in cat["bins"]} == {"c_and_d": None, "bulky": None}
+    assert {k: c.get("bin") for k, c in cat["categories"].items() if c.get("bin") not in cat["bins"]} == {
+        "c_and_d": None, "bulky": None, "used_oil": None, "healthcare": None, "industrial": None}
 
 
 def test_segregation_answer_names_separate_construction_pickup():
@@ -231,7 +232,7 @@ def test_no_two_items_share_a_name():
     cat = iec.catalogue()
     clashes = [(item["id"], phrase) for item in cat["items"]
                for phrase in list(item["name"].values()) + item.get("aliases", [])
-               if (key := tuple(iec._content(iec._tokens(phrase), name=True))) and cat["index"][key]["id"] != item["id"]]
+               if (key := tuple(iec._content(iec._tokens(phrase), name=True))) and (cat["index"].get(key) or cat["of_waste"][tuple(iec._tokens(phrase))])["id"] != item["id"]]
     assert not clashes
 
 

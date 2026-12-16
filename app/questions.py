@@ -8,8 +8,8 @@ that specific wording (so we never pretend it does).
 """
 
 _CITY_LEVEL_ONLY = (
-    "The How to Reach API only provides general travel information for reaching the city "
-    "(by road, train and air). It does not have directions to specific places or offices."
+    "I only have general information on how to reach the city by road, train and air, "
+    "not directions to specific places or offices."
 )
 
 
@@ -96,3 +96,19 @@ def normalize(text: str) -> str:
 
 
 QUESTION_LOOKUP = {normalize(q["question"]): q for q in QUESTIONS}
+
+
+# The three buttons the chat opens with. One chatbot answers everything: "app" and "waste" only show
+# example questions and give a hint for unclear ones (app/chat.py `section`).
+SECTIONS = [
+    {"id": "app", "icon": "📱", "label": "App help", "hint": "Complaints, toilets, vans, donors",
+     "intro": "What do you need help with? Tap a question or type your own:",
+     "questions": ["I want to register a complaint", "What is my complaint status?", "Where is the nearest garbage van?",
+                   "Where is the nearest public toilet?", "Find blood donors."]},
+    {"id": "waste", "icon": "♻️", "label": "Waste sorting help", "hint": "Which bin, compost, plastic rules",
+     "intro": "Ask which bin any waste goes in. Tap a question or type your own:",
+     "questions": ["How do I segregate my waste?", "Where do I throw leftover food?", "Where do I throw a used battery?",
+                   "How do I do pot composting?", "Which single-use plastic items are banned?"]},
+    {"id": "quiz", "icon": "🎮", "label": "Play quiz", "hint": "Can you pick the right bin?",
+     "message": "Play waste quiz"},
+]

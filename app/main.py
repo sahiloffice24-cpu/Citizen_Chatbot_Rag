@@ -1,14 +1,17 @@
+import mimetypes
 import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import embed, i18n, test_login
 from .api_client import close_client
 from .chat import QUESTIONS, first_name, process_chat
+from .questions import SECTIONS
 
 
 @asynccontextmanager
@@ -23,6 +26,11 @@ app = FastAPI(title="Citizen Chatbot", lifespan=lifespan)
 
 # The front end: a mobile app preview with the help chat behind a button in the bottom corner.
 PAGE_PATH = Path(__file__).resolve().parent / "static" / "index.html"
+
+# Quiz pictures (bins and items): app/static/quiz/. Windows may not know the type of .svg and .webp files.
+mimetypes.add_type("image/svg+xml", ".svg")
+mimetypes.add_type("image/webp", ".webp")
+app.mount("/static/quiz", StaticFiles(directory=PAGE_PATH.parent / "quiz"), name="quiz-pictures")
 
 # Complaint photos: the API document's sample was about 600 KB; allow up to 5 MB.
 MAX_PHOTO_BYTES = 5 * 1024 * 1024
@@ -42,6 +50,8 @@ class ChatRequest(BaseModel):
     state: str | None = Field(default=None, max_length=4000)
     # The app's language: en, bn or hi. Without it, the reply follows the script typed in.
     lang: str | None = Field(default=None, pattern="^(en|bn|hi)$")
+    # The help section the citizen opened (GET /sections): a hint for unclear questions only.
+    section: str | None = Field(default=None, pattern="^(app|waste)$")
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -62,6 +72,17 @@ async def questions(lang: str = "en"):
     what to show, in the app's language."""
     lang = lang if lang in i18n.LANGS else "en"
     return [{**q, "label": i18n.tr(q["question"], lang), "topic_label": i18n.tr(q["topic"], lang)} for q in QUESTIONS]
+
+
+@app.get("/sections")
+async def sections(lang: str = "en"):
+    """The welcome buttons: App help, Waste sorting help, Play quiz. `message` (the quiz) is sent as it is;
+    the others show `intro` and their `questions`, and send `id` as `section` with the next /chat messages."""
+    lang = lang if lang in i18n.LANGS else "en"
+    return [{"id": s["id"], "icon": s["icon"], "label": i18n.tr(s["label"], lang), "hint": i18n.tr(s["hint"], lang),
+             "intro": i18n.tr(s.get("intro"), lang), "message": s.get("message"),
+             "questions": [{"question": q, "label": i18n.tr(q, lang)} for q in s.get("questions", [])]}
+            for s in SECTIONS]
 
 
 class TestLoginRequest(BaseModel):
@@ -99,7 +120,8 @@ async def me(http: Request):
 @app.post("/chat")
 async def chat(request: ChatRequest, http: Request):
     _mark(http)
-    return await process_chat(request.message, request.latitude, request.longitude, request.state, lang=request.lang)
+    return await process_chat(request.message, request.latitude, request.longitude, request.state, lang=request.lang,
+                              section=request.section)
 
 
 @app.post("/chat/photo")
