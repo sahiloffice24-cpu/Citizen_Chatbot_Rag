@@ -541,7 +541,16 @@ def understand(message: str, api_name: str | None = None, trusted_only: bool = T
 # Fixed phrases built on one of our words that mean something else.
 OTHER_MEANING = re.compile(
     r"\bblood\s+(pressure|sugar|test|report|cancer|clot)\b|\bburn(ing)?\s+(belly\s+)?(fat|calories|cd|dvd)\b|"
-    r"\b(buy|sell|rent|hire|purchase)(ing)?\s+(a|an|my|the)?\s*(new|old|used)?\s*(truck|van|car|vehicle|bike|lorry|tractor)\b", re.IGNORECASE)
+    r"\b(buy|sell|rent|hire|purchase)(ing)?\s+(a|an|my|the)?\s*(new|old|used)?\s*(truck|van|car|vehicle|bike|lorry|tractor)\b|"
+    r"\b(eat|eating|drink|drinking)\s+(the\s+|my\s+)?(waste|garbage|trash|rubbish|compost|plastic)\b|"
+    r"\b(bites?|sting)\s+(treatment|cream|medicine|remedy|cure)\b|\b(old|bad|good|childhood)\s+memories\b|"
+    r"\b(buy|order|shop)\b(?!.*\b(bins?|dustbins?|compost\w*)\b).*\bonline\b|"
+    r"\b(boss|husband|wife|friend|boyfriend|girlfriend|teacher|neighbou?r|brother|sister|life|job|phone|team)\s+is\s+(a\s+|such\s+|total\s+)*(garbage|trash|rubbish)\W*$|"
+    r"^\W*how\s+(to|do\s+i|can\s+i|do\s+plants)\s+(wash\s+(my\s+)?clothes|charge\s+(a\s+|my\s+|the\s+)?\w*\s?(battery|phone|mobile|laptop)|make\s+(their\s+)?food)\W*$|"
+    # National programmes: not about sorting waste ("swachh bharat toilet near me" is still a toilet question).
+    r"^\W*((what\s+is|what's|about|tell\s+me\s+about)\s+)?(the\s+)?(swachh?\s+bharat(\s+(mission|abhiyan))?(\s+urban)?|"
+    r"swachh?\s+s[au]rvekshan|sbm)(\s+(kya\s+hai|ki|kee))?\W*$|"
+    r"^\W*(স্বচ্ছ (ভারত( মিশন)?|সর্বেক্ষণ)( কী| কি)?|स्वच्छ (भारत( मिशन)?|सर्वेक्षण)( क्या है)?)\W*$", re.IGNORECASE)
 
 
 def out_of_scope(message: str) -> bool:

@@ -62,7 +62,7 @@ The chat can now register a complaint (`POST /api/Grievance/submit`), register a
 - **Nothing is submitted without the summary being confirmed.** "cancel" stops at any step. The same Submit sent twice files once.
 - **Live submission is off** unless `ALLOW_LIVE_SUBMIT=true`, because a real submit files a real complaint. While it is off, nothing is sent and the reply shows exactly what would be sent (`request_preview`, visible with `?debug=1`).
 
-API changes for the app: `/chat` replies during a registration carry `state` (send it back unchanged with the next message) and `input` (`choice` buttons, `text` prompt, `date` picker, or the final `confirm` with `photo_option`). "Submit with photo" goes to `POST /chat/photo` as multipart (`message`, `state`, `photo`; JPEG only, as the Grievance API document gives `imageFile`; up to 5 MB). Servers behind a load balancer must share `CHAT_STATE_SECRET`.
+API changes for the app: `/chat` replies during a registration carry `state` (send it back unchanged with the next message) and `input` (`choice` buttons, `text` prompt, `date` picker, or the final `confirm` with `photo_option`). "Submit with photo" goes to `POST /chat/photo` as multipart (`message`, `state`, `photo`; JPEG only, as the Grievance API document gives `imageFile`; up to 601 KB). Servers behind a load balancer must share `CHAT_STATE_SECRET`.
 
 Open questions for the backend team: how the chatbot server verifies the app's login token; where `walletId`, `DistrictId`, `Pincode`, `ZoneId` and `WardId` come from (not in `GetCitizenById`); whether the photo is required; what `BD_LastBD_Date` should be for someone who never donated.
 
@@ -146,10 +146,10 @@ word for word; text written by the AI is ignored.
   registration or an API call (`tests/test_ai_check.py`).
 - **Only unclear questions.** Clear questions, waste items, greetings, the quiz and emergencies never go to it.
 - **Cost.** About 760 tokens in and 2 out per question. The same question is asked once (kept in memory until a
-  restart); `LLM_DAILY_LIMIT` (2000 a day per server process, 0 = none) caps the rest.
+  restart); `LLM_DAILY_LIMIT` (2000 a day per server process, 0 = none) caps the rest, and `LLM_DAILY_LIMIT_PER_PERSON` (10) caps one person.
 - **If it fails** (timeout, rate limit, limit reached, strange reply) the citizen gets the answer as without AI.
 - **Private.** Only the typed waste question leaves our server. A message with a phone number, an ID, an e-mail address, or words such as "my name" or "my address" is not sent at all. The profile is never sent.
-- **On/off:** `LLM_ENABLED` with the `LLM_` key and model in `.env`. Picks are logged in `logs/llm_answers.jsonl`
+- **On/off without a restart:** set `LLM_ENABLED=false` (or `true`) in `.env` and save; it counts from the next question. Everything else keeps working from our own data. The other `LLM_` settings need a restart. Picks are logged in `logs/llm_answers.jsonl`
   (`"event": "check"`): often-picked wordings can be added to our own questions, and then cost nothing.
 
 ## LLM fallback: answers written by the AI (off, `LLM_WRITE_ANSWERS=false`)
@@ -393,6 +393,30 @@ Needed: a list or an API of e-waste, recycling and hazardous-waste drop points (
 
 When the list arrives: add it as a data file or API, a guide for "nearest e-waste / recycling centre" (nearest first, like toilets), and a link from the e-waste and hazardous item answers.
 
+## Limit requests per person
+
+`app/limits.py`. **Questions answered from our own data are not limited** (decided 2026-12-16): they cost nothing. Only AI questions and photos are. Over the AI limit the chatbot still answers, without the AI. Over any other limit the citizen gets a normal chat reply in their language ("You are sending messages very fast. Please wait 20 seconds and try again."), and the registration or quiz they were in stays open. The server sends it as HTTP 429 with `answer`, `detail`, `answer_guide: "rate_limited"` and `retry_after` (seconds). Someone in danger still gets the emergency number.
+
+| Setting (`.env`, 0 = no limit) | Default | Counts |
+|---|---|---|
+| `RATE_LIMIT_PER_MINUTE` | 0 (off) | messages of one person |
+| `RATE_LIMIT_PER_DAY` | 0 (off) | messages of one person, until midnight in India |
+| `RATE_LIMIT_PHOTOS_PER_HOUR` | 10 | photos of one person |
+| `RATE_LIMIT_IP_PER_MINUTE` | 0 (off) | everyone behind one internet address together |
+| `LLM_DAILY_LIMIT_PER_PERSON` | 10 | questions of one person that go to the AI |
+
+- **One person** is the random id the chat page keeps on the phone (`X-Device-Id` header, 16-64 letters and digits). Any other client must send one too; without it the internet address is counted as one person. Many phones in India share one address, so the address alone is not used.
+- Requests over 64 KB (`/chat`) or about 850 KB (`/chat/photo`) are refused before they are read.
+- **Behind a reverse proxy** the server must be told the citizen's real address, or everybody counts as one address: the proxy sends `X-Forwarded-For`, and uvicorn runs with `--forwarded-allow-ips <proxy address>`.
+- The counts are in the memory of one server process. With several workers or servers each counts by itself, so the real limit is higher.
+- **Attacks:** with the message limits off, nothing in the app stops a program that sends thousands of messages a second. Block that on the proxy, load balancer or firewall.
+
+**Photo size:** at most 601 KB, the size in the Grievance API document (it describes its tested photo and names no maximum). The chat page shrinks every photo to fit. Any other client must do the same, or gets HTTP 413.
+
+## What is left out of the government documents
+
+Not answered to citizens (kept in the files with `audience: "official"`): national programmes (Swachh Bharat Mission, Swachh Survekshan), volunteering campaigns, and the records for IEC teams and municipalities. Stories about other cities (Bhopal, Panaji, the Kumbh) are cut out of the answers: `TRIMMED` and `OFFICIAL` in `tools/convert_iec_dataset.py`.
+
 ## Before going live: known risks (not fixed yet)
 
 Found in a code review on 3 Dec 2026. Each one matters once the server is public and `ALLOW_LIVE_SUBMIT=true`.
@@ -403,8 +427,7 @@ Found in a code review on 3 Dec 2026. Each one matters once the server is public
 **2. `CHAT_STATE_SECRET` can be read before `.env` is loaded (low).** `app/flows.py` reads the secret when it is first imported. `app/chat.py` imports `flows` before it calls `load_dotenv()`. Starting through `app.main` works only because `api_client` happens to load `.env` first. Any other entry point would quietly use a random secret, and registrations would then break across servers.
 *Fix:* call `load_dotenv()` in `flows.py`, or read the secret when it is used. In production, set it as a real environment variable, not only in `.env`.
 
-**3. No rate limit (medium).** `/chat` and `/chat/photo` accept unlimited requests, including 5 MB photo uploads, from anyone who can reach the server.
-*Fix:* add a per-IP limit in the app (for example, the `slowapi` library) or on the reverse proxy or load balancer. Also cap the request body size there.
+**3. No rate limit (medium). Fixed 2026-12-16:** see "Limit requests per person" above.
 
 **4. The photo type is trusted from the browser (low). Fixed 2026-12-09:** only JPEG is accepted (the API document gives `imageFile` as image/jpeg), and the file's first bytes must be a JPEG's; the page converts every photo to JPEG before uploading (`tests/test_photo.py`). Original finding: `/chat/photo` checks the content type the client declares, not the file itself. A live submit would forward whatever was uploaded to the Grievance API.
 *Fix:* check the file's first bytes (its "magic number") to confirm it really is a JPEG, PNG, WebP or HEIC image before accepting it.

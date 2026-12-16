@@ -71,7 +71,7 @@ def test_nothing_about_the_app_goes_to_the_ai(ai, logged_in, message, section):
     assert ai.prompts == []
 
 
-WASTE_QUESTIONS = ["is it ok to burn plastic at home", "recycle my old memories"]
+WASTE_QUESTIONS = ["is it ok to burn plastic at home", "recycle my old thoughts"]
 
 
 @pytest.mark.parametrize("message", WASTE_QUESTIONS)
@@ -106,7 +106,7 @@ def test_dark_streets_and_mosquitoes_reach_the_complaint_answer(message):
 
 def test_off_topic_is_said_by_us(ai):
     ai.pick = "OFF"
-    reply = say("recycle my old memories")
+    reply = say("recycle my old thoughts")
     assert reply["answer_guide"] == "out_of_scope" and "state" not in reply
 
 
@@ -136,7 +136,7 @@ def test_text_from_the_ai_is_never_shown(ai, monkeypatch, bad):
 
 def test_the_same_question_is_paid_for_once(ai):
     ai.pick = "OFF"
-    for message in ("recycle my old memories", "Recycle my old memories?", "recycle my old memories"):
+    for message in ("recycle my old thoughts", "recycle my old thoughts?", "recycle my old thoughts"):
         say(message)
     assert len(ai.prompts) == 1
 
@@ -158,3 +158,18 @@ def test_writing_answers_is_off_unless_switched_on(ai, monkeypatch):
     assert llm.enabled() and not llm.writes_answers()
     monkeypatch.setenv("LLM_WRITE_ANSWERS", "true")
     assert llm.writes_answers()
+
+
+def test_the_switch_works_without_a_restart(ai, monkeypatch, tmp_path):
+    """LLM_ENABLED changed in .env while the server runs; the rest of the chatbot is not touched."""
+    import os
+    env = tmp_path / ".env"
+    monkeypatch.setattr(llm, "ENV_PATH", env)
+    monkeypatch.setattr(llm, "_switch", {"mtime": 0.0, "value": None})
+    assert llm.enabled()  # no change yet: the value from the start counts
+    for n, (text, on) in enumerate([("LLM_ENABLED=false", False), ("LLM_ENABLED=true", True), ("OTHER=1", True), ("LLM_ENABLED=", False)], 1):
+        env.write_text(text, encoding="utf-8")
+        os.utime(env, (n, n))
+        assert llm.enabled() is on, text
+    assert say("is it ok to burn plastic at home")["answer"] and not ai.prompts
+    assert say("battery kis bin me")["answer_guide"] == "iec:item:battery"

@@ -12,7 +12,8 @@ question and a numbered list of our waste questions. It replies with a number, O
 else is ignored, so nothing it writes can reach a citizen.
 
 Cost: called only when the chatbot is unsure (needed() below). The same question is asked once
-(CACHE_SIZE), and at most LLM_DAILY_LIMIT questions a day are sent by one server.
+(CACHE_SIZE), at most LLM_DAILY_LIMIT questions a day are sent by one server, and at most
+LLM_DAILY_LIMIT_PER_PERSON for one person.
 
 Uses the LLM_ settings of app/llm.py. Off, or on any failure, the chatbot answers as without it.
 """
@@ -20,7 +21,7 @@ import re
 import time
 from collections import OrderedDict
 
-from . import embed, faq, iec, llm, rag, scope
+from . import embed, faq, iec, limits, llm, rag, scope
 from .questions import normalize
 
 OFF, NONE = "off", "none"
@@ -29,7 +30,7 @@ CACHE_SIZE = 20_000
 
 # Words that make a question one about household waste, besides the items and the FAQ's own topics.
 WASTE = set("""
-    waste garbage trash rubbish litter kachra kachara kooda kuda moyla aborjona compost composting biogas landfill
+    waste wastage garbage trash rubbish litter kachra kachara kooda kuda moyla aborjona compost composting biogas landfill
     recycle recycling recyclable recycler reuse reusable plastic polythene segregate segregation segregating segregated
     bin bins dustbin ewaste hazardous biomedical sanitary raddi scrap kabadiwala manure fertiliser fertilizer organic
     worms peel peels peelings scraps leftover leftovers wrapper wrappers packaging sar khaad khad jaibo jaivik
@@ -94,11 +95,18 @@ def _private_or_app(message: str) -> bool:
 def _names_waste(message: str, words: list[str], guide: str) -> bool:
     """Names waste, a waste item or one of the waste FAQ's topics."""
     from . import chat
+    if rag.OTHER_MEANING.search(message):
+        return False  # "buy plastic bottles online", "can i eat waste"
     if WASTE & set(words):
         return True
     about = "" if chat.off_topic(message) else faq.about_waste(message)
-    # An item alone ("accha MOBILE kaun sa hai") or "BOOK a hall") counts only when the bot was about to ask back.
-    return about == "topic" or (about == "item" and guide in ("not_understood", "did_you_mean", "faq:did_you_mean"))
+    if about != "item":
+        return about == "topic"
+    # An item alone ("accha MOBILE kaun sa hai") or "BOOK a hall") counts only when the bot was about to ask
+    # back, and not in a question about something other than throwing it away ("how to charge BATTERY").
+    if guide not in ("not_understood", "did_you_mean", "faq:did_you_mean"):
+        return False
+    return not ASKS.search(message) or iec._has_intent(iec._content(iec._tokens(message)))
 
 
 # ---------- asking ----------
@@ -145,7 +153,7 @@ def _within_limit() -> bool:
         limit = int(llm._env("LLM_DAILY_LIMIT", "2000") or 0)
     except ValueError:
         limit = 2000
-    if limit and _sent["count"] >= limit:
+    if (limit and _sent["count"] >= limit) or not limits.ai_allowed():
         return False
     _sent["count"] += 1
     return True
