@@ -596,7 +596,7 @@
         "should men also segregate waste"
       ],
       "answer": {
-        "en": "No, it is everyone's responsibility. Household waste work often falls mainly on women. Sharing segregation tasks among all family members makes the habit stronger and fairer."
+        "en": "No, it is everyone's responsibility. Sharing segregation tasks among all family members makes the habit stronger and fairer."
       },
       "citizen_action": {
         "en": "Share waste tasks among all household members."
@@ -724,7 +724,7 @@
         "purani cheezon ka dobara use"
       ],
       "answer": {
-        "en": "Reuse saves energy, resources and money: for example, turn old jeans into a bag. Indian cities have run reuse campaigns: Bhopal's Bartan Bank (utensil bank) and Kitaab Ghar (book sharing), and Panaji promoted cloth bags and steel plates."
+        "en": "Reuse saves energy, resources and money: for example, turn old jeans into a bag."
       },
       "citizen_action": {
         "en": "Repair, repurpose or share items before discarding them."
@@ -790,7 +790,7 @@
         "পুরোনো কাগজ বিক্রি"
       ],
       "answer": {
-        "en": "Yes. Clean dry waste with market value, such as newspaper, cardboard, metal and plastic bottles, can be sold to the raddiwala. Some cities also run exchange schemes: Panaji's 'Shop with Your Waste' let residents exchange clean recyclables for notebooks, pens or erasers."
+        "en": "Yes. Clean dry waste with market value, such as newspaper, cardboard, metal and plastic bottles, can be sold to the raddiwala."
       },
       "citizen_action": {
         "en": "Sell or exchange clean recyclables through local channels; give the rest to the dry waste collector."
@@ -945,7 +945,7 @@
         "why compost if municipality collects"
       ],
       "answer": {
-        "en": "Composting at source reduces what has to be transported and processed, and produces useful manure. Households, communities and institutions should compost wet waste where it is made whenever possible. In Alappuzha, about 9,000 households make their own fertiliser."
+        "en": "Composting at source reduces what has to be transported and processed, and produces useful manure. Households, communities and institutions should compost wet waste where it is made whenever possible."
       },
       "citizen_action": {
         "en": "Compost if you have space; otherwise hand wet waste separately to the collector."
@@ -1027,7 +1027,7 @@
         "can a school make compost"
       ],
       "answer": {
-        "en": "Yes. Schools can set up a composting area in the garden, managed by students. Taliparamba involved around 15 schools in its Thelima project."
+        "en": "Yes. Schools can set up a composting area in the garden, managed by students."
       },
       "citizen_action": {
         "en": "Start a school compost corner managed by students."
@@ -1098,7 +1098,7 @@
         "প্লাস্টিক কম ব্যবহার"
       ],
       "answer": {
-        "en": "Refuse single-use items such as plastic cutlery, plates and straws, carry your own bag and bottle, and choose reusable alternatives. Bhopal ran a 'Carry Your Own Bottle' campaign, and Panaji promoted cloth bags and steel plates."
+        "en": "Refuse single-use items such as plastic cutlery, plates and straws, carry your own bag and bottle, and choose reusable alternatives."
       },
       "citizen_action": {
         "en": "Carry a bag, bottle and box; say no to straws and disposable cutlery."
@@ -1223,10 +1223,10 @@
         "shop plastic bag alternatives"
       ],
       "answer": {
-        "en": "Shops can stop giving thin bags, encourage customers to bring their own bags, and keep two bins for customers. In Bobbili, shops were given two bins and shop owners were made responsible for their customers' waste."
+        "en": "Shops can stop giving thin bags and encourage customers to bring their own bags."
       },
       "citizen_action": {
-        "en": "Keep two bins, prompt customers, avoid thin bags."
+        "en": "Avoid thin bags and ask customers to bring their own."
       },
       "example": "Two bins at the counter; 'Did you bring your bag?' prompt at billing.",
       "evidence_type": "Case study; Official guidance",
@@ -1685,7 +1685,7 @@
         "bhid me safai kaise rakhein"
       ],
       "answer": {
-        "en": "Big gatherings stay clean when there are enough bins and regular collection: at the Prayagraj Kumbh in 2019, 20,000 dustbins, 120 tipper vehicles and 40 compactors removed 10,000 tonnes of waste over 50 days."
+        "en": "Big gatherings stay clean when there are enough bins and regular collection."
       },
       "citizen_action": {
         "en": "Use the bins provided; carry reusable plates and bottles to events."
@@ -1923,7 +1923,7 @@
         "rwa waste reduction ideas"
       ],
       "answer": {
-        "en": "Societies can hold meetings to agree on segregation, appoint volunteers or Swachhata Champions, set up on-site composting, run a reuse or sharing corner, and track progress. Indore awarded zero-waste tags to colonies that did this."
+        "en": "Societies can hold meetings to agree on segregation, appoint volunteers or Swachhata Champions, set up on-site composting, run a reuse or sharing corner, and track progress."
       },
       "citizen_action": {
         "en": "Form a green committee, set up composting and share progress with residents."
@@ -1992,7 +1992,7 @@
       "id": "iec_057",
       "record_id": "IEC-057",
       "topic": "community",
-      "audience": "citizen",
+      "audience": "official",
       "questions": [
         "How can I volunteer for a cleaner city?",
         "how to volunteer for cleanliness",
@@ -2103,7 +2103,7 @@
         "vegetable market waste management"
       ],
       "answer": {
-        "en": "Markets are bulk waste generators and must segregate at source. Vendors can compost organic waste on-site: Mysuru's vegetable vendors compost in drums with coco peat."
+        "en": "Markets are bulk waste generators and must segregate at source. Vendors can compost organic waste on-site."
       },
       "citizen_action": {
         "en": "Vendors segregate and compost organic waste on-site."
@@ -2193,7 +2193,7 @@
         "how can children help keep area clean"
       ],
       "answer": {
-        "en": "Children can segregate at home, remind family members, avoid littering, join school competitions and clean-ups, and make eco-bricks or recycled art. Children often influence their parents: in Kakinada, students carried the message home to their families."
+        "en": "Children can segregate at home, remind family members, avoid littering, join school competitions and clean-ups, and make eco-bricks or recycled art."
       },
       "citizen_action": {
         "en": "Be the family's segregation champion and join school green clubs."
@@ -2264,7 +2264,7 @@
         "how to make eco bricks"
       ],
       "answer": {
-        "en": "Eco-bricks are PET bottles tightly packed with clean, dry multi-layered plastic wrappers. Jamshedpur promoted them in schools and societies, and Kakinada ran eco-brick training. They keep hard-to-recycle wrappers out of the environment, but reducing wrappers is still better."
+        "en": "Eco-bricks are PET bottles tightly packed with clean, dry multi-layered plastic wrappers. They keep hard-to-recycle wrappers out of the environment, but reducing wrappers is still better."
       },
       "citizen_action": {
         "en": "Pack clean wrappers into a bottle and give eco-bricks to your school or ULB collection."
@@ -2286,7 +2286,7 @@
       "id": "iec_065",
       "record_id": "IEC-065",
       "topic": "schools",
-      "audience": "citizen",
+      "audience": "official",
       "questions": [
         "How can college students contribute?",
         "how can college students help with waste",
@@ -3103,7 +3103,7 @@
         "how does waste affect the river"
       ],
       "answer": {
-        "en": "Poor waste handling breeds mosquitoes and flies and pollutes water. In Alappuzha, dumped waste spread mosquitoes linked to dengue and chikungunya; in Ambikapur, diarrhoea cases fell by half after waste management improved."
+        "en": "Poor waste handling breeds mosquitoes and flies and pollutes water."
       },
       "citizen_action": {
         "en": "Segregate, don't dump, and keep surroundings clean."

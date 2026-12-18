@@ -25,7 +25,9 @@ SWM26_QUOTES = ROOT / "data" / "iec" / "swm26_quotes.json"
 OFFICIAL = {"011", "027", "035", "044", "046", "047", "054", "056", "058", "059", "063", "066", "067", "068",
             "069", "070", "071", "072", "073", "074", "075", "076", "077", "078", "088", "090",
             # A city case study; plastic_carry_bag_thickness (faq_draft.json) answers it from the rules.
-            "034"}
+            "034",
+            # How other cities ran volunteer campaigns: not about sorting waste.
+            "057", "065"}
 
 TOPICS = {
     "Waste Segregation at Source": "segregation", "Reduce, Reuse, Recycle": "reduce_reuse",
@@ -293,7 +295,7 @@ REWORDED = {
             "(polypropylene). Choose genuine cloth or jute bags you can reuse many times.", None),
     "036": ("Shops can stop giving thin bags, encourage customers to bring their own bags, and keep two bins for "
             "customers. In Bobbili, shops were given two bins and shop owners were made responsible for their "
-            "customers' waste.", None),
+            "customers' waste.", "Avoid thin bags and ask customers to bring their own."),
     "037": ("Do not put used batteries in wet or dry waste. Keep them in a dry, closed box and put them in the red "
             "bin, handed over separately to the waste collector or at your municipality's collection centre.",
             "Store used batteries in a closed box and hand them over separately."),
@@ -376,6 +378,47 @@ WASTE_CATEGORY = {
 }
 
 
+# What other cities did (Bhopal, Panaji, the Kumbh) and other text a citizen here has no use for,
+# cut from the dataset's answers: (text cut, text put in its place).
+TRIMMED = {
+    "018": (' Household waste work often falls mainly on women.',
+            ''),
+    "022": (" Indian cities have run reuse campaigns: Bhopal's Bartan Bank (utensil bank) and Kitaab Ghar (book sharing), and Panaji promoted cloth bags and steel plates.",
+            ''),
+    "024": (" Some cities also run exchange schemes: Panaji's 'Shop with Your Waste' let residents exchange clean recyclables for notebooks, pens or erasers.",
+            ''),
+    "028": (' In Alappuzha, about 9,000 households make their own fertiliser.',
+            ''),
+    "030": (' Taliparamba involved around 15 schools in its Thelima project.',
+            ''),
+    "032": (" Bhopal ran a 'Carry Your Own Bottle' campaign, and Panaji promoted cloth bags and steel plates.",
+            ''),
+    "036": ("giving thin bags, encourage customers to bring their own bags, and keep two bins for customers. In Bobbili, shops were given two bins and shop owners were made responsible for their customers' waste.",
+            'giving thin bags and encourage customers to bring their own bags.'),
+    "049": (': at the Prayagraj Kumbh in 2019, 20,000 dustbins, 120 tipper vehicles and 40 compactors removed 10,000 tonnes of waste over 50 days.',
+            '.'),
+    "055": (' Indore awarded zero-waste tags to colonies that did this.',
+            ''),
+    "060": (" on-site: Mysuru's vegetable vendors compost in drums with coco peat.",
+            ' on-site.'),
+    "062": (' Children often influence their parents: in Kakinada, students carried the message home to their families.',
+            ''),
+    "064": (' Jamshedpur promoted them in schools and societies, and Kakinada ran eco-brick training.',
+            ''),
+    "089": (' In Alappuzha, dumped waste spread mosquitoes linked to dengue and chikungunya; in Ambikapur, diarrhoea cases fell by half after waste management improved.',
+            ''),
+}
+
+
+def trimmed(num: str, answer: str) -> str:
+    if num not in TRIMMED:
+        return answer
+    cut, instead = TRIMMED[num]
+    if answer.count(cut) != 1:
+        raise SystemExit(f"IEC-{num}: the text to cut is not in the answer any more")
+    return answer.replace(cut, instead)
+
+
 def with_quotes(num: str, sources: list[dict], quotes: dict) -> list[dict]:
     """The record's SWM Rules 2026 page reference replaced by its checked quotes, if any."""
     checked = quotes["records"].get(num)
@@ -410,8 +453,8 @@ def main() -> None:
             "audience": "official" if num in OFFICIAL else "citizen",
             "questions": [r["Question"]] + [q for q in EXTRA.get(num, []) + GUIDANCE_QUESTIONS.get(num, [])
                                             if q != r["Question"]],
-            "answer": {"en": APPROVED[num][0] if num in APPROVED else REWORDED[num][0] if num in REWORDED
-                       else CORRECTED.get(num, r["Answer"])},
+            "answer": {"en": trimmed(num, APPROVED[num][0] if num in APPROVED else REWORDED[num][0] if num in REWORDED
+                                     else CORRECTED.get(num, r["Answer"]))},
             "answer_note": ("From the department's approved chatbot guidance." if num in APPROVED else
                             "Corrected against the SWM Rules, 2026 (2026-12-09); the dataset's answer "
                             "contradicted Rule 3(1)(zx).") if num in APPROVED or num in CORRECTED else None,

@@ -4,7 +4,7 @@ Order of answering (app/chat.py): flows and quiz -> QA engine (answer_guides) ->
 FAQ and waste items (RAG) -> matching by meaning -> **this** -> the "Did you mean" question.
 
 Rules (see README, "LLM fallback"):
-  * Off unless LLM_ENABLED=true and LLM_PROVIDER, LLM_API_KEY and LLM_MODEL are set.
+  * Off unless LLM_ENABLED=true, LLM_WRITE_ANSWERS=true and LLM_PROVIDER, LLM_API_KEY and LLM_MODEL are set.
     Off, the chatbot behaves exactly as before.
   * Grounded: the model sees only the few waste FAQ entries, waste items and categories
     closest to the question, and a few passages of our waste PDFs (app/docs.py, marked as
@@ -20,6 +20,7 @@ Rules (see README, "LLM fallback"):
 """
 import asyncio
 import json
+import logging
 import os
 import re
 import time
@@ -27,6 +28,7 @@ from collections import OrderedDict
 from pathlib import Path
 
 import httpx
+from dotenv import dotenv_values
 
 from . import docs, embed, faq, iec
 from .i18n import get_lang, tr
@@ -65,9 +67,37 @@ def _env(name: str, default: str = "") -> str:
     return os.getenv(name, default).strip()
 
 
+def _env_mtime() -> float:
+    try:
+        return ENV_PATH.stat().st_mtime
+    except OSError:
+        return 0.0
+
+
+# The on/off switch works without a restart: "value" is LLM_ENABLED from .env once the file was saved
+# after the server started, None before that (then the value read at the start counts).
+ENV_PATH = ROOT / ".env"
+_switch = {"mtime": _env_mtime(), "value": None}
+
+
+def _enabled_setting() -> str:
+    mtime = _env_mtime()
+    if mtime and mtime != _switch["mtime"]:
+        try:
+            value = dotenv_values(ENV_PATH).get("LLM_ENABLED")
+        except (OSError, UnicodeError):
+            value = None  # being saved right now: read it at the next question
+        else:
+            _switch["mtime"] = mtime
+        if value is not None and value.strip() != _switch["value"]:
+            _switch["value"] = value.strip()
+            logging.getLogger("uvicorn.error").info("LLM_ENABLED is now %s", _switch["value"] or "empty (off)")
+    return _env("LLM_ENABLED", "false") if _switch["value"] is None else _switch["value"]
+
+
 def settings() -> dict:
     return {
-        "enabled": _env("LLM_ENABLED", "false").lower() in {"1", "true", "yes", "on"},
+        "enabled": _enabled_setting().lower() in {"1", "true", "yes", "on"},
         "provider": _env("LLM_PROVIDER").lower(),
         "api_key": _env("LLM_API_KEY"),
         "model": _env("LLM_MODEL"),
@@ -82,6 +112,12 @@ def settings() -> dict:
 def enabled() -> bool:
     s = settings()
     return s["enabled"] and s["provider"] in PROVIDERS and bool(s["api_key"]) and bool(s["model"])
+
+
+def writes_answers() -> bool:
+    """LLM_WRITE_ANSWERS: whether the model may also write an answer from our documents (this file).
+    Off by default: it then only picks one of our stored answers (app/ai_check.py)."""
+    return enabled() and _env("LLM_WRITE_ANSWERS", "false").lower() in {"1", "true", "yes", "on"}
 
 
 def log_path() -> str:
@@ -381,7 +417,7 @@ def _reply(answer: str, used: list[dict]) -> dict:
 
 async def answer(message: str) -> dict | None:
     """An answer written by the model from our documents, or None (then: "Did you mean")."""
-    if not enabled() or not message.strip():
+    if not writes_answers() or not message.strip():
         return None
     if iec._reports_problem(iec._tokens(message)) or (faq.PROBLEM.search(message) and not faq.QUESTION.search(message)):
         return None  # a problem report ("garbage not collected") is for complaints, never the LLM

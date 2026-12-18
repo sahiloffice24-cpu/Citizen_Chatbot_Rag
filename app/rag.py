@@ -31,6 +31,7 @@ from pathlib import Path
 from string import Formatter
 from typing import Any, Callable
 
+from . import scope
 from .i18n import localize_record, tr, trf
 
 RAG_DIR = Path(__file__).resolve().parent.parent / "data" / "rag"
@@ -254,7 +255,8 @@ def _correct(word: str, kb: dict) -> tuple[bool, str | None]:
 def _find_correction(word: str, kb: dict) -> tuple[bool, str | None]:
     # Ordinary words that look like a typo of a known word but are not one:
     # "every" is not "never", "story" is not "stray", "rain" is not "train".
-    if len(word) < 4 or word in kb["not_typos"]:
+    # Any real English word is meant as it is: "police" is not "place" (app/scope.py).
+    if len(word) < 4 or word in kb["not_typos"] or scope.real_word(word):
         return False, word
     synonyms = kb["synonyms"]
     # 1. One letter off. A typo changes at most about one letter's worth of length
@@ -331,13 +333,15 @@ def _phrases(text: str, kb: dict) -> str:
 def words(text: str, kb: dict | None = None) -> list[str]:
     """The message's words, with run-together words split apart."""
     kb = kb or knowledge()
-    text = _phrases(text.lower(), kb)
+    # Bengali writes "did not come" as one word: "আসেনি" = "আসে না".
+    text = re.sub(r"আসেনি|\b(?:asheni|aseni|ashe ni|ase ni)\b", "আসে না", text.lower())
+    text = _phrases(text, kb)
     # A phrase with a misspelled word ("i want to comaplin"): correct the spelling and
     # look for phrases again, so it means the same as "i want to complain".
     fixed = []
     for word in WORD_RE.findall(text):
         ok, correction = (False, None) if _known(word, kb) or len(word) < 4 else _correct(word, kb)
-        if not ok and not _known(word, kb) and len(word) >= 4:
+        if not ok and not _known(word, kb) and len(word) >= 4 and not scope.real_word(word):
             # Phrase words are often filler words, which spelling correction skips ("wnat" -> want).
             # Two letters swapped is the commonest typo: prefer a word with the same letters.
             close = [w for w in STOPWORD_LIST if len(w) == len(word) and sorted(w) == sorted(word)]
@@ -436,6 +440,28 @@ def _trusted(shared: set[str], q: dict) -> bool:
     return len(shared & q["guessed"]) >= 2 and not q["unknown"]
 
 
+# The app's services: naming one is enough, whatever else is said ("toilet for ladies").
+SERVICES = {"garbage", "vehicle", "toilet", "blood", "donor", "donate", "complaint", "registercomplaint", "district",
+            "zone", "dustbin", "drain", "overflow", "pothole", "swept", "scanned", "notification", "tax",
+            "light", "cleanliness", "dirty", "idea", "feedback", "blocked", "ticket"}
+
+
+def _on_topic(guide: dict, shared: set[str], q: dict) -> bool:
+    """The match names what the guide is about ("needs" in answer_guides.json), and unless that is
+    one of the app's services, the question does not name as many other things: "accident on road"
+    is not about reaching the city, "old is gold" not about old complaints (app/scope.py)."""
+    needs = guide.get("needs")
+    if needs and not shared & set(needs):
+        return False
+    if guide["id"] == "report_problem" and shared == {"water"}:
+        return False  # "water", "glass of water"
+    if guide["id"] == "report_problem" and len(shared) >= 2:
+        return True  # "plastic bottles thrown on the road": a description names all sorts of things
+    if guide["id"] == "report_problem" and "burning" in shared:
+        return True  # "dry leaves burning in my area": anything may burn
+    return bool(shared & SERVICES) or len(scope.foreign(q["unknown"])) < len(shared)
+
+
 def blood_group(message: str) -> str | None:
     match = BLOOD_GROUP.search(message)
     if not match:
@@ -460,13 +486,14 @@ def _condition_met(condition: str | None, message: str) -> bool:
     return True
 
 
-def _similarity(question: set[str], example: set[str], idf: dict[str, float]) -> float:
+def _similarity(question: set[str], example: set[str], idf: dict[str, float], described: bool = False) -> float:
+    """described: a problem or a service with details we need not know ("dry leaves burning", "toilet in salt lake")."""
     if not question or not example:
         return 0.0
 
     def weight(word: str) -> float:
-        # Words no guide uses still count against the match.
-        return idf.get(word, 1.0) ** 2
+        # Words no guide uses still count against the match, real words the most (app/scope.py).
+        return (idf.get(word, 1.0) if described else scope.weight(word, idf)) ** 2
 
     shared = sum(weight(w) for w in question & example)
     return shared / math.sqrt(sum(map(weight, question)) * sum(map(weight, example)))
@@ -482,6 +509,7 @@ def understand(message: str, api_name: str | None = None, trusted_only: bool = T
     q = _analyze(message, kb)
     question = q["tokens"]
     personal = bool(PERSONAL.search(" ".join(words(message, kb))))
+    described = bool(question & SERVICES)
     ranked = []
     for (guide, examples), example_personal in zip(kb["docs"], kb["personal"]):
         if api_name and guide["api"] != api_name:
@@ -492,9 +520,9 @@ def understand(message: str, api_name: str | None = None, trusted_only: bool = T
         # (status) from "complaints" (types): a tiny tie-break, never a full point.
         score = max(
             (
-                _similarity(question, ex, kb["idf"]) + (PERSONAL_TIE_BREAK if mine == personal else 0.0)
+                _similarity(question, ex, kb["idf"], described or guide["id"] == "report_problem") + (PERSONAL_TIE_BREAK if mine == personal else 0.0)
                 for ex, mine in zip(examples, example_personal)
-                if (_trusted(question & ex, q) if trusted_only
+                if (_trusted(question & ex, q) and _on_topic(guide, question & ex, q) if trusted_only
                     else question & ex & (q["strong"] | q["guessed"]))
             ),
             default=0.0,
@@ -510,10 +538,27 @@ def understand(message: str, api_name: str | None = None, trusted_only: bool = T
     return ranked
 
 
+# Fixed phrases built on one of our words that mean something else.
+OTHER_MEANING = re.compile(
+    r"\bblood\s+(pressure|sugar|test|report|cancer|clot)\b|\bburn(ing)?\s+(belly\s+)?(fat|calories|cd|dvd)\b|"
+    r"\b(buy|sell|rent|hire|purchase)(ing)?\s+(a|an|my|the)?\s*(new|old|used)?\s*(truck|van|car|vehicle|bike|lorry|tractor)\b|"
+    r"\b(eat|eating|drink|drinking)\s+(the\s+|my\s+)?(waste|garbage|trash|rubbish|compost|plastic)\b|"
+    r"\b(bites?|sting)\s+(treatment|cream|medicine|remedy|cure)\b|\b(old|bad|good|childhood)\s+memories\b|"
+    r"\b(buy|order|shop)\b(?!.*\b(bins?|dustbins?|compost\w*)\b).*\bonline\b|"
+    r"\b(boss|husband|wife|friend|boyfriend|girlfriend|teacher|neighbou?r|brother|sister|life|job|phone|team)\s+is\s+(a\s+|such\s+|total\s+)*(garbage|trash|rubbish)\W*$|"
+    r"^\W*how\s+(to|do\s+i|can\s+i|do\s+plants)\s+(wash\s+(my\s+)?clothes|charge\s+(a\s+|my\s+|the\s+)?\w*\s?(battery|phone|mobile|laptop)|make\s+(their\s+)?food)\W*$|"
+    # National programmes: not about sorting waste ("swachh bharat toilet near me" is still a toilet question).
+    r"^\W*((what\s+is|what's|about|tell\s+me\s+about)\s+)?(the\s+)?(swachh?\s+bharat(\s+(mission|abhiyan))?(\s+urban)?|"
+    r"swachh?\s+s[au]rvekshan|sbm)(\s+(kya\s+hai|ki|kee))?\W*$|"
+    r"^\W*(স্বচ্ছ (ভারত( মিশন)?|সর্বেক্ষণ)( কী| কি)?|स्वच्छ (भारत( मिशन)?|सर्वेक्षण)( क्या है)?)\W*$", re.IGNORECASE)
+
+
 def out_of_scope(message: str) -> bool:
     """A question about something other than the app: "weather in kolkata tomorrow",
     "latest cricket news", "where can i buy a phone". It names an off-topic subject
     and none of the app's core subjects ("toilet near the cricket ground" is in scope)."""
+    if OTHER_MEANING.search(message):
+        return True
     kb = knowledge()
     said = {w for w in words(message, kb)}
     said |= {w[:-1] for w in said if len(w) > 3 and w.endswith("s")}
@@ -595,6 +640,18 @@ def issue_list(category: dict) -> list[dict]:
     return [i for i in issues if isinstance(i, dict)] if isinstance(issues, list) else []
 
 
+# Everyday wordings of an issue whose API name uses other words: every group needs one of its
+# words in the question. Used only when the live list has that issue, so nothing is filed under
+# a complaint type the app does not have.
+_NOT_COME = {"reach", "aayi", "aaya", "ayi", "aya", "ashe", "asheni", "aseni", "asche", "আসেনি", "আসে", "আসছে", "आई", "आयी", "आया", "आती"}
+ISSUE_HINTS = [
+    ([{"dead"}, {"animal"}], "Dead animal lifting issue"),
+    ([{"vehicle"}, {"not", "আসেনি", "asheni", "aseni"}, _NOT_COME], "Waste not collected"),
+    ([{"street", "road"}, {"not"}, {"swept", "sweep", "sweeping", "clean", "cleaned"}], "Street not cleaned"),
+    ([{"garbage"}, {"street", "road"}, {"lying", "piled", "scattered", "पड़ा", "পড়ে", "pada", "pore"}], "Litter accumulation"),
+]
+
+
 def find_issue(records: list, message: str) -> tuple[dict | None, dict | None]:
     """The complaint issue and category that fit the problem described.
 
@@ -624,6 +681,13 @@ def find_issue(records: list, message: str) -> tuple[dict | None, dict | None]:
     fits.sort(key=lambda item: item[0], reverse=True)
     if fits and (len(fits) == 1 or fits[0][0] > fits[1][0]):
         return fits[0][1], fits[0][2]
+    if not fits:
+        for groups, name in ISSUE_HINTS:
+            if all(group & question for group in groups):
+                for r in records:
+                    for issue in issue_list(r):
+                        if issue.get("issueNameEn") == name:
+                            return issue, r
 
     # Otherwise a category fits if the question has its main (last) word: "toilet" for "Public Toilet".
     # "waste" is never the main word: every waste message has it ("garbage" is a synonym), so
@@ -667,9 +731,9 @@ def _resolution(records, ctx):
         if status.lower() in RESOLVED:
             r["resolved_text"] = tr("Yes, resolved")
         elif status.lower() in REJECTED:
-            r["resolved_text"] = trf("No, it was closed as {status}", status=status)
+            r["resolved_text"] = trf("No, it was closed as {status}", status=tr(status))
         else:
-            r["resolved_text"] = trf("Not yet ({status})", status=status or tr("status unknown"))
+            r["resolved_text"] = trf("Not yet ({status})", status=tr(status) or tr("status unknown"))
     return records
 
 
@@ -796,7 +860,17 @@ def _filter_blood_group(records, ctx):
 
 
 # Words that only say "about the city" and do not narrow down which paragraph to show.
-CITY_GENERIC = {"city", "information", "fact", "facts"}
+CITY_GENERIC = {"city", "information", "fact", "facts",
+                # "about", "tell", "my" in Bengali, Hindi and their Roman spellings: "শহর সম্পর্কে বলুন"
+                "সম্পর্কে", "বিষয়ে", "ব্যাপারে", "নিয়ে", "বলুন", "বলো", "বল", "জানান", "আমার", "আমাদের",
+                "बारे", "में", "बताओ", "बताइए", "बताएं", "बतायें", "मेरे", "मेरा", "हमारे",
+                "somporke", "sompork", "bishoye", "niye", "bolo", "bolun", "amar", "amader",
+                "baare", "bare", "mein", "me", "batao", "bataiye", "bataye", "mere", "mera", "hamare"}
+
+
+def _city_text(records, ctx):
+    """_html_to_text, with the paragraph titles ("Food", "Heritage") in the reply language when known."""
+    return [{**r, "title": tr(str(r["title"]).strip())} for r in _html_to_text(records, ctx)]
 
 
 def _html_to_text(records, ctx):
@@ -852,7 +926,7 @@ PREPARE: dict[str, Callable[[list, dict], list]] = {
     "filter_place": _filter_place,
     "group_by_blood_group": _group_by_blood_group,
     "filter_blood_group": _filter_blood_group,
-    "html_to_text": _html_to_text,
+    "html_to_text": _city_text,
     "travel_modes": _travel_modes,
 }
 
@@ -879,6 +953,10 @@ def _records(api_name: str, payload: Any) -> list[dict]:
     if api_name == "grievance_types":
         for r in records:
             r["issue_names"] = ", ".join(i["issueNameEn"] for i in issue_list(r) if i.get("issueNameEn"))
+    if api_name == "garbage_vehicles":
+        for r in records:  # the live API's spelling (checked 2026-12-16)
+            if not r.get("vehicleNumber") and r.get("vehcileNumber"):
+                r["vehicleNumber"] = r["vehcileNumber"]
     if api_name == "grievance_status":
         # The live API's field names (checked 2026-12-04) differ from the names the answer templates use.
         for r in records:
@@ -932,6 +1010,11 @@ def render(
     records = [{k: v for k, v in r.items() if k.lower() not in hidden} for r in records]
     # Replying in Bengali: use the Bengali names the API already sends (categoryNameMr...).
     records = [localize_record(r) for r in records]
+    if api_name in ("grievance_status", "garbage_vehicles"):  # statuses: data/i18n has the usual ones
+        for r in records:
+            for field in ("status", "remark", "vehicleStatus"):
+                if isinstance(r.get(field), str):
+                    r[field] = tr(r[field].strip())
     if api_name == "grievance_types":
         for r in records:
             r["issue_names"] = ", ".join(i["issueNameEn"] for i in issue_list(r) if i.get("issueNameEn"))

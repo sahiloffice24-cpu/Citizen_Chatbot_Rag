@@ -6,17 +6,18 @@
 """
 import json
 import re
+import unicodedata
 from pathlib import Path
 from typing import Any
 
 import httpx
 from dotenv import load_dotenv
 
-from . import embed, faq, flows, i18n, iec, learn, llm, quiz, rag, test_login
+from . import ai_check, arcade, detective, embed, faq, flows, i18n, iec, learn, llm, quiz, rag, scope, test_login
 from .i18n import tr, trf
 from .api_client import call_api, submit_api
 from .api_registry import APIS
-from .questions import QUESTION_LOOKUP, QUESTIONS, normalize
+from .questions import QUESTION_LOOKUP, QUESTIONS, is_button, normalize
 
 load_dotenv()
 
@@ -109,20 +110,53 @@ EXPLAIN = re.compile(r"^\s*(why\s+(is|are|do|does|should|can)|is\s+it\s+(ok|okay
 OWN_PROBLEM = re.compile(r"\b(my|our|here|near|nearby|this|these|there|not|no|never|nobody|\w+n'?t|street|road|lane|area|ward|"
                          r"colony|drains?|toilets?|dustbins?|dirty|overflow\w*|block\w*|complain\w*|report\w*|register\w*|someone|people|neighbou?rs?)\b",
                          re.IGNORECASE)
+# "Can I kill mosquitoes?", "can I pee in the drain": asks permission, tells no problem. Asking to
+# have something done ("can you get the drain cleaned") is one.
+MAY_I = re.compile(r"^\s*(can|could|may|should|is\s+it\s+(ok|okay)\s+to)\s+(i|we)?\b", re.IGNORECASE)
+WANTS_DONE = re.compile(r"\b(not|no|complain\w*|report\w*|register\w*|grievance|someone|you|get|fix\w*|clean\w*|repair\w*|"
+                        r"remove\w*|collect\w*|pick\w*|clear\w*|lift\w*|tell|inform|overflow\w*|block\w*|dirty|broken)\b",
+                        re.IGNORECASE)
 CITY_GUIDES = {"city_info", "how_to_reach"}
 
 
 def _wrong_guide(message: str, guide_id: str) -> bool:
     """The matched guide shares words with the question but cannot answer it."""
+    if guide_id == "report_problem" and MAY_I.search(message) and not WANTS_DONE.search(message):
+        return True
     if guide_id in COMPLAINT_LISTS:
         return bool(EXPLAIN.search(message)) and not OWN_PROBLEM.search(message)
     # "How does waste affect the river?" is about waste, not about the city's sights.
     return guide_id in CITY_GUIDES and bool(rag._tokens(message, rag.knowledge()) & {"garbage", "leftover"})
 
 
+def _waste_fits(message: str) -> bool:
+    """The waste FAQ has an answer for this message."""
+    return bool(faq.answer(message))
+
+
+def _names_a_thing(message: str) -> bool:
+    """One to three words that name something, not a question or a topic: "matchbox", "clay tea cup"."""
+    words = re.findall(r"[a-z\u0900-\u097f\u0980-\u09ff]{2,}", message.lower())
+    return 1 <= len(words) <= 3 and not faq.QUESTION.search(message) and not rag.out_of_scope(message) \
+        and not names_topic(message) and (not words[0].isascii() or bool(re.search("[aeiouy]", words[0]))) \
+        and not set(words) & {"yes", "no", "ok", "okay", "please", "test", "asdfgh"}
+
+
+def section_of(target: str) -> str:
+    """The help section an answer belongs to: "waste" (bins, composting, plastic) or "app" (services)."""
+    return "waste" if target.startswith(("faq:", "iec:")) else "app"
+
+
+def names_service(message: str) -> bool:
+    """Names one of our topics or services, also misspelled ("toilt")."""
+    return names_topic(message) or bool(rag._tokens(message, rag.knowledge()) & rag.SERVICES)
+
+
 def off_topic(message: str) -> bool:
     """Names an off-topic subject and nothing this chatbot covers: "how do I cook biryani".
     ("Is cleaning the city only the government's job?" is about cleanliness, not jobs.)"""
+    if rag.OTHER_MEANING.search(message):  # "blood pressure" is not about blood donors
+        return True
     return rag.out_of_scope(message) and not names_topic(message) and not re.search(r"\bclean", message.lower())
 
 
@@ -151,7 +185,7 @@ def _ask_related(message: str) -> dict | None:
     options = related_questions(message)
     if not options:
         return None
-    shown = [tr(label) for _, label in options]
+    shown = [shown_label(target, label) for target, label in options]
     reply = with_suggestions({
         "answer": tr("I'm not sure I understood. Did you mean:") + "\n"
         + "\n".join(f"{i}. {q}" for i, q in enumerate(shown, 1)),
@@ -164,7 +198,8 @@ def _ask_related(message: str) -> dict | None:
 
 def _not_understood(message: str) -> dict:
     # Close to something the app does, but not clear: offer the closest questions.
-    ideas = [] if rag.out_of_scope(message) else rag.suggestions(message)
+    # Naming none of our topics, it is told so directly, not offered questions it did not ask.
+    ideas = [] if rag.out_of_scope(message) or not names_service(message) else rag.suggestions(message)
     if ideas:
         # Close waste FAQ questions first ("meat compost"), then the app's own questions.
         close = [e["questions"][0] for _, e in faq.rank(message)[:2]]
@@ -179,7 +214,7 @@ def _not_understood(message: str) -> dict:
             "answer_guide": "not_understood",
         }, ideas, shown)
     # Not about the app at all (or not words): say what this chatbot is for.
-    return with_suggestions({"answer": tr(OUT_OF_SCOPE), "answer_guide": "out_of_scope"}, _first_question_per_topic())
+    return _out_of_scope()
 
 
 NOT_AVAILABLE_YET = (
@@ -367,24 +402,45 @@ async def process_chat(
     state: str | None = None,
     photo: tuple[str, bytes, str] | None = None,
     lang: str | None = None,
+    section: str | None = None,
 ) -> dict:
     """Answer one message, in the app's language (`lang`: en, bn or hi), or in the
-    script the citizen typed in (Bengali or Hindi) when no language is given."""
+    script the citizen typed in (Bengali or Hindi) when no language is given.
+
+    section: the help the citizen opened ("app" or "waste", app/questions.py SECTIONS). Only a
+    hint for unclear questions: a clear question gets the same answer in every section."""
+    # One spelling for letters keyboards type two ways: Bengali "য়"/"ড়" and Hindi "फ़"/"ज़" as a single
+    # character or as letter + dot. Our data is NFC, so without this "পাবলিক টয়লেট কোথায়" was not understood.
+    message = unicodedata.normalize("NFC", message)
     reply_lang = i18n.choose(lang, message)
     token = i18n.set_lang(reply_lang)
     try:
-        result = await _process_chat(message, latitude, longitude, state, photo)
+        # Someone in danger gets the emergency number first, in every section and unfinished chat;
+        # inside a registration the citizen is describing something, so it goes on.
+        danger = None if photo or (state and flows.read_state(state)) else scope.safety_reply(message)
+        if danger:
+            return {**danger, "lang": reply_lang}
+        result = await _process_chat(message, latitude, longitude, state, photo, section)
         if not state and not photo and embed.ready():
             # Matching by meaning helps where keywords were unsure or clearly off (app/embed.py).
-            result = await _with_meaning(message, result, latitude, longitude)
+            result = await _with_meaning(message, result, latitude, longitude, section)
+        if section == "waste" and not state and not photo and result.get("answer_guide") in embed.UNSURE \
+                and _names_a_thing(message):
+            result = iec.ask_material(message.strip())  # "matchbox" in the waste section: what is it made of?
+        if llm.enabled() and not (state and flows.read_state(state)) and not photo \
+                and not QUESTION_LOOKUP.get(normalize(message)) and not learn.known_target(message) \
+                and ai_check.needed(message, result.get("answer_guide")):
+            # Unclear and about waste: the AI says which of our waste answers fits (never an app answer or API).
+            result = await _with_ai_check(message, result, latitude, longitude)
         if not state and not photo and result.get("answer_guide") in llm.FALLBACK_FOR and "state" not in result \
-                and not off_topic(message):
+                and not off_topic(message) and not ai_check._private_or_app(message):
             # Last step before asking back: an LLM answer written only from our waste documents.
             # Off (no key in .env), no documents close to the question, or no answer it may
             # give: the reply stays exactly as before (app/llm.py).
             result = await llm.answer(message) or result
         # (A "not understood" reply already offers the keyword suggestions: only meaning adds better ones.)
-        if not state and not photo and "state" not in result and names_topic(message) and (
+        if not state and not photo and "state" not in result and names_topic(message) and not off_topic(message) \
+                and result.get("matched_by") != "ai_check" and (
                 result.get("answer_guide") == "out_of_scope"
                 or (result.get("answer_guide") == "not_understood" and embed.ready())):
             # Still not answered, but about one of our topics: ask back with the closest
@@ -405,20 +461,30 @@ async def _process_chat(
     longitude: float | None,
     state: str | None,
     photo: tuple[str, bytes, str] | None,
+    section: str | None = None,
 ) -> dict:
     flow_state = flows.read_state(state)
     if state and flow_state is None:
         expired_flow = quiz.token_flow(state)
         if expired_flow == quiz.FLOW:
             return quiz.expired()
+        if expired_flow == detective.FLOW:
+            return detective.expired()
         if expired_flow not in (iec.FLOW, learn.FLOW):  # an expired question back is simply dropped
             return {"answer": tr("That registration expired or could not be continued, so nothing was submitted. "
                                  "Please start again."), "answer_guide": "flow:expired"}
+    if flow_state and flow_state.get("flow") in (quiz.FLOW, detective.FLOW) and is_button(message):
+        flow_state = None  # another game or question was tapped during a game: the game ends
     if flow_state and flow_state.get("flow") == quiz.FLOW:
         reply = quiz.continue_quiz(message, flow_state)
         if reply is not None:
             return reply
         flow_state = None  # a question instead of an answer: leave the quiz, answer it as usual
+    if flow_state and flow_state.get("flow") == detective.FLOW:
+        reply = detective.continue_game(message, flow_state)
+        if reply is not None:
+            return reply
+        flow_state = None  # as for the quiz
     if flow_state and flow_state.get("flow") == iec.FLOW:
         reply = iec.continue_material(message, flow_state)
         if reply is not None:
@@ -445,6 +511,12 @@ async def _process_chat(
         return await _start_flow("grievance", message)
     if quiz.is_start(message):
         return quiz.start()  # IEC waste quiz (app/quiz.py): only on quiz words
+    if arcade.game_asked(message):
+        return arcade.start(arcade.game_asked(message))  # small games played on the page (app/arcade.py)
+    if arcade.menu_asked(message):
+        return arcade.menu()  # "play games" typed: the games, as the welcome button shows them
+    if detective.is_start(message):
+        return detective.start()  # IEC mystery game (app/detective.py): only when "detective" is asked for
     faq_reply = faq.answer(message, anchored=True)  # "my compost smells": names a FAQ-only word (app/faq.py)
     if faq_reply:
         return faq_reply
@@ -469,6 +541,11 @@ async def _process_chat(
     match = understand(message)
     if match and not QUESTION_LOOKUP.get(normalize(message)) and _wrong_guide(message, match[1]["id"]):
         match = None  # the waste FAQ, the AI or "Did you mean" instead of a confident wrong answer
+    if match and not QUESTION_LOOKUP.get(normalize(message)) and iec.asks_bin(message) and iec.unknown_item(message):
+        match = None  # "toilet cleaner bottle which bin" is about a bin, not a complaint or a toilet
+    if match and section == "waste" and match[1]["id"] in COMPLAINT_LISTS \
+            and not QUESTION_LOOKUP.get(normalize(message)) and not OWN_PROBLEM.search(message) and _waste_fits(message):
+        match = None  # asked in the waste section, and not a described problem: the waste answers first
     if faq.is_advice(message) and not off_topic(message) and (match is None or match[1]["id"] in COMPLAINT_LISTS):
         # "How can I improve cleanliness in my area?" asks for advice: the waste FAQ answers it,
         # not the complaint lists. A described problem ("garbage not collected") never gets here.
@@ -528,6 +605,16 @@ def target_label(target: str) -> str | None:
     return guide["examples"][0] if guide and guide.get("examples") else None
 
 
+def shown_label(target: str | None, label: str) -> str:
+    """A "Did you mean" question in the reply language. `label` (English) is what the button sends."""
+    if i18n.get_lang() != "en" and target:
+        if target.startswith("iec:item:") and (item := _item(target)):
+            return trf("Where do I throw this: {item}?", item=iec._text(item["name"]))
+        if target.startswith("iec:category:") and (category := iec.catalogue()["categories"].get(target[13:])):
+            return trf("What is this: {category}?", category=iec._text(category["title"]))
+    return tr(label)
+
+
 def _usable(target: str, message: str, guides: dict | None = None) -> bool:
     """A guide that needs something in the question (a blood group, "near me") only then."""
     guide = (guides or {g["id"]: g for g in rag.load_guides()}).get(target)
@@ -571,7 +658,33 @@ def _keyword_target(answer_guide: str | None) -> str | None:
     return answer_guide
 
 
-async def _with_meaning(message: str, result: dict, latitude: float | None, longitude: float | None) -> dict:
+def _out_of_scope() -> dict:
+    return with_suggestions({"answer": tr(OUT_OF_SCOPE), "answer_guide": "out_of_scope"}, _first_question_per_topic())
+
+
+async def _with_ai_check(message: str, result: dict, latitude: float | None, longitude: float | None) -> dict:
+    """The stored answer the AI picked for an unclear question (app/ai_check.py), or `result`."""
+    picked = await ai_check.choose(message)
+    current = _keyword_target(result.get("answer_guide"))
+    if picked is None:
+        return result
+    if picked == ai_check.OFF:
+        reply = _out_of_scope()
+    elif picked == ai_check.NONE:
+        # Ours, but no answer fits: a doubtful answer becomes a question back, the rest stays.
+        reply = None if current in embed.UNSURE else _ask_related(message)
+    elif picked == current:
+        return result
+    else:
+        reply = await answer_target(picked, message, latitude, longitude)
+    if not reply:
+        return result
+    reply["matched_by"] = "ai_check"
+    return reply
+
+
+async def _with_meaning(message: str, result: dict, latitude: float | None, longitude: float | None,
+                        section: str | None = None) -> dict:
     """Keyword matching stays in charge; meaning answers where it was unsure, and asks
     back where the two disagree (embed.decide)."""
     keyword = _keyword_target(result.get("answer_guide"))
@@ -583,11 +696,20 @@ async def _with_meaning(message: str, result: dict, latitude: float | None, long
         return result
     if keyword not in embed.UNSURE and (keyword is None or target_label(keyword) is None):
         return result  # small talk, the quiz, a flow step: not a matching question
+    if keyword == "report_problem" and not faq.QUESTION.search(message):
+        return result  # the citizen describes a problem ("ময়লা তোলা হয়নি"): a complaint, nothing to ask back
     guides = {g["id"]: g for g in rag.load_guides()}
     ranked = [r for r in embed.rank(message, limit=None) if _usable(r[1], message, guides)]
     if off_topic(message):  # "Tell me about Japan" is worded like "Tell me about Kolkata"
         ranked = [r for r in ranked if r[1] != "city_info"]
     action, picked = embed.decide(keyword, ranked)
+    if action == "ask" and off_topic(message):
+        return result  # "চাকরি কোথায় পাব" (jobs): said directly, no unrelated questions offered
+    if section and action == "ask":
+        if keyword in embed.UNSURE and section_of(ranked[0][1]) == section:
+            # Close between two sections, and the citizen opened this one: compare within it only.
+            action, picked = embed.decide(keyword, [r for r in ranked if section_of(r[1]) == section])
+        picked = sorted(picked, key=lambda target: section_of(target) != section)  # this section's choices first
     if action == "answer":
         reply = await answer_target(picked[0], message, latitude, longitude)
         if reply:
@@ -597,7 +719,7 @@ async def _with_meaning(message: str, result: dict, latitude: float | None, long
         options = [(t, target_label(t)) for t in picked]
         options = [(t, label) for t, label in options if label]
         if options:
-            shown = [tr(label) for _, label in options]
+            shown = [shown_label(target, label) for target, label in options]
             reply = with_suggestions({
                 "answer": tr("I'm not sure I understood. Did you mean:") + "\n"
                 + "\n".join(f"{i}. {q}" for i, q in enumerate(shown, 1)),

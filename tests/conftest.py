@@ -15,6 +15,10 @@ os.environ["LEARN_LOG_PATH"] = ""           # do not write the learning log duri
 os.environ["EMBED_ENABLED"] = "false"       # keyword matching only; tests/test_embed.py turns it on
 os.environ["LLM_ENABLED"] = "false"         # never call a real LLM; tests/test_llm.py uses a fake one
 os.environ["LLM_LOG_PATH"] = ""             # do not write the LLM log during tests
+os.environ["RATE_LIMIT_PER_MINUTE"] = "0"     # no limits; tests/test_limits.py turns them on
+os.environ["RATE_LIMIT_PER_DAY"] = "0"
+os.environ["RATE_LIMIT_PHOTOS_PER_HOUR"] = "0"
+os.environ["RATE_LIMIT_IP_PER_MINUTE"] = "0"
 
 
 import pytest  # noqa: E402

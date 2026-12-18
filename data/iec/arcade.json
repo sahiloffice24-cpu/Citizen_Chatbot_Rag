@@ -1,0 +1,467 @@
+{
+ "_about": "Texts of the small games (app/arcade.py), on trial. Our own jokes, not department text. Items, bins and reasons come from waste_items.json and waste_categories.json.",
+ "status": "draft",
+ "shared": {
+  "start": {
+   "en": "Start",
+   "bn": "শুরু করুন",
+   "hi": "शुरू करें"
+  },
+  "next": {
+   "en": "Next",
+   "bn": "পরেরটি",
+   "hi": "अगला"
+  },
+  "again": {
+   "en": "Play again",
+   "bn": "আবার খেলুন",
+   "hi": "फिर से खेलें"
+  },
+  "remember": {
+   "en": "Remember these:",
+   "bn": "এগুলো মনে রাখুন:",
+   "hi": "इन्हें याद रखें:"
+  },
+  "best": {
+   "en": "Your best: {n}",
+   "bn": "আপনার সেরা: {n}",
+   "hi": "आपका सबसे अच्छा: {n}"
+  },
+  "record": {
+   "en": "🎉 New record!",
+   "bn": "🎉 নতুন রেকর্ড!",
+   "hi": "🎉 नया रिकॉर्ड!"
+  }
+ },
+ "monster": {
+  "title": {
+   "en": "👹 Garbage Monster",
+   "bn": "👹 আবর্জনা দানব",
+   "hi": "👹 कचरा राक्षस"
+  },
+  "how": {
+   "en": "The monster eats mixed waste! Put each thing in the right bin before it attacks. A wrong bin feeds it.",
+   "bn": "দানব মেশানো বর্জ্য খায়! সে হামলা করার আগেই প্রতিটি জিনিস ঠিক বিনে দিন। ভুল বিনে দিলে সে আরও বড় হয়।",
+   "hi": "राक्षस मिला-जुला कचरा खाता है! उसके हमले से पहले हर चीज़ सही डिब्बे में डालें। गलत डिब्बा उसका खाना है।"
+  },
+  "hit": {
+   "en": "Hit!",
+   "bn": "লেগেছে!",
+   "hi": "लगा!"
+  },
+  "combo": {
+   "en": "COMBO x{n}!",
+   "bn": "কম্বো x{n}!",
+   "hi": "कॉम्बो x{n}!"
+  },
+  "eaten": {
+   "en": "Yum! It ate that.",
+   "bn": "ইয়াম! ওটা খেয়ে ফেলল।",
+   "hi": "यम! वह इसे खा गया।"
+  },
+  "rage": {
+   "en": "It is angry! It is moving the bins around!",
+   "bn": "রেগে গেছে! বিনগুলো এলোমেলো করে দিচ্ছে!",
+   "hi": "गुस्सा हो गया! डिब्बे इधर-उधर कर रहा है!"
+  },
+  "taunts": [
+   {
+    "en": "Mix it all! Mmm!",
+    "bn": "সব মিশিয়ে দাও! উমম!",
+    "hi": "सब मिला दो! मम्म!"
+   },
+   {
+    "en": "I love lazy people!",
+    "bn": "আলসে লোকেদের আমি খুব ভালোবাসি!",
+    "hi": "मुझे आलसी लोग बहुत पसंद हैं!"
+   },
+   {
+    "en": "Throw it anywhere, please!",
+    "bn": "যেখানে খুশি ফেলো, প্লিজ!",
+    "hi": "कहीं भी फेंक दो, प्लीज़!"
+   },
+   {
+    "en": "One bin is enough! Trust me!",
+    "bn": "একটা বিনই যথেষ্ট! বিশ্বাস করো!",
+    "hi": "एक ही डिब्बा काफी है! भरोसा करो!"
+   }
+  ],
+  "ouch": [
+   {
+    "en": "Ouch! Not the right bin!",
+    "bn": "উফ! ঠিক বিনে কেন!",
+    "hi": "आउच! सही डिब्बे में क्यों!"
+   },
+   {
+    "en": "Stop sorting! It burns!",
+    "bn": "আলাদা করা বন্ধ করো! জ্বলছে!",
+    "hi": "अलग करना बंद करो! जलन हो रही है!"
+   },
+   {
+    "en": "I am getting smaller!",
+    "bn": "আমি ছোট হয়ে যাচ্ছি!",
+    "hi": "मैं छोटा हो रहा हूं!"
+   }
+  ],
+  "win": {
+   "en": "🎉 The monster is gone! Your street is clean.",
+   "bn": "🎉 দানব শেষ! আপনার রাস্তা এখন পরিষ্কার।",
+   "hi": "🎉 राक्षस खत्म! आपकी सड़क साफ हो गई।"
+  },
+  "win2": {
+   "en": "It had no mixed waste left to eat.",
+   "bn": "খাওয়ার মতো মেশানো বর্জ্য আর পায়নি।",
+   "hi": "उसे खाने के लिए मिला-जुला कचरा ही नहीं मिला।"
+  },
+  "lose": {
+   "en": "👹 Burp! The monster won this time.",
+   "bn": "👹 ঢেঁকুর! এবার দানব জিতে গেল।",
+   "hi": "👹 डकार! इस बार राक्षस जीत गया।"
+  },
+  "lose2": {
+   "en": "Learn the things below and take your revenge!",
+   "bn": "নিচের জিনিসগুলো মনে রেখে বদলা নিন!",
+   "hi": "नीचे की चीज़ें याद करें और बदला लें!"
+  }
+ },
+ "truck": {
+  "title": {
+   "en": "🚛 Truck Rush",
+   "bn": "🚛 ট্রাকের তাড়া",
+   "hi": "🚛 ट्रक की दौड़"
+  },
+  "how": {
+   "en": "Things roll towards the garbage truck, faster and faster! Tap the right bin before they get there. 3 mistakes and the truck leaves.",
+   "bn": "জিনিসগুলো ময়লার গাড়ির দিকে গড়িয়ে যাচ্ছে, ক্রমশ জোরে! পৌঁছানোর আগেই ঠিক বিন টিপুন। ৩টি ভুল হলে গাড়ি চলে যাবে।",
+   "hi": "चीज़ें कचरा गाड़ी की ओर लुढ़क रही हैं, और तेज़ होती जाएंगी! पहुंचने से पहले सही डिब्बा दबाएं। 3 गलतियां और गाड़ी चली जाएगी।"
+  },
+  "faster": {
+   "en": "Faster!",
+   "bn": "আরও জোরে!",
+   "hi": "और तेज़!"
+  },
+  "end": {
+   "en": "🚛 The truck has left! Score: {n}",
+   "bn": "🚛 গাড়ি চলে গেছে! স্কোর: {n}",
+   "hi": "🚛 गाड़ी चली गई! स्कोर: {n}"
+  },
+  "end2": {
+   "en": "You sorted {n} things.",
+   "bn": "আপনি {n}টি জিনিস আলাদা করেছেন।",
+   "hi": "आपने {n} चीज़ें अलग कीं।"
+  }
+ },
+ "imposter": {
+  "title": {
+   "en": "🎭 Imposter",
+   "bn": "🎭 ছদ্মবেশী",
+   "hi": "🎭 बहरूपिया"
+  },
+  "how": {
+   "en": "Everyone in the bin says \"I belong here!\" One is lying. Find it before time runs out. Each round has more suspects!",
+   "bn": "বিনের সবাই বলছে \"আমার জায়গা এখানেই!\" একজন মিথ্যে বলছে। সময় শেষ হওয়ার আগে তাকে খুঁজুন। প্রতি রাউন্ডে সন্দেহভাজন বাড়বে!",
+   "hi": "डिब्बे में सब कह रहे हैं \"मेरी जगह यहीं है!\" एक झूठ बोल रहा है। समय खत्म होने से पहले उसे ढूंढें। हर राउंड में संदिग्ध बढ़ेंगे!"
+  },
+  "ask": {
+   "en": "Who does not belong in the {bin}?",
+   "bn": "{bin}: এখানে কার জায়গা নয়?",
+   "hi": "{bin}: यहां किसकी जगह नहीं है?"
+  },
+  "innocent": [
+   {
+    "en": "Hey! I really live here!",
+    "bn": "আরে! আমি সত্যিই এখানে থাকি!",
+    "hi": "अरे! मैं सच में यहीं रहता हूं!"
+   },
+   {
+    "en": "How dare you! I am innocent!",
+    "bn": "এত সাহস! আমি নির্দোষ!",
+    "hi": "इतनी हिम्मत! मैं बेकसूर हूं!"
+   },
+   {
+    "en": "Wrong one, Detective!",
+    "bn": "ভুল লোক ধরেছেন, গোয়েন্দা!",
+    "hi": "गलत पकड़ा, जासूस!"
+   }
+  ],
+  "caught": {
+   "en": "🎭 Caught!",
+   "bn": "🎭 ধরা পড়েছে!",
+   "hi": "🎭 पकड़ा गया!"
+  },
+  "fled": {
+   "en": "⏰ Time is up! It was:",
+   "bn": "⏰ সময় শেষ! আসলে ছিল:",
+   "hi": "⏰ समय खत्म! असल में था:"
+  },
+  "end": {
+   "en": "You caught {n} of {total} imposters.",
+   "bn": "{total} জন ছদ্মবেশীর মধ্যে {n} জনকে ধরেছেন।",
+   "hi": "आपने {total} में से {n} बहरूपिये पकड़े।"
+  },
+  "good": {
+   "en": "Nobody can fool you!",
+   "bn": "আপনাকে কেউ ঠকাতে পারবে না!",
+   "hi": "आपको कोई बेवकूफ नहीं बना सकता!"
+  },
+  "bad": {
+   "en": "They are good liars. Try again!",
+   "bn": "ওরা ভালোই মিথ্যে বলে। আবার চেষ্টা করুন!",
+   "hi": "वे अच्छे झूठे हैं। फिर कोशिश करें!"
+  }
+ },
+ "rewind": {
+  "title": {
+   "en": "⏪ What happens next?",
+   "bn": "⏪ তারপর কী হবে?",
+   "hi": "⏪ आगे क्या होगा?"
+  },
+  "how": {
+   "en": "Choose a bin and watch what happens. Went wrong? Rewind time! Try silly choices too: every ending counts.",
+   "bn": "একটি বিন বেছে নিন আর দেখুন কী হয়। ভুল হলো? সময় পিছিয়ে দিন! মজার ভুলগুলোও করে দেখুন: প্রতিটি পরিণতি গোনা হবে।",
+   "hi": "एक डिब्बा चुनें और देखें क्या होता है। गलत हो गया? समय पीछे करें! मज़ेदार गलतियां भी करके देखें: हर अंजाम गिना जाएगा।"
+  },
+  "ask": {
+   "en": "You are holding this. Where do you throw it?",
+   "bn": "এটা আপনার হাতে। কোথায় ফেলবেন?",
+   "hi": "यह आपके हाथ में है। कहां डालेंगे?"
+  },
+  "rewind": {
+   "en": "⏪ Rewind",
+   "bn": "⏪ পিছিয়ে যান",
+   "hi": "⏪ पीछे करें"
+  },
+  "whatif": {
+   "en": "😈 What if...?",
+   "bn": "😈 যদি অন্যটা দিতাম...?",
+   "hi": "😈 अगर कुछ और करता...?"
+  },
+  "good": {
+   "en": "😊 Happy ending",
+   "bn": "😊 ভালো পরিণতি",
+   "hi": "😊 अच्छा अंजाम"
+  },
+  "bad": {
+   "en": "😱 Bad ending",
+   "bn": "😱 খারাপ পরিণতি",
+   "hi": "😱 बुरा अंजाम"
+  },
+  "found": {
+   "en": "Endings found: {n}",
+   "bn": "পরিণতি দেখেছেন: {n}",
+   "hi": "अंजाम देखे: {n}"
+  },
+  "end": {
+   "en": "🎬 The end! Right the first time: {n} of {total}",
+   "bn": "🎬 সমাপ্ত! প্রথমবারেই ঠিক: {total}টির মধ্যে {n}",
+   "hi": "🎬 समाप्त! पहली बार में सही: {total} में से {n}"
+  },
+  "end2": {
+   "en": "In real life there is no rewind button. Sort it right the first time!",
+   "bn": "আসল জীবনে পিছিয়ে যাওয়ার বোতাম নেই। প্রথমবারেই ঠিক বিনে দিন!",
+   "hi": "असल ज़िंदगी में पीछे जाने का बटन नहीं है। पहली बार में ही सही डिब्बे में डालें!"
+  }
+ },
+ "stories": {
+  "green": {
+   "green": {
+    "pics": [
+     "🟢",
+     "🌱",
+     "🌻"
+    ],
+    "text": {
+     "en": "It became compost, and now a flower is growing from it!",
+     "bn": "এটা সার হয়ে গেল, আর এখন তাতে ফুল ফুটেছে!",
+     "hi": "यह खाद बन गया, और अब उससे फूल खिल रहा है!"
+    }
+   },
+   "blue": {
+    "pics": [
+     "📰",
+     "🤢",
+     "👃"
+    ],
+    "text": {
+     "en": "It made the clean paper and plastic wet and smelly. Now they are hard to recycle.",
+     "bn": "পরিষ্কার কাগজ আর প্লাস্টিক ভিজে দুর্গন্ধ হয়ে গেল। এখন সেগুলো রিসাইকেল করা কঠিন।",
+     "hi": "साफ कागज़ और प्लास्टिक गीले और बदबूदार हो गए। अब उन्हें रीसायकल करना मुश्किल है।"
+    }
+   },
+   "red": {
+    "pics": [
+     "🧤",
+     "⚠️",
+     "🤷"
+    ],
+    "text": {
+     "en": "It was handled as dangerous waste for nothing. The special team is not laughing.",
+     "bn": "বিনা কারণে এটাকে বিপজ্জনক বর্জ্য হিসেবে সামলানো হলো। বিশেষ দল মোটেই হাসছে না।",
+     "hi": "इसे बेवजह खतरनाक कचरे की तरह संभाला गया। खास टीम बिल्कुल नहीं हंस रही।"
+    }
+   },
+   "yellow": {
+    "pics": [
+     "🧤",
+     "⚠️",
+     "🤷"
+    ],
+    "text": {
+     "en": "It was handled as dangerous waste for nothing. The special team is not laughing.",
+     "bn": "বিনা কারণে এটাকে বিপজ্জনক বর্জ্য হিসেবে সামলানো হলো। বিশেষ দল মোটেই হাসছে না।",
+     "hi": "इसे बेवजह खतरनाक कचरे की तरह संभाला गया। खास टीम बिल्कुल नहीं हंस रही।"
+    }
+   }
+  },
+  "blue": {
+   "blue": {
+    "pics": [
+     "🔵",
+     "👷",
+     "♻️"
+    ],
+    "text": {
+     "en": "It stayed clean and dry, and was sorted with the dry waste.",
+     "bn": "এটা পরিষ্কার ও শুকনো রইল, আর শুকনো বর্জ্যের সঙ্গে বাছাই হলো।",
+     "hi": "यह साफ और सूखा रहा, और सूखे कचरे के साथ छांटा गया।"
+    }
+   },
+   "green": {
+    "pics": [
+     "🌱",
+     "😖",
+     "🐛"
+    ],
+    "text": {
+     "en": "It landed in the compost pile. Even the worms said: we can't eat this!",
+     "bn": "এটা সারের গাদায় গিয়ে পড়ল। কেঁচোরাও বলল: এটা আমরা খেতে পারব না!",
+     "hi": "यह खाद के ढेर में जा गिरा। केंचुए भी बोले: हम यह नहीं खा सकते!"
+    }
+   },
+   "red": {
+    "pics": [
+     "🧤",
+     "⚠️",
+     "🤷"
+    ],
+    "text": {
+     "en": "It was handled as dangerous waste for nothing. The special team is not laughing.",
+     "bn": "বিনা কারণে এটাকে বিপজ্জনক বর্জ্য হিসেবে সামলানো হলো। বিশেষ দল মোটেই হাসছে না।",
+     "hi": "इसे बेवजह खतरनाक कचरे की तरह संभाला गया। खास टीम बिल्कुल नहीं हंस रही।"
+    }
+   },
+   "yellow": {
+    "pics": [
+     "🧤",
+     "⚠️",
+     "🤷"
+    ],
+    "text": {
+     "en": "It was handled as dangerous waste for nothing. The special team is not laughing.",
+     "bn": "বিনা কারণে এটাকে বিপজ্জনক বর্জ্য হিসেবে সামলানো হলো। বিশেষ দল মোটেই হাসছে না।",
+     "hi": "इसे बेवजह खतरनाक कचरे की तरह संभाला गया। खास टीम बिल्कुल नहीं हंस रही।"
+    }
+   }
+  },
+  "red": {
+   "red": {
+    "pics": [
+     "🔴",
+     "🔒",
+     "🌳"
+    ],
+    "text": {
+     "en": "It was kept apart and handed over safely. Soil and water stay clean.",
+     "bn": "এটা আলাদা রেখে নিরাপদে দেওয়া হলো। মাটি ও জল পরিষ্কার রইল।",
+     "hi": "इसे अलग रखकर सुरक्षित सौंपा गया। मिट्टी और पानी साफ रहे।"
+    }
+   },
+   "green": {
+    "pics": [
+     "🌱",
+     "☠️",
+     "🥀"
+    ],
+    "text": {
+     "en": "Harmful things got into the compost. The plants are fainting!",
+     "bn": "ক্ষতিকর জিনিস সারে মিশে গেল। গাছগুলো মূর্ছা যাচ্ছে!",
+     "hi": "हानिकारक चीज़ें खाद में मिल गईं। पौधे बेहोश हो रहे हैं!"
+    }
+   },
+   "blue": {
+    "pics": [
+     "👷",
+     "⚠️",
+     "😷"
+    ],
+    "text": {
+     "en": "The worker who sorts dry waste by hand touched it. That is dangerous!",
+     "bn": "যিনি হাতে শুকনো বর্জ্য বাছেন, তাঁর হাতে এটা লাগল। এটা বিপজ্জনক!",
+     "hi": "सूखा कचरा हाथ से छांटने वाले कर्मी ने इसे छू लिया। यह खतरनाक है!"
+    }
+   },
+   "yellow": {
+    "pics": [
+     "🔀",
+     "🚑",
+     "🤷"
+    ],
+    "text": {
+     "en": "Both are dangerous, but they are treated in different ways. It went to the wrong place!",
+     "bn": "দুটোই বিপজ্জনক, কিন্তু সামলানোর নিয়ম আলাদা। এটা ভুল জায়গায় চলে গেল!",
+     "hi": "दोनों खतरनाक हैं, पर निपटाने का तरीका अलग है। यह गलत जगह पहुंच गया!"
+    }
+   }
+  },
+  "yellow": {
+   "yellow": {
+    "pics": [
+     "🟡",
+     "🔒",
+     "😊"
+    ],
+    "text": {
+     "en": "It was kept apart and treated safely. The waste worker goes home healthy.",
+     "bn": "এটা আলাদা রেখে নিরাপদে সামলানো হলো। সাফাইকর্মী সুস্থ শরীরে বাড়ি ফিরলেন।",
+     "hi": "इसे अलग रखकर सुरक्षित निपटाया गया। सफाईकर्मी स्वस्थ घर लौटे।"
+    }
+   },
+   "green": {
+    "pics": [
+     "🌱",
+     "🦠",
+     "😱"
+    ],
+    "text": {
+     "en": "Germs got into the compost. Nobody wants those tomatoes!",
+     "bn": "সারে জীবাণু মিশে গেল। ওই টমেটো আর কেউ খাবে না!",
+     "hi": "खाद में कीटाणु मिल गए। वे टमाटर अब कोई नहीं खाएगा!"
+    }
+   },
+   "blue": {
+    "pics": [
+     "👷",
+     "🩹",
+     "🤒"
+    ],
+    "text": {
+     "en": "The worker who sorts by hand can get hurt or sick from it.",
+     "bn": "যিনি হাতে বর্জ্য বাছেন, এতে তাঁর চোট লাগতে পারে বা অসুখ হতে পারে।",
+     "hi": "हाथ से छांटने वाले कर्मी को इससे चोट लग सकती है या वे बीमार हो सकते हैं।"
+    }
+   },
+   "red": {
+    "pics": [
+     "🔀",
+     "🚑",
+     "🤷"
+    ],
+    "text": {
+     "en": "Both are dangerous, but they are treated in different ways. It went to the wrong place!",
+     "bn": "দুটোই বিপজ্জনক, কিন্তু সামলানোর নিয়ম আলাদা। এটা ভুল জায়গায় চলে গেল!",
+     "hi": "दोनों खतरनाक हैं, पर निपटाने का तरीका अलग है। यह गलत जगह पहुंच गया!"
+    }
+   }
+  }
+ }
+}

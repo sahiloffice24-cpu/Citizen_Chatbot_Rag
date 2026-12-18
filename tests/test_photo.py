@@ -34,5 +34,9 @@ def test_a_png_sent_as_jpeg_is_refused():
     assert send(PNG, "image/jpeg").status_code == 415
 
 
-def test_a_photo_over_5_mb_is_refused():
-    assert send(JPEG + b"\x00" * (5 * 1024 * 1024), "image/jpeg").status_code == 413
+def test_the_size_in_the_api_document_is_the_most_accepted():
+    """The document's tested photo is "Approximately 601 KB"."""
+    full = JPEG + b"\x00" * (601 * 1024 - len(JPEG))
+    assert send(full, "image/jpeg").status_code == 200
+    reply = send(full + b"\x00", "image/jpeg")
+    assert reply.status_code == 413 and "601 KB" in reply.json()["detail"]

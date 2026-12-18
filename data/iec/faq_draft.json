@@ -995,6 +995,7 @@
     {
       "id": "swachh_bharat_mission",
       "topic": "programmes",
+      "audience": "official",
       "questions": [
         "What is Swachh Bharat Mission?",
         "what is swachh bharat",
@@ -1020,6 +1021,7 @@
     {
       "id": "swachh_survekshan",
       "topic": "programmes",
+      "audience": "official",
       "questions": [
         "What is Swachh Survekshan?",
         "swachh survekshan",

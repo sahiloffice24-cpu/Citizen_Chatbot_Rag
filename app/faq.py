@@ -22,7 +22,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-from . import rag
+from . import rag, scope
 from .i18n import get_lang, tr
 
 IEC_DIR = Path(__file__).resolve().parent.parent / "data" / "iec"
@@ -50,9 +50,11 @@ FILLERS = {
     "ami", "amar", "ki", "kore", "korbo", "korte", "hobe", "ache", "kibhabe", "keno", "theke", "diye",
     "i", "im", "ive", "dont", "doesnt", "very", "much", "many", "so", "also", "just", "should", "shall",
     "when", "there", "from", "into", "not", "no",
+    "কে", "कौन", "kaun", "ke",
 }
 # Words too general to answer on alone: "waste at home" is not a composting question.
-GENERIC = {"waste", "garbage", "home", "house", "ghar", "bari", "thing", "item", "help", "information", "info",
+GENERIC = {"used", "old", "new", "broken", "empty",  # "used mask" is not a question about used batteries
+           "waste", "garbage", "home", "house", "ghar", "bari", "thing", "item", "help", "information", "info",
            # everyday words: "what day is today" is not a composting question
            "day", "today", "every", "often", "bad", "good", "stop", "check", "step", "before", "after", "without",
            "allow", "count", "build", "white", "safe", "cut", "single", "use", "make", "add", "put", "why",
@@ -60,6 +62,27 @@ GENERIC = {"waste", "garbage", "home", "house", "ghar", "bari", "thing", "item",
            "management", "manage", "tip", "idea", "advice",
            # advice verbs: "how can I improve..." names no topic
            "improve", "maintain"}
+
+# What is done, not what it is done to: "can I SELL my house" is not about selling dry waste. These
+# carry a match only when the message also names waste, a waste item or one of the FAQ's topics.
+ACTIONS = {_w for _w in """
+    affect against already anyway arrange avoid away because become begin benefit best better between big bother bulk
+    bury buy care cheap cheapest check collect consequence correct correctly cut day difference different dispos
+    disposal dispose domestic everyone everyth exampl fast faster feed fine fin fire follow free get give go good hand handle
+    handl happen hard help home instead keep kill large learn left long make manage mean meaning method mix more must need
+    ok own part pay people permission place problem process proces properly ready reason reduce reduc reduction
+    remove respect respon responsibility rethink reuse right rule run safe safely same say see sell separate separat
+    set slow small special start step sure survey system take they thick thin throw time together too turn update
+    use volunteer wash want way weather winter women work worth wrap yes lying collected
+    aaya baad bahut bech bechna ban banana banaye bane bann banta chahiye dein dene deti dobara farak jaldi kaam kam kar kare karna
+    karne karte kaun kaunsi kahan lagta le mainly mana matlab mila milega pura rakhein rakhna sab sabse sahi samay
+    se shuru taiyar tarika waqt wajah zaroori lage hona hone judein hum
+""".split()}
+
+# A message that names only an item, not waste, needs a much closer wording.
+ITEM_ONLY = 0.7
+ACTIONS_OF_THROWING = {"throw", "dispos", "dispose", "disposal", "recycl", "recycle", "reuse", "sell", "segregate",
+                       "segregat", "separate", "phenke", "phenkna", "burning", "bury", "ban", "banned"}
 
 LATIN = re.compile(r"^[a-z]+$")
 BENGALI_ENDINGS = ("গুলো", "গুলি", "দের", "টার", "টির", "টা", "টি", "ের", "রা", "কে", "তে", "য়", "র", "ে")
@@ -143,7 +166,7 @@ def _correct(words: list[str], kb: dict) -> list[str]:
     known = set(iec.catalogue()["vocab"])  # real item words: "sticks" is not a typo of "thick"
     out = []
     for w in words:
-        if w not in kb["idf"] and LATIN.match(w) and len(w) >= 5 and w not in known:
+        if w not in kb["idf"] and LATIN.match(w) and len(w) >= 5 and w not in known and not scope.real_word(w):
             match = difflib.get_close_matches(w, kb["vocab"], n=1, cutoff=0.8)
             if match and abs(len(match[0]) - len(w)) <= 1:  # "friend" is not a typo of "friendly"
                 w = match[0]
@@ -154,12 +177,43 @@ def _correct(words: list[str], kb: dict) -> list[str]:
 def _similarity(question: set[str], example: set[str], idf: dict[str, float]) -> float:
     if not question or not example:
         return 0.0
+    app_words = rag.knowledge()["vocab"]  # "pit", "toilet": ours, only not the FAQ's
 
     def weight(word: str) -> float:
-        return idf.get(word, 1.0) ** 2  # a word no entry uses still counts against the match
+        if word in GENERIC or word in app_words:
+            return idf.get(word, 1.0) ** 2
+        return scope.weight(word, idf) ** 2  # a word no entry uses counts against the match (app/scope.py)
 
     shared = sum(weight(w) for w in question & example)
     return shared / math.sqrt(sum(map(weight, question)) * sum(map(weight, example)))
+
+
+def about_waste(message: str) -> str:
+    """"topic": names waste or one of the FAQ's own topics; "item": only an item of the waste
+    guide ("how do PLANTS make food"); "" neither."""
+    from . import chat, iec
+    kb = knowledge()
+    words = set(_correct(_words(message), kb)) if kb else set()
+    if "garbage" in words or (kb and words & kb["anchors"]) or chat.names_topic(message):
+        return "topic"
+    cat = iec.catalogue()
+    tokens = iec._content(iec._tokens(message), name=True)
+    found = iec._find(tokens, cat["index"], cat["longest"]) or iec._find(tokens, cat["category_index"], 4)
+    return "item" if found else ""
+
+
+def _carries(question: set[str], shared: set[str], waste: str, kb: dict) -> bool:
+    """The shared words are enough to say the question is about the entry (app/scope.py): not
+    when only an action matches ("can I sell my house"), nor when the question names more
+    things we do not know than things we do ("school admission")."""
+    topic = shared - GENERIC
+    if not waste:
+        topic -= ACTIONS
+    app_words = rag.knowledge()["vocab"]
+    # Unknown Hinglish is often just grammar ("apne", "rakhein"): only real English words count there.
+    unknown = {w for w in question if w not in kb["idf"] and w not in GENERIC and w not in app_words
+               and (scope.foreign([w]) if w.isascii() else True)}
+    return bool(topic) and (len(unknown) <= len(topic) if waste else not unknown)
 
 
 def rank(message: str, anchored: bool = False) -> list[tuple[float, dict]]:
@@ -173,11 +227,15 @@ def rank(message: str, anchored: bool = False) -> list[tuple[float, dict]]:
     if anchored and not question & kb["anchors"]:
         return []
     best: dict[str, float] = {}
+    waste = about_waste(message)
     for entry, example in kb["examples"]:
         shared = question & example
-        if not (shared - GENERIC) & kb["specific"] or (anchored and not shared & kb["anchors"]):
+        if not (shared - GENERIC) & kb["specific"] or (anchored and not shared & kb["anchors"]) \
+                or not _carries(question, shared, waste, kb):
             continue
         score = _similarity(question, example, kb["idf"])
+        if waste == "item" and not shared & ACTIONS_OF_THROWING:
+            score *= ITEM_ONLY  # names a thing, but asks nothing about throwing it away
         if score > best.get(entry["id"], 0.0):
             best[entry["id"]] = score
     return sorted(((s, kb["by_id"][i]) for i, s in best.items()), key=lambda p: p[0], reverse=True)
@@ -202,10 +260,11 @@ def _source_line(entry: dict, documents: dict) -> str:
 def entry_answer(entry: dict) -> dict:
     kb = knowledge()
     lang = get_lang()
-    text = entry["answer"].get(lang) or entry["answer"]["en"]
+    english = entry["answer"]["en"]
+    text = entry["answer"].get(lang) or tr(english)  # translations: data/i18n/faq_<lang>.json
     notes = []
     draft = entry.get("status") != "approved"  # kept in the reply data for review, never shown to citizens
-    if lang != "en" and not entry["answer"].get(lang):
+    if lang != "en" and text == english:
         notes.append(tr(ENGLISH_ONLY_NOTE))
     if entry.get("waste_category"):
         # The bin in this project's 4-bin scheme (data/iec/waste_categories.json); the
@@ -216,7 +275,7 @@ def entry_answer(entry: dict) -> dict:
             text += "\n\n🗑️ " + tr("Your bin:") + " " + iec._where(category)
     action = entry.get("citizen_action") or {}
     if action.get(lang) or action.get("en"):
-        text += "\n\n✅ " + tr("What you can do:") + " " + (action.get(lang) or action["en"])
+        text += "\n\n✅ " + tr("What you can do:") + " " + (action.get(lang) or tr(action["en"]))
     reply = {
         "answer": text,
         "source": _source_line(entry, kb["documents"]),  # kept for review, not shown in the answer

@@ -181,6 +181,163 @@
     .preview { margin-top: 8px; font-size: 12px; white-space: normal; }
     .preview summary { cursor: pointer; color: var(--accent); }
     .preview pre { margin: 6px 0 0; padding: 8px; border-radius: 8px; background: var(--chip); overflow-x: auto; font-size: 11px; white-space: pre; }
+    /* ---------- welcome buttons: App help, Waste sorting help, Play games ---------- */
+    .menu { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; white-space: normal; }
+    .menu-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--tile-1); color: var(--ink); text-align: left; cursor: pointer; }
+    .menu-btn[data-id="waste"] { background: var(--tile-2); }
+    .menu-btn[data-id="games"] { background: var(--tile-3); }
+    .menu-btn:hover, .menu-btn:focus-visible { border-color: var(--accent); }
+    .menu-btn .mi { font-size: 24px; line-height: 1; }
+    .menu-btn strong { display: block; font-size: 14.5px; }
+    .menu-btn small { display: block; color: var(--muted); font-size: 12px; }
+
+    /* ---------- quiz game card ---------- */
+    .msg.quiz { width: 100%; max-width: 100%; white-space: normal; }
+    .quiz-top { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .quiz-top .score { margin-left: auto; }
+    .quiz-top .streak { color: #b45309; }
+    .quiz-bar { height: 7px; margin: 6px 0 10px; border-radius: 99px; background: var(--chip); overflow: hidden; }
+    .quiz-bar i { display: block; height: 100%; border-radius: 99px; background: var(--brand-grad); }
+    .quiz-intro { margin-bottom: 10px; }
+    .quiz-ask { margin: 6px 0 10px; text-align: center; font-size: 16px; font-weight: 700; }
+    .quiz-item { display: grid; place-items: center; height: 112px; border-radius: 16px; background: linear-gradient(180deg, #f2f9ff, #e0f2fe); }
+    .pic { width: 92px; height: 92px; object-fit: contain; }
+    .pic.emoji { display: grid; place-items: center; font-size: 60px; line-height: 1; }
+    .quiz-bins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .quiz-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .quiz-opt { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 6px 3px; border: 2px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); cursor: pointer; font-size: 11.5px; font-weight: 600; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+    .quiz-opt:focus-visible { border-color: var(--accent); }
+    .quiz-opt:disabled { cursor: default; color: var(--ink); }
+    .quiz-opt .pic { width: 56px; height: 60px; font-size: 38px; }
+    .quiz-picks .quiz-opt { padding: 8px 6px; font-size: 12.5px; }
+    .quiz-picks .quiz-opt .pic { width: 66px; height: 66px; font-size: 44px; }
+    .quiz-card.waiting .quiz-opt:disabled { opacity: .6; }
+    .quiz-card.waiting .quiz-opt.chosen { opacity: 1; border-color: var(--accent); }
+    .quiz-opt.right { border-color: #16a34a; background: #dcfce7; }
+    .quiz-opt.wrong { border-color: #dc2626; background: #fee2e2; animation: shake .45s ease-in-out; }
+    .quiz-opt.right .pic { animation: hop .5s ease-out; }
+    @keyframes shake { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+    @keyframes hop { 0%, 100% { transform: none; } 40% { transform: translateY(-8px) scale(1.08); } }
+    .quiz-feedback { margin-top: 10px; padding: 9px 11px; border-radius: 12px; background: #fee2e2; font-size: 13.5px; white-space: pre-wrap; }
+    .quiz-feedback.ok { background: #dcfce7; }
+    .quiz-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+    .quiz-foot .chip { padding: 8px 16px; }
+    .quiz-badge { text-align: center; padding: 12px; border-radius: 16px; background: linear-gradient(160deg, #fef3c7, #e0f2fe); }
+    .quiz-badge .big { font-size: 54px; line-height: 1.1; animation: hop .7s ease-out .2s; }
+    .quiz-badge .name { font-size: 18px; font-weight: 800; }
+    .quiz-badge .text { margin-top: 4px; white-space: pre-wrap; }
+    .quiz-missed-title { margin: 12px 0 6px; font-weight: 700; }
+    .quiz-missed { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; }
+    .quiz-missed .words { flex: 1; min-width: 0; }
+    .quiz-missed small { display: block; color: var(--muted); }
+    .quiz-missed .pic { width: 40px; height: 40px; font-size: 28px; }
+
+    /* ---------- Bin Detective (app/detective.py): one card that changes from scene to scene ---------- */
+    .msg.case { flex: none; width: 100%; max-width: 100%; padding: 0; overflow: hidden; white-space: normal; background: #1e1b4b; color: #eef2ff; border-color: #312e81; }
+    .case-stage { position: relative; min-height: 168px; padding: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; overflow: hidden;
+      background: radial-gradient(circle at 86% 20%, #fef9c3 0 15px, transparent 16px), radial-gradient(circle at 86% 20%, rgba(254,249,195,.28), transparent 70px),
+        linear-gradient(0deg, #0f172a 0 26px, transparent 26px), linear-gradient(180deg, #1e1b4b, #4338ca); }
+    .case-stage .pic { width: 84px; height: 84px; border-radius: 18px; background: #f8fafc; padding: 5px; animation: fallout .55s cubic-bezier(.2, 1.4, .4, 1); }
+    .case-stage .pic.emoji, .case-opt .pic.emoji { font-size: 46px; }
+    .case-stage .bag { width: 124px; height: 124px; background: none; animation: wobble 1.6s ease-in-out infinite; }
+    @keyframes wobble { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-7deg); } 86% { transform: rotate(7deg); } 94% { transform: rotate(-4deg); } }
+    @keyframes fallout { from { transform: translateY(-90px) rotate(-50deg) scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+    .case-name { font-weight: 700; font-size: 15px; text-align: center; }
+    .case-claim { position: relative; max-width: 92%; padding: 8px 12px; border-radius: 14px; background: #fff; color: #1e293b; font-size: 13.5px; font-weight: 600; text-align: center; }
+    .case-claim::after { content: ""; position: absolute; left: 50%; bottom: -7px; margin-left: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: #fff; }
+    .case-top { display: flex; align-items: center; gap: 5px; padding: 9px 12px; background: #312e81; }
+    .case-dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; border: 1.5px dashed #818cf8; font-size: 12px; }
+    .case-dot.got { border: 0; background: #fde047; } .case-dot.lost { border: 0; background: #64748b; } .case-dot.now { border: 2px solid #fff; }
+    .case-body { padding: 12px; }
+    .case-title { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+    .case-text { margin: 0 0 10px; font-size: 14px; white-space: pre-line; } .case-text.ask { text-align: center; font-size: 15.5px; font-weight: 700; }
+    .case-opts { display: grid; gap: 8px; } .case-opts.four { grid-template-columns: repeat(4, 1fr); gap: 6px; } .case-opts.two { grid-template-columns: 1fr 1fr; }
+    .case-opt { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 8px 4px; border: 2px solid #6366f1; border-radius: 14px; background: #eef2ff; color: #1e293b; font-size: 12px; font-weight: 700; line-height: 1.25; text-align: center; overflow-wrap: anywhere; cursor: pointer; }
+    .case-opt:focus-visible { border-color: #fde047; } .case-opt:disabled { cursor: default; opacity: .55; }
+    .case-opt .pic { width: 58px; height: 58px; } .case-opt.face .pic { width: 70px; height: 70px; } .case-opt small { font-weight: 400; font-size: 11.5px; color: #475569; }
+    .case-opt.right { opacity: 1; border-color: #22c55e; background: #dcfce7; } .case-opt.wrong { opacity: 1; border-color: #ef4444; background: #fee2e2; animation: shake .45s ease-in-out; }
+    .case-opt.out .pic { filter: grayscale(1); opacity: .5; }
+    .case-go { width: 100%; padding: 12px; border: 0; border-radius: 14px; background: #fde047; color: #1e1b4b; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .case-go:disabled { opacity: .5; }
+    .case-feedback { margin-top: 10px; padding: 9px 11px; border-radius: 12px; background: #fee2e2; color: #1e293b; font-size: 13.5px; white-space: pre-wrap; } .case-feedback.ok { background: #dcfce7; }
+    .case-note { margin-top: 8px; padding: 9px 11px; border-radius: 4px; background: #fef9c3; color: #422006; font-size: 13.5px; font-weight: 600; transform: rotate(-.6deg); } .case-note.lost { background: #cbd5e1; color: #334155; }
+    .case-list { margin-top: 10px; border-radius: 12px; background: #fefce8; color: #422006; } .case-list summary { padding: 9px 12px; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+    .case-row { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-top: 1px dashed #d6c98f; font-size: 12.5px; } .case-row .pic { flex: none; width: 34px; height: 34px; } .case-row .pic.emoji { font-size: 24px; }
+    .case-row.dim { opacity: .55; } .case-row b { display: block; }
+    .case-foot { display: flex; justify-content: flex-end; margin-top: 10px; } .case-stop { border: 0; background: none; color: #c7d2fe; font: inherit; font-size: 12.5px; text-decoration: underline; cursor: pointer; padding: 6px; }
+    .case-track { position: relative; height: 62px; margin-bottom: 8px; border-radius: 12px; background: linear-gradient(0deg, #0f172a 0 14px, #4338ca 14px); overflow: hidden; }
+    .case-track > * { position: absolute; bottom: 6px; transition: left .35s ease-out; } .case-track .pic { width: 44px; height: 44px; right: 8px; animation: hop .5s infinite; } .case-track .you { font-size: 34px; line-height: 1.2; left: 2%; }
+    .case-time { height: 8px; margin-bottom: 10px; border-radius: 99px; background: #312e81; overflow: hidden; } .case-time i { display: block; height: 100%; background: #fde047; }
+    .case-stars { font-size: 34px; letter-spacing: 4px; } .case-stars i { font-style: normal; filter: grayscale(1); opacity: .35; } .case-stars i.on { filter: none; opacity: 1; display: inline-block; animation: hop .6s ease-out; }
+    .case-stage .jail { position: relative; } .case-stage .jail .pic { width: 104px; height: 104px; background: none; }
+    .case-stage .jail.caught::after { content: ""; position: absolute; inset: 0; border-radius: 14px; background: repeating-linear-gradient(90deg, transparent 0 14px, rgba(15,23,42,.85) 14px 18px); animation: fallout .5s ease-in .5s backwards; }
+    .case .quiz-missed { border-color: #4338ca; } .case .quiz-missed small { color: #c7d2fe; } .case .note { color: #c7d2fe; }
+
+    /* ---------- small games (app/arcade.py): use the detective's card ---------- */
+    .arc-top { display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: #312e81; font-weight: 700; font-size: 14px; } .arc-top .end { margin-left: auto; }
+    .arc-bar { height: 10px; border-radius: 99px; background: #0f172a; overflow: hidden; flex: 1; } .arc-bar i { display: block; height: 100%; width: 100%; background: #ef4444; transition: width .3s; } .arc-bar.time i { background: #fde047; transition: none; }
+    .case-stage .arc-art { width: 118px; height: 118px; background: none; transition: transform .35s; animation: none; }
+    .case-stage .arc-art.hurt { animation: shake .4s; } .case-stage .arc-art.eat { animation: gulp .5s; }
+    @keyframes gulp { 40% { transform: scale(1.25, .85); } 70% { transform: scale(.92, 1.15); } }
+    .arc-pop { position: absolute; top: 34%; left: 50%; font-size: 24px; font-weight: 900; color: #fde047; text-shadow: 0 2px 0 #1e1b4b; white-space: nowrap; pointer-events: none; animation: arc-pop .9s ease-out forwards; }
+    @keyframes arc-pop { from { transform: translate(-50%, 10px) scale(.5); } 30% { transform: translate(-50%, 0) scale(1.15); } to { transform: translate(-50%, -46px); opacity: 0; } }
+    .arc-hand { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 62px; margin-bottom: 8px; font-weight: 700; } .arc-hand .pic { flex: none; width: 58px; height: 58px; border-radius: 14px; background: #f8fafc; padding: 4px; } .arc-hand .pic.emoji { font-size: 36px; }
+    .arc-said { min-height: 40px; margin-top: 8px; text-align: center; font-size: 13px; color: #fecaca; }
+    .arc-road { position: relative; height: 150px; overflow: hidden; background: linear-gradient(0deg, #334155 0 36px, transparent 36px), linear-gradient(180deg, #7dd3fc, #e0f2fe); }
+    .arc-road::after { content: ""; position: absolute; left: 0; right: 0; bottom: 16px; border-top: 3px dashed #fde047; }
+    .arc-road .truck { position: absolute; right: -14px; bottom: 20px; width: 104px; height: 104px; z-index: 1; } .arc-road .truck.gone { transition: transform 1s ease-in; transform: translateX(160px); }
+    .arc-road .roller { position: absolute; left: 0; bottom: 26px; z-index: 2; will-change: transform; } .arc-road .roller .pic { width: 64px; height: 64px; border-radius: 16px; background: #fff; padding: 4px; } .arc-road .roller .pic.emoji { font-size: 40px; }
+    .case-opts.three { grid-template-columns: repeat(3, 1fr); gap: 6px; } .case-opt.said { border-color: #f59e0b; background: #fef3c7; }
+    .arc-story { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; } .arc-story span { display: grid; place-items: center; height: 88px; border-radius: 12px; background: #fff; font-size: 42px; animation: fallout .45s ease-out backwards; } .arc-story span:nth-child(2) { animation-delay: .55s; } .arc-story span:nth-child(3) { animation-delay: 1.1s; }
+    .case-stage.back { animation: back .6s; } @keyframes back { 50% { transform: scaleX(-1); filter: hue-rotate(120deg); } }
+
+    /* After a game: the other games and the main menu. */
+    .more-title { margin: 14px 0 8px; font-weight: 700; font-size: 14px; }
+    .more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .more-btn { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 52px; padding: 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--tile-1); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.25; text-align: left; cursor: pointer; }
+    .more-btn .mi { flex: none; font-size: 22px; line-height: 1; } .more-btn span:last-child { min-width: 0; }
+    .arc-stop { position: relative; flex: none; width: 28px; height: 28px; margin-left: 4px; border: 0; border-radius: 50%; background: rgba(255,255,255,.16); color: #fff; font-size: 14px; line-height: 1; cursor: pointer; }
+    .arc-stop::after { content: ""; position: absolute; inset: -8px; }
+
+    /* ---------- made for fingers ---------- */
+    button, select, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    button { -webkit-user-select: none; user-select: none; }
+    #log { overscroll-behavior: contain; }  /* scrolling to the top does not pull-to-refresh the app's page */
+    /* Bins: two by two, picture beside the name, so long words ("hazardous", "বায়োমেডিকেল") are not broken. */
+    .quiz-bins, .case-opts.four { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .quiz-bins .quiz-opt, .case-opts.four .case-opt { flex-direction: row; gap: 6px; min-height: 68px; padding: 6px; font-size: 13px; text-align: left; overflow-wrap: break-word; }
+    .quiz-bins .quiz-opt .pic, .case-opts.four .case-opt .pic { flex: none; width: 50px; height: 54px; }
+    .quiz-bins .quiz-opt span:last-child, .case-opts.four .case-opt span:last-child { flex: 1; min-width: 0; white-space: pre-line; }
+    /* At least 44px to tap. The round header buttons keep their look; only the area around them grows. */
+    .head-btn { position: relative; } .head-btn::after, .mic::after { content: ""; position: absolute; inset: -4px; }
+    .lang-select { height: 44px; }
+    .chip, .quiz-foot .chip, .date-input, .login-bar button, .back { min-height: 44px; }
+    .chip { padding: 8px 14px; } .chips { gap: 8px; }
+    .case-stop { min-height: 44px; padding: 6px 10px; font-size: 13.5px; }
+    .case-list summary { min-height: 44px; padding: 12px; }
+    .q, .topic { min-height: 48px; }
+    input, .login-box input { font-size: 16px; }  /* smaller text makes iPhones zoom in when typing */
+    @media (hover: hover) { .quiz-opt:hover:enabled { border-color: var(--accent); } .case-opt:hover:enabled { border-color: #fde047; } }  /* on touch screens hover "sticks" after a tap */
+    @media (max-width: 400px) {
+      .sheet-head { gap: 8px; padding-left: 10px; padding-right: 10px; }
+      .sheet-head .bot-avatar { width: 34px; height: 34px; } .sheet-head strong { font-size: 15px; }
+      .lang-select { width: 64px; font-size: 12.5px; }
+      .quiz-bins .quiz-opt, .case-opts.four .case-opt { gap: 2px; padding: 5px 2px; font-size: 12px; }
+      .quiz-bins .quiz-opt .pic, .case-opts.four .case-opt .pic { width: 40px; height: 48px; }
+    }
+    @media (max-width: 340px) {
+      .sheet-head strong { font-size: 13.5px; }
+      .quiz-bins, .case-opts.four { gap: 6px; }
+      .quiz-bins .quiz-opt, .case-opts.four .case-opt { gap: 2px; padding: 4px 2px; font-size: 11px; }
+      .quiz-bins .quiz-opt .pic, .case-opts.four .case-opt .pic { width: 36px; height: 44px; }
+      .case-body { padding: 10px; }
+    }
+    @media (max-height: 640px) {  /* short phones: the game and its bins on one screen */
+      .case-stage { min-height: 120px; padding: 8px; } .case-stage .arc-art, .case-stage .bag { width: 78px; height: 78px; }
+      .case-stage .pic { width: 66px; height: 66px; } .arc-road { height: 120px; } .quiz-item { height: 88px; } .quiz-item .pic { width: 76px; height: 76px; }
+      .quiz-bins .quiz-opt, .case-opts.four .case-opt { min-height: 56px; }
+    }
+
     .typing { display: inline-flex; gap: 4px; padding: 14px 16px; }
     .typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite both; }
     .typing i:nth-child(2) { animation-delay: .2s; }
@@ -212,6 +369,8 @@
     .embed .screen { border-radius: 0; }
     .embed .notch, .embed .statusbar, .embed .preview-note, .embed .appbar, .embed .home,
     .embed .tabbar, .embed .fab, .embed .fab-hint, .embed .toast { display: none; }
+    /* In the app, the language is the app's own setting (?lang= and window.setChatLanguage), not chosen here. */
+    .embed .lang-select { display: none; }
     .embed .sheet { inset: 0; width: 100%; max-width: none; height: 100%; border: 0; border-radius: 0; box-shadow: none;
                     transform: none; opacity: 1; visibility: visible; transition: none; }
     .embed .sheet-head { padding-top: calc(12px + env(safe-area-inset-top)); }
@@ -298,7 +457,7 @@
             <strong data-t="Citizen Help">Citizen Help</strong>
             <small data-t="Online">Online</small>
           </div>
-          <!-- Reply language. Inside the Android app the app passes ?lang=..., matching its own setting. -->
+          <!-- Reply language. Hidden inside the Android app, which sets it from its own language setting. -->
           <select class="lang-select" id="langSelect" aria-label="Language">
             <option value="en">EN</option>
             <option value="bn">বাংলা</option>
@@ -372,37 +531,49 @@
         "Citizen Help": "নাগরিক সহায়তা", "Online": "অনলাইন", "Topics": "বিষয়", "Today": "আজ",
         "Type your question...": "আপনার প্রশ্ন লিখুন...", "Speak your question": "প্রশ্নটি বলুন",
         "Hi! Need help? Ask me anything about city services.": "নমস্কার! সাহায্য দরকার? শহরের পরিষেবা নিয়ে যেকোনো প্রশ্ন করুন।",
-        "WELCOME": "নমস্কার! 👋 আমি আপনার সিটিজেন অ্যাপ সহায়ক।\nঅভিযোগ, ময়লার গাড়ি, পাবলিক টয়লেট, রক্তদাতা, আর কোন বর্জ্য কোন বিনে যাবে, এসব বিষয়ে সাহায্য করতে পারি।\n\nযা খুশি জিজ্ঞাসা করুন, বা একটি পরামর্শ ট্যাপ করুন:",
-        "What you can ask": "আপনি যা জিজ্ঞাসা করতে পারেন", "Where do I throw leftover food?": "বেঁচে যাওয়া খাবার কোথায় ফেলব?", "Play waste quiz": "বর্জ্য কুইজ খেলুন", "← All topics": "← সব বিষয়", "{n} questions": "{n}টি প্রশ্ন",
+        "WELCOME": "নমস্কার! 👋 আমি আপনার সিটিজেন অ্যাপ সহায়ক।\nঅভিযোগ, ময়লার গাড়ি, পাবলিক টয়লেট, রক্তদাতা, আর কোন বর্জ্য কোন বিনে যাবে, এসব বিষয়ে সাহায্য করতে পারি।\n\nযা খুশি জিজ্ঞাসা করুন, বা নিচে একটি বেছে নিন:",
+        "Main menu": "প্রধান মেনু", "Play another game": "অন্য একটি খেলা খেলুন", "Stop game": "খেলা বন্ধ করুন", "Game stopped.": "খেলা বন্ধ হয়েছে।", "Next": "পরেরটি", "See result": "ফলাফল দেখুন", "Notebook": "নোটবুক", "Suspects": "সন্দেহভাজন", "Start the chase": "ধাওয়া শুরু করুন", "Not a clue": "সূত্র নয়", "Tap a suspect to accuse them": "যাকে দোষী মনে হয় তাকে টিপুন", "Chase over": "ধাওয়া শেষ",
+        "What you can ask": "আপনি যা জিজ্ঞাসা করতে পারেন", "← All topics": "← সব বিষয়", "{n} questions": "{n}টি প্রশ্ন",
         "Use this date": "এই তারিখ", "Camera": "ক্যামেরা", "Gallery": "গ্যালারি", "Listening…": "শুনছি… বলুন",
         "What would be sent to the API": "API-তে যা পাঠানো হতো",
         "Unable to connect right now. Please try again.": "এখন সংযোগ করা যাচ্ছে না। আবার চেষ্টা করুন।",
         "Something went wrong. Please try again.": "কিছু ভুল হয়েছে। আবার চেষ্টা করুন।",
+        "No reply from the server in time. Please try again.": "সার্ভার থেকে সময়মতো উত্তর আসেনি। আবার চেষ্টা করুন।",
+        "No reply from the server in time, so it is not certain whether it was submitted. Please ask \"What is my complaint status?\" before trying again.": "সার্ভার থেকে সময়মতো উত্তর আসেনি, তাই জমা হয়েছে কি না নিশ্চিত নয়। আবার চেষ্টা করার আগে জিজ্ঞাসা করুন \"আমার অভিযোগের অবস্থা কী?\"",
+        "Unable to retrieve the information right now.": "এই মুহূর্তে তথ্য পাওয়া যাচ্ছে না।",
         "VOICE_INSECURE": "ভয়েস ইনপুট শুধু নিরাপদ (https) ঠিকানায় বা সিটিজেন অ্যাপের ভেতরে কাজ করে। অনুগ্রহ করে প্রশ্নটি লিখুন।",
         "VOICE_UNSUPPORTED": "এই ব্রাউজারে ভয়েস ইনপুট কাজ করে না। Chrome ব্যবহার করুন, অথবা প্রশ্নটি লিখুন।",
         "VOICE_BLOCKED": "মাইক্রোফোনের অনুমতি বন্ধ আছে। ভয়েস ইনপুটের জন্য ব্রাউজার সেটিংসে মাইক্রোফোন চালু করুন।",
         "VOICE_SILENT": "কিছু শোনা যায়নি। মাইক ট্যাপ করে আবার বলুন।",
-        "VOICE_NETWORK": "ভয়েস ইনপুটের জন্য ইন্টারনেট সংযোগ দরকার।"
+        "VOICE_NETWORK": "ভয়েস ইনপুটের জন্য ইন্টারনেট সংযোগ দরকার।",
+        "Help chat": "সহায়তা চ্যাট", "Close chat": "চ্যাট বন্ধ করুন", "Type your question": "আপনার প্রশ্ন লিখুন",
+        "Send": "পাঠান", "Typing": "লিখছে"
       },
       hi: {
         "Citizen Help": "नागरिक सहायता", "Online": "ऑनलाइन", "Topics": "विषय", "Today": "आज",
         "Type your question...": "अपना सवाल लिखें...", "Speak your question": "अपना सवाल बोलें",
         "Hi! Need help? Ask me anything about city services.": "नमस्ते! मदद चाहिए? शहर की सेवाओं के बारे में कुछ भी पूछें।",
-        "WELCOME": "नमस्ते! 👋 मैं आपका सिटिज़न ऐप सहायक हूँ।\nशिकायत, कचरा गाड़ी, सार्वजनिक शौचालय, रक्तदाता, और कौन-सा कचरा किस डिब्बे में जाए, इन सब में मदद कर सकता हूँ।\n\nकुछ भी पूछें, या कोई सुझाव टैप करें:",
-        "What you can ask": "आप क्या पूछ सकते हैं", "Where do I throw leftover food?": "बचा हुआ खाना कहाँ फेंकें?", "Play waste quiz": "कचरा क्विज़ खेलें", "← All topics": "← सभी विषय", "{n} questions": "{n} सवाल",
+        "WELCOME": "नमस्ते! 👋 मैं आपका सिटिज़न ऐप सहायक हूँ।\nशिकायत, कचरा गाड़ी, सार्वजनिक शौचालय, रक्तदाता, और कौन-सा कचरा किस डिब्बे में जाए, इन सब में मदद कर सकता हूँ।\n\nकुछ भी पूछें, या नीचे से एक चुनें:",
+        "Main menu": "मुख्य मेन्यू", "Play another game": "कोई और खेल खेलें", "Stop game": "खेल बंद करें", "Game stopped.": "खेल बंद हुआ।", "Next": "अगला", "See result": "नतीजा देखें", "Notebook": "नोटबुक", "Suspects": "संदिग्ध", "Start the chase": "पीछा शुरू करें", "Not a clue": "सुराग नहीं", "Tap a suspect to accuse them": "जिसे दोषी मानते हैं उसे दबाएं", "Chase over": "पीछा खत्म",
+        "What you can ask": "आप क्या पूछ सकते हैं", "← All topics": "← सभी विषय", "{n} questions": "{n} सवाल",
         "Use this date": "यह तारीख", "Camera": "कैमरा", "Gallery": "गैलरी", "Listening…": "सुन रहा हूँ… बोलिए",
         "What would be sent to the API": "API को क्या भेजा जाता",
         "Unable to connect right now. Please try again.": "अभी कनेक्ट नहीं हो पा रहा। फिर कोशिश करें।",
         "Something went wrong. Please try again.": "कुछ गड़बड़ हुई। फिर कोशिश करें।",
+        "No reply from the server in time. Please try again.": "सर्वर से समय पर जवाब नहीं मिला। फिर कोशिश करें।",
+        "No reply from the server in time, so it is not certain whether it was submitted. Please ask \"What is my complaint status?\" before trying again.": "सर्वर से समय पर जवाब नहीं मिला, इसलिए पक्का नहीं है कि जमा हुआ या नहीं। फिर कोशिश करने से पहले पूछें \"मेरी शिकायत की स्थिति क्या है?\"",
+        "Unable to retrieve the information right now.": "अभी जानकारी नहीं मिल पा रही है।",
         "VOICE_INSECURE": "वॉइस इनपुट केवल सुरक्षित (https) पते पर या सिटिज़न ऐप के अंदर काम करता है। कृपया सवाल लिखें।",
         "VOICE_UNSUPPORTED": "इस ब्राउज़र में वॉइस इनपुट काम नहीं करता। Chrome इस्तेमाल करें, या सवाल लिखें।",
         "VOICE_BLOCKED": "माइक्रोफ़ोन की अनुमति बंद है। वॉइस इनपुट के लिए ब्राउज़र सेटिंग में माइक्रोफ़ोन चालू करें।",
         "VOICE_SILENT": "कुछ सुनाई नहीं दिया। माइक टैप करके फिर बोलें।",
-        "VOICE_NETWORK": "वॉइस इनपुट के लिए इंटरनेट कनेक्शन चाहिए।"
+        "VOICE_NETWORK": "वॉइस इनपुट के लिए इंटरनेट कनेक्शन चाहिए।",
+        "Help chat": "सहायता चैट", "Close chat": "चैट बंद करें", "Type your question": "अपना सवाल लिखें",
+        "Send": "भेजें", "Typing": "लिख रहा है"
       }
     };
     const ENGLISH = {
-      "WELCOME": "Hello! 👋 I'm your Citizen App assistant.\nI can help with complaints, garbage vans, public toilets, blood donors, and which bin your waste goes in.\n\nAsk me anything, or tap a suggestion:",
+      "WELCOME": "Hello! 👋 I'm your Citizen App assistant.\nI can help with complaints, garbage vans, public toilets, blood donors, and which bin your waste goes in.\n\nAsk me anything, or choose one:",
       "{n} questions": "{n} questions",
       "VOICE_INSECURE": "Voice input works on a secure (https) address or inside the Citizen App. Please type your question.",
       "VOICE_UNSUPPORTED": "Voice input doesn't work in this browser. Please use Chrome, or type your question.",
@@ -416,13 +587,22 @@
     function savedLang() {
       try { return localStorage.getItem("chatLang"); } catch { return null; }
     }
-    let lang = new URLSearchParams(location.search).get("lang") || savedLang() || "en";
-    if (!["en", "bn", "hi"].includes(lang)) lang = "en";
+    // Accepts what Android gives: "bn", "bn-IN", "bn_IN", "BN". Anything else is null.
+    function normLang(code) {
+      const base = String(code || "").trim().toLowerCase().split(/[-_]/)[0];
+      return ["en", "bn", "hi"].includes(base) ? base : null;
+    }
+    // Inside the app, ?lang= is the app's setting and always wins; it is not saved, so the
+    // browser preview keeps its own choice.
+    let lang = normLang(new URLSearchParams(location.search).get("lang")) || normLang(savedLang()) || "en";
 
     const $ = id => document.getElementById(id);
     const log = $("log"), panel = $("panel"), topicsBtn = $("topicsBtn"), input = $("question"), send = $("send");
     const sheet = $("sheet"), fab = $("fab"), fabHint = $("fabHint");
     let QUESTIONS = [];
+    let SECTIONS = [];           // the three welcome buttons, from GET /sections
+    let activeSection = null;    // "app" or "waste": sent with each message as a hint for unclear questions
+    let pendingNext = null;      // quiz: shows the next card (after "Next" is tapped)
     let started = false;
 
     function el(tag, className, text) {
@@ -501,21 +681,28 @@
     }
     const cameraPicker = photoPicker(true), galleryPicker = photoPicker(false);
 
-    // The Grievance API takes JPEG only: every photo is sent as JPEG, shrunk to at most
-    // 1600 px so the upload is quick and stays under the server's 5 MB limit.
+    // The Grievance API takes JPEG only, about 601 KB in its document: every photo is sent as JPEG and
+    // made smaller (first the quality, then the size) until it fits, so the citizen need not do anything.
     // If the browser cannot read the image (e.g. HEIC), the original is sent and the server refuses it.
-    async function shrinkPhoto(file, maxSide = 1600, quality = 0.82) {
+    const MAX_PHOTO_BYTES = 601 * 1024;
+    async function shrinkPhoto(file, maxSide = 1600) {
       try {
         const bitmap = await createImageBitmap(file);
-        const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
-        const isJpeg = /^image\/p?jpe?g$/i.test(file.type);
-        if (isJpeg && scale === 1 && file.size < 1024 * 1024) return file;
+        const longest = Math.max(bitmap.width, bitmap.height);
+        if (/^image\/p?jpe?g$/i.test(file.type) && longest <= maxSide && file.size <= MAX_PHOTO_BYTES) return file;
         const canvas = document.createElement("canvas");
-        canvas.width = Math.round(bitmap.width * scale);
-        canvas.height = Math.round(bitmap.height * scale);
-        canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", quality));
-        if (!blob || (isJpeg && blob.size >= file.size)) return file;
+        let blob = null;
+        for (let side = Math.min(longest, maxSide); side >= 1; side = Math.round(side * 0.75)) {
+          canvas.width = Math.max(1, Math.round(bitmap.width * side / longest));
+          canvas.height = Math.max(1, Math.round(bitmap.height * side / longest));
+          canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+          for (const quality of [0.82, 0.7, 0.6]) {
+            blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", quality));
+            if (blob && blob.size <= MAX_PHOTO_BYTES) break;
+          }
+          if (!blob || blob.size <= MAX_PHOTO_BYTES) break;
+        }
+        if (!blob) return file;
         return new File([blob], (file.name || "photo").replace(/\.[^.]*$/, "") + ".jpg", { type: "image/jpeg" });
       } catch {
         return file;
@@ -524,6 +711,20 @@
 
     // No reply in time: stop waiting instead of showing "typing" forever.
     const REPLY_TIMEOUT_MS = 45000, PHOTO_TIMEOUT_MS = 90000;
+
+    // A random id for this phone, so the limit on messages counts this phone only and not
+    // everyone behind the same internet address (app/limits.py). It says nothing about the citizen.
+    let deviceId = null;
+    function deviceHeaders() {
+      if (!deviceId) {
+        try { deviceId = localStorage.getItem("deviceId"); } catch { /* no storage: a new id per visit */ }
+        if (!deviceId) {
+          deviceId = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+          try { localStorage.setItem("deviceId", deviceId); } catch { /* as above */ }
+        }
+      }
+      return { "X-Device-Id": deviceId };
+    }
 
     async function ask(message, wantsLocation, photo) {
       const controller = new AbortController();
@@ -536,21 +737,22 @@
           form.append("state", flowState || "");
           form.append("photo", await shrinkPhoto(photo));
           form.append("lang", lang);
-          response = await fetch("/chat/photo", { method: "POST", body: form, headers: loginHeaders(), signal: controller.signal });
+          response = await fetch("/chat/photo", { method: "POST", body: form, headers: { ...deviceHeaders(), ...loginHeaders() }, signal: controller.signal });
         } else {
           const body = { message, lang };
+          if (activeSection) body.section = activeSection;
           if (flowState) body.state = flowState;
           else if (wantsLocation) Object.assign(body, await getLocation() || {});
           response = await fetch("/chat", {
             method: "POST",
-            headers: { "Content-Type": "application/json", ...loginHeaders() },
+            headers: { "Content-Type": "application/json", ...deviceHeaders(), ...loginHeaders() },
             body: JSON.stringify(body),
             signal: controller.signal
           });
         }
         const data = await response.json();
         if (!response.ok) {
-          // e.g. photo too large: keep the registration going so the citizen can try again
+          // e.g. photo too large, or too many messages (429): keep the registration going so the citizen can try again
           return { answer: typeof data.detail === "string" ? data.detail : t("Something went wrong. Please try again."), keepState: true };
         }
         return data;
@@ -634,9 +836,741 @@
 
     function notice(text) { log.appendChild(el("div", "msg notice", text)); scrollDown(); }
 
-    function fillBot(bubble, data) {
+    // ---------- quiz game card (the `quiz` object of a /chat reply) ----------
+    const CALM = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function picture(thing) {
+      const emoji = () => { const e = el("span", "pic emoji", thing.emoji); e.setAttribute("aria-hidden", "true"); return e; };
+      if (!thing.image) return emoji();
+      const img = el("img", "pic");
+      img.alt = "";  // the name is always written next to it
+      img.src = thing.image;
+      img.addEventListener("error", () => img.replaceWith(emoji()));
+      return img;
+    }
+
+    // afterCard: the feedback on the last answer is already on the previous card.
+    function quizCard(quiz, data, afterCard) {
+      const card = el("div", "quiz-card");
+      const intro = quiz.intro || (afterCard ? "" : quiz.last && quiz.last.text);
+      if (intro) card.appendChild(el("div", "quiz-intro", intro));
+      const top = el("div", "quiz-top");
+      top.append(el("span", "", quiz.number + " / " + quiz.total));
+      if (quiz.streak >= 2) top.append(el("span", "streak", "🔥 " + quiz.streak));
+      top.append(el("span", "score", "⭐ " + quiz.score));
+      const bar = el("div", "quiz-bar"), fill = el("i");
+      fill.style.width = (100 * (quiz.number - 1) / quiz.total) + "%";
+      bar.appendChild(fill);
+      card.append(top, bar);
+      const picking = quiz.type === "pick_item";
+      if (picking) {
+        card.appendChild(el("div", "quiz-ask", quiz.question.replace(/^[^:]*: /, "")));
+      } else {
+        const stage = el("div", "quiz-item");
+        stage.appendChild(picture(quiz.item));
+        card.append(stage, el("div", "quiz-ask", quiz.item.name));
+      }
+      const options = el("div", picking ? "quiz-picks" : "quiz-bins");
+      quiz.options.forEach(option => {
+        const button = el("button", "quiz-opt");
+        button.type = "button";
+        button.dataset.id = option.id;
+        button.append(picture(option), el("span", "", option.name.replace(" (", "\n(")));  // a new line only on bins (CSS)
+        button.addEventListener("click", () => answerCard(card, button, option));
+        options.appendChild(button);
+      });
+      const foot = el("div", "quiz-foot"), stop = el("button", "chip", quiz.stop.label);
+      stop.type = "button";
+      stop.addEventListener("click", () => sendMessage(quiz.stop.value, null, quiz.stop.label));
+      foot.appendChild(stop);
+      card.append(options, foot);
+      if (data.note) card.appendChild(el("div", "note", data.note));
+      return card;
+    }
+
+    // The item flies into the bin that was tapped.
+    function dropInto(card, button) {
+      const item = card.querySelector(".quiz-item .pic"), bin = button.querySelector(".pic");
+      if (!item || !bin || CALM.matches || !item.animate) return Promise.resolve();
+      const from = item.getBoundingClientRect(), to = bin.getBoundingClientRect();
+      const x = to.left + to.width / 2 - from.left - from.width / 2, y = to.top + to.height / 2 - from.top - from.height / 2;
+      const flight = item.animate([
+        { transform: "none", opacity: 1 },
+        { transform: `translate(${x * .6}px, -24px) scale(.8)`, opacity: 1, offset: .45 },
+        { transform: `translate(${x}px, ${y}px) scale(.15)`, opacity: .2 }
+      ], { duration: 520, easing: "ease-in", fill: "forwards" });
+      return Promise.race([flight.finished.catch(() => {}), new Promise(done => setTimeout(done, 800))]);
+    }
+
+    async function answerCard(card, button, option) {
+      if (send.disabled) return;
+      closePanel();
+      stopListening();
+      const buttons = [...card.querySelectorAll("button")];
+      buttons.forEach(b => { b.disabled = true; });
+      button.classList.add("chosen");
+      card.classList.add("waiting");
+      send.disabled = true;
+      const data = await ask(option.value, false);
+      send.disabled = false;
+      card.classList.remove("waiting");
+      if (!card.isConnected) return;  // the chat was cleared meanwhile (log in, log out)
+      const last = data.quiz && data.quiz.last;
+      if (!last) {
+        if (data.keepState) {  // no connection: the same card can be tapped again
+          buttons.forEach(b => { b.disabled = false; });
+          button.classList.remove("chosen");
+          return notice(data.answer);
+        }
+        return addReply(data);  // e.g. the quiz expired
+      }
+      // Load the next card's pictures while the feedback is read.
+      [data.quiz.item, ...(data.quiz.options || [])].forEach(thing => { if (thing && thing.image) new Image().src = thing.image; });
+      flowState = data.state || null;
+      activeControls = null;
+      const finished = !data.state;
+      const foot = card.querySelector(".quiz-foot");
+      const next = el("button", "chip chip-primary", t(finished ? "See result" : "Next") + " →");
+      next.type = "button";
+      pendingNext = () => {
+        pendingNext = null;
+        next.disabled = true;
+        const reply = addReply(data, true);
+        const first = reply.querySelector(".quiz-opt");
+        if (first && document.activeElement === document.body) first.focus({ preventScroll: true });
+      };
+      next.addEventListener("click", () => { if (pendingNext) pendingNext(); });
+      if (last.correct) await dropInto(card, button);
+      if (!card.isConnected) return;
+      button.classList.add(last.correct ? "right" : "wrong");
+      card.querySelectorAll(".quiz-opt").forEach(b => { if (b.dataset.id === last.right) b.classList.add("right"); });
+      card.querySelector(".score").textContent = "⭐ " + data.quiz.score;
+      card.querySelector(".quiz-bar i").style.width = (finished ? 100 : 100 * (data.quiz.number - 1) / data.quiz.total) + "%";
+      card.insertBefore(el("div", "quiz-feedback" + (last.correct ? " ok" : ""), last.text), foot);
+      if (!pendingNext) return;  // a message was typed during the animation: the next card is already there
+      foot.replaceChildren(next);
+      next.focus({ preventScroll: true });
+      scrollDown();
+    }
+
+    function quizResult(quiz, data, afterCard) {
+      const card = el("div", "quiz-card");
+      if (!afterCard && quiz.last) card.appendChild(el("div", "quiz-intro", quiz.last.text));
+      const badge = el("div", "quiz-badge");
+      if (quiz.badge) badge.append(el("div", "big", quiz.badge.emoji), el("div", "name", quiz.badge.name));
+      badge.appendChild(el("div", "text", quiz.text + (quiz.streak_text ? "\n" + quiz.streak_text : "")));
+      card.appendChild(badge);
+      if (quiz.missed) {
+        card.appendChild(el("div", "quiz-missed-title", quiz.missed_title));
+        quiz.missed.forEach(item => {
+          const row = el("div", "quiz-missed"), words = el("span", "words", item.name);
+          words.appendChild(el("small", "", item.where));
+          row.append(picture(item), words, picture(item.bin));
+          card.appendChild(row);
+        });
+      }
+      if (data.note) card.appendChild(el("div", "note", data.note));
+      card.append(againButton(data, "🔁 "), moreGames((data.suggestions || [])[0]));
+      return card;
+    }
+
+    // ---------- Bin Detective (the `game` object of a /chat reply) ----------
+    function buzz(pattern) { if (!CALM.matches && navigator.vibrate) navigator.vibrate(pattern); }
+
+    function caseOption(option, shape, onTap) {
+      const button = el("button", "case-opt " + (shape || ""));
+      button.type = "button";
+      button.dataset.id = option.id;
+      button.append(picture(option), el("span", "", option.name.replace(" (", "\n(")));
+      if (option.habit) button.appendChild(el("small", "", option.habit));
+      button.addEventListener("click", () => onTap(button, option));
+      return button;
+    }
+
+    function notebook(clues, open) {
+      const box = el("details", "case-list");
+      box.open = open;
+      box.appendChild(el("summary", "", "📒 " + t("Notebook") + " (" + clues.filter(c => c.found && c.clue).length + " 🔍)"));
+      clues.forEach(c => {
+        const row = el("div", "case-row" + (c.found && c.clue ? "" : " dim")), words = el("span", "");
+        words.append(el("b", "", c.name), c.found && !c.clue ? t("Not a clue") : c.text);
+        row.append(picture(c), words);
+        box.appendChild(row);
+      });
+      return box;
+    }
+
+    function suspectList(suspects) {
+      const box = el("details", "case-list");
+      box.appendChild(el("summary", "", "👥 " + t("Suspects")));
+      suspects.forEach(s => {
+        const row = el("div", "case-row"), words = el("span", "");
+        words.append(el("b", "", s.name), s.habit);
+        row.append(picture(s), words);
+        box.appendChild(row);
+      });
+      return box;
+    }
+
+    // Draws one scene into the bubble. `after`: the feedback was already shown on the scene before.
+    function drawCase(bubble, data, after) {
+      const game = data.game, body = el("div", "case-body"), stage = el("div", "case-stage");
+      bubble.className = "msg bot case";
+      bubble.removeAttribute("aria-label");
+      bubble.replaceChildren();
+      flowState = data.state || null;
+      input.placeholder = t(DEFAULT_PLACEHOLDER);
+      const over = game.type === "finished" || game.type === "stopped";
+      activeControls = over ? null : bubble;
+      if (game.last && !after) body.appendChild(el("div", "case-feedback" + (game.last.correct ? " ok" : ""), game.last.text));
+      if (over) { endScene(bubble, stage, body, data); return; }
+
+      if (game.type !== "intro") {
+        const top = el("div", "case-top");
+        for (let i = 0; i < game.total; i++) {
+          const c = game.clues[i];
+          top.appendChild(el("span", "case-dot" + (c ? (c.found ? " got" : " lost") : i === game.clues.length ? " now" : ""), c ? (!c.found ? "💧" : c.clue ? "🔍" : "🏠") : ""));
+        }
+        bubble.appendChild(top);
+      }
+      const tap = (button, option) => answerCase(bubble, button, option);
+      const options = el("div", "case-opts");
+      if (game.type === "intro") {
+        const bag = picture({ image: game.bag, emoji: "🛍️" });
+        bag.classList.add("bag");
+        stage.append(bag);
+        body.append(el("div", "case-title", game.title), el("p", "case-text", game.text), el("p", "case-text", game.how));
+        const who = suspectList(game.suspects);
+        who.open = true;
+        body.appendChild(who);
+        options.style.marginTop = "12px";
+      } else if (game.type === "accuse") {
+        stage.style.minHeight = "74px";
+        stage.append(el("div", "case-name", "🕵️ " + game.text));
+        // Only what helps now: not the smudged ones, nor the things every home has.
+        body.append(notebook(game.clues.filter(c => c.found && c.clue), true), el("p", "case-text ask", t("Tap a suspect to accuse them")));
+        options.classList.add("two");
+        body.lastChild.style.marginTop = "12px";
+      } else if (game.type === "chase") {
+        stage.append(picture(game.culprit), el("div", "case-name", game.text));
+      } else {
+        if (game.claim) stage.appendChild(el("div", "case-claim", game.claim));
+        if (game.item) stage.append(picture(game.item), el("div", "case-name", game.item.name));
+        else stage.append(picture(game.bin), el("div", "case-name", "🎭"));
+        body.appendChild(el("p", "case-text ask", game.text));
+        options.classList.add(game.type === "sort" ? "four" : "two");
+      }
+      if (game.type === "intro" || game.type === "chase") {
+        const go = el("button", "case-go", game.type === "intro" ? "🛍️ " + game.options[0].name : "🏃 " + t("Start the chase"));
+        go.type = "button";
+        go.addEventListener("click", () => game.type === "intro" ? tap(go, game.options[0]) : chase(bubble, data));
+        options.appendChild(go);
+      } else {
+        game.options.forEach(o => {
+          const b = caseOption(o, (game.type === "accuse" ? "face" : "") + (o.out ? " out" : ""), tap);
+          b.disabled = !!o.out;
+          options.appendChild(b);
+        });
+      }
+      body.appendChild(options);
+      if (["sort", "liar", "imposter"].includes(game.type) && game.clues.length) body.append(notebook(game.clues, false), suspectList(game.suspects));
+      const foot = el("div", "case-foot"), leave = game.type === "chase" ? game.options[0] : { value: game.stop.value, name: game.stop.label };
+      const stop = el("button", "case-stop", leave.name);
+      stop.type = "button";
+      stop.addEventListener("click", () => game.type === "chase" ? tap(stop, leave) : sendMessage(leave.value, null, leave.name));
+      foot.appendChild(stop);
+      body.appendChild(foot);
+      if (data.note) body.appendChild(el("div", "note", data.note));
+      bubble.append(stage, body);
+      showScene(bubble);
+    }
+
+    // A scene taller than the chat is read from its top.
+    function showScene(bubble) {
+      if (bubble.offsetHeight > log.clientHeight - 20) bubble.scrollIntoView({ block: "start" }); else scrollDown();
+    }
+
+    async function answerCase(bubble, button, option) {
+      if (send.disabled) return;
+      closePanel();
+      stopListening();
+      const open = [...bubble.querySelectorAll("button:not(:disabled)")];
+      open.forEach(b => { b.disabled = true; });
+      send.disabled = true;
+      const data = await ask(option.value, false);
+      send.disabled = false;
+      if (!bubble.isConnected) return;
+      if (!data.game) {
+        if (!data.keepState) return addReply(data);  // e.g. the game expired
+        open.forEach(b => { b.disabled = false; });
+        return notice(data.answer);
+      }
+      const last = data.game.last;
+      if (!last) return drawCase(bubble, data);  // the bag was opened, the chase is over
+      flowState = data.state || null;
+      activeControls = null;
+      buzz(last.correct ? 30 : [60, 50, 60]);
+      button.classList.add(last.correct ? "right" : "wrong");
+      bubble.querySelectorAll(".case-opt").forEach(b => { if (b.dataset.id === last.right) b.classList.add("right"); });
+      const body = bubble.querySelector(".case-body");
+      body.querySelectorAll(".case-foot, .case-list").forEach(x => x.remove());
+      const said = el("div", "case-feedback" + (last.correct ? " ok" : ""), last.text);
+      body.appendChild(said);
+      if (last.clue) body.appendChild(el("div", "case-note" + (last.correct ? "" : " lost"), (last.correct ? "🔍 " : "💧 ") + last.clue));
+      const next = el("button", "case-go", t(data.state ? "Next" : "See result") + " →");
+      next.type = "button";
+      next.style.marginTop = "10px";
+      pendingNext = () => { pendingNext = null; drawCase(bubble, data, true); };
+      next.addEventListener("click", () => { if (pendingNext) pendingNext(); });
+      body.appendChild(next);
+      next.focus({ preventScroll: true });
+      next.scrollIntoView({ block: "nearest" });
+    }
+
+    // 30 seconds, played on the phone; the server only hears how many were right.
+    function chase(bubble, data) {
+      const game = data.game, body = el("div", "case-body"), track = el("div", "case-track"), time = el("div", "case-time"), left = el("i");
+      const you = el("span", "you", "🕵️"), item = el("div", "case-stage"), ask = el("div", "case-opts four");
+      item.style.borderRadius = "12px"; item.style.minHeight = "140px"; item.style.marginBottom = "10px";
+      time.appendChild(left);
+      track.append(picture(game.culprit), you);
+      body.append(track, time, item, ask);
+      bubble.replaceChildren(body);
+      let ends = performance.now() + game.seconds * 1000, right = 0, n = 0, busy = false, done = false;
+      const show = () => { const c = game.cards[n % game.cards.length]; item.replaceChildren(picture(c), el("div", "case-name", c.name)); };
+      const finish = async () => {
+        if (done) return;
+        done = true;
+        ask.querySelectorAll("button").forEach(b => { b.disabled = true; });
+        const go = el("button", "case-go", t("See result") + " →");  // shown only when the result could not be sent
+        go.type = "button";
+        const result = { value: "chase result " + right };
+        go.addEventListener("click", () => answerCase(bubble, go, result));
+        await new Promise(r => setTimeout(r, 450));
+        if (!bubble.isConnected || activeControls !== bubble) return;
+        body.appendChild(go);
+        answerCase(bubble, go, result);
+      };
+      const bins = game.bins.map(b => caseOption(b, "", button => {
+        if (busy || done) return;
+        busy = true;
+        const ok = button.dataset.id === game.cards[n % game.cards.length].bin;
+        if (ok) { right++; you.style.left = (2 + 70 * right / game.need) + "%"; } else { ends -= 2000; }
+        buzz(ok ? 20 : 90);
+        button.classList.add(ok ? "right" : "wrong");
+        setTimeout(() => {
+          button.classList.remove("right", "wrong");
+          if (right >= game.need) return finish();
+          n++; busy = false; show();
+        }, ok ? 220 : 480);
+      }));
+      ask.append(...bins);
+      show();
+      showScene(bubble);
+      (function tick() {
+        if (done || !bubble.isConnected || activeControls !== bubble) return;  // a message was typed instead
+        const rest = Math.max(0, ends - performance.now());
+        left.style.width = (rest / game.seconds / 10) + "%";
+        if (rest <= 0) return finish();
+        setTimeout(tick, 100);
+      })();
+    }
+
+    function endScene(bubble, stage, body, data) {
+      const game = data.game;
+      if (game.type === "stopped") {
+        body.appendChild(el("p", "case-text", game.text));
+      } else {
+        const jail = el("div", "jail" + (game.caught ? " caught" : "")), stars = el("div", "case-stars");
+        jail.appendChild(picture(game.culprit));
+        for (let i = 0; i < 3; i++) stars.appendChild(el("i", i < game.stars ? "on" : "", "⭐"));
+        stage.append(jail, stars, el("div", "case-name", game.rank));
+        body.append(el("div", "case-title", game.title), el("p", "case-text", game.text), el("p", "case-text", "🔍 " + game.found));
+        if (game.missed) {
+          body.appendChild(el("div", "quiz-missed-title", game.missed_title));
+          game.missed.forEach(m => {
+            const row = el("div", "quiz-missed"), words = el("span", "words", m.name);
+            words.appendChild(el("small", "", m.where));
+            row.append(picture(m), words, picture(m.bin));
+            body.appendChild(row);
+          });
+        }
+        bubble.appendChild(stage);
+        if (game.caught) confetti(stage);
+      }
+      if (data.note) body.appendChild(el("div", "note", data.note));
+      body.append(againButton(data, "🕵️ "), moreGames((data.suggestions || [])[0]));
+      bubble.appendChild(body);
+      showScene(bubble);
+    }
+
+    // ---------- small games (the `arcade` object of a /chat reply): played here, nothing is sent back ----------
+    const pause = ms => new Promise(done => setTimeout(done, ms));
+    const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
+    const anyOf = list => list[Math.floor(Math.random() * list.length)];
+
+    function goButton(text, onTap) {
+      const button = el("button", "case-go", text);
+      button.type = "button";
+      button.addEventListener("click", onTap);
+      return button;
+    }
+
+    // After a game: play it again, one of the other games, or the main menu.
+    const GAME_ICONS = { "Play waste quiz": "🎮", "Play bin detective": "🕵️", "Play garbage monster": "👹", "Play truck rush": "🚛", "Play imposter": "🎭", "Play what happens next": "⏪" };
+    const gameList = () => (SECTIONS.find(x => x.id === "games") || { questions: [] }).questions;
+
+    function againButton(data, icon) {
+      const value = (data.suggestions || [])[0], label = (data.suggestion_labels || [])[0] || value;
+      const button = goButton(icon + label, () => sendMessage(value, null, label));
+      button.style.marginTop = "12px";
+      return button;
+    }
+
+    function moreGames(played) {
+      const box = el("div", "more-games"), grid = el("div", "more-grid");
+      const add = (icon, label, onTap) => {
+        const button = el("button", "more-btn"), mark = el("span", "mi", icon);
+        mark.setAttribute("aria-hidden", "true");
+        button.type = "button";
+        button.append(mark, el("span", "", label));
+        button.addEventListener("click", onTap);
+        grid.appendChild(button);
+      };
+      gameList().filter(g => g.question !== played).forEach(g => add(GAME_ICONS[g.question] || "🎲", g.label, () => sendMessage(g.question, null, g.label)));
+      add("☰", t("Main menu"), showMenu);
+      box.append(el("div", "more-title", t("Play another game")), grid);
+      return box;
+    }
+
+    // ✕ in the bar at the top of a running game.
+    function stopButton(bubble, game) {
+      const button = el("button", "arc-stop", "✕");
+      button.type = "button";
+      button.setAttribute("aria-label", t("Stop game"));
+      button.title = t("Stop game");
+      button.addEventListener("click", () => endArcade(bubble, game, { title: game.t.title, text: t("Game stopped.") }));
+      return button;
+    }
+
+    function drawArcade(bubble, data) {
+      const game = data.arcade, T = game.t, stage = el("div", "case-stage"), body = el("div", "case-body"), art = picture({ image: game.image, emoji: "🎮" });
+      bubble.className = "msg bot case";
+      bubble.removeAttribute("aria-label");
+      flowState = null;
+      input.placeholder = t(DEFAULT_PLACEHOLDER);
+      activeControls = bubble;
+      art.classList.add("arc-art");
+      stage.appendChild(art);
+      const play = { monster: playMonster, truck: playTruck, imposter: playImposter, rewind: playRewind }[game.kind];
+      body.append(el("div", "case-title", T.title), el("p", "case-text", T.how), goButton("▶ " + T.start, () => play(bubble, game)));
+      if (data.note) body.appendChild(el("div", "note", data.note));
+      bubble.replaceChildren(stage, body);
+      showScene(bubble);
+    }
+
+    // The game goes on only while its card is the active one: a typed question ends it.
+    const alive = bubble => bubble.isConnected && activeControls === bubble;
+
+    function popText(stage, text) {
+      const pop = el("div", "arc-pop", text);
+      stage.appendChild(pop);
+      setTimeout(() => pop.remove(), 900);
+    }
+
+    function endArcade(bubble, game, { title, text, stars, missed, score, image, won }) {
+      if (!alive(bubble)) return;
+      activeControls = null;
+      const T = game.t, stage = el("div", "case-stage"), body = el("div", "case-body"), art = picture({ image: image || game.image, emoji: "🎮" });
+      art.classList.add("arc-art");
+      stage.appendChild(art);
+      if (stars !== undefined) {
+        const row = el("div", "case-stars");
+        for (let i = 0; i < 3; i++) row.appendChild(el("i", i < stars ? "on" : "", "⭐"));
+        stage.appendChild(row);
+      }
+      body.append(el("div", "case-title", title), el("p", "case-text", text));
+      if (score !== undefined) {
+        const key = "best-" + game.kind;
+        let best = 0;
+        try { best = Number(localStorage.getItem(key)) || 0; } catch { /* no storage: no record */ }
+        if (score > best) {
+          body.appendChild(el("p", "case-text ask", T.record));
+          won = true;
+          try { localStorage.setItem(key, score); } catch { /* as above */ }
+        } else body.appendChild(el("p", "case-text ask", fill(T.best, { n: best })));
+      }
+      const again = [...new Map((missed || []).map(c => [c.id, c])).values()].slice(0, 6);
+      if (again.length) {
+        body.appendChild(el("div", "quiz-missed-title", T.remember));
+        again.forEach(c => {
+          const row = el("div", "quiz-missed"), words = el("span", "words", c.name);
+          words.appendChild(el("small", "", c.where));
+          row.append(picture(c), words, picture(game.bins.find(b => b.id === c.bin)));
+          body.appendChild(row);
+        });
+      }
+      const replay = goButton("🔁 " + T.again, () => sendMessage(game.again, null, T.title));
+      replay.style.marginTop = "12px";
+      body.appendChild(replay);
+      body.appendChild(moreGames(game.again));
+      bubble.replaceChildren(stage, body);
+      showScene(bubble);
+      if (won) confetti(stage);
+    }
+
+    function shuffled(list) {
+      const out = [...list];
+      for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+      return out;
+    }
+
+    // ----- Garbage Monster: right bins hurt it, wrong ones feed it -----
+    function playMonster(bubble, game) {
+      const T = game.t, top = el("div", "arc-top"), hearts = el("span"), life = el("div", "arc-bar"), lifeFill = el("i");
+      const stage = el("div", "case-stage"), claim = el("div", "case-claim"), art = picture({ image: game.image, emoji: "👹" });
+      const body = el("div", "case-body"), hand = el("div", "arc-hand"), time = el("div", "arc-bar time"), timeFill = el("i"), bins = el("div", "case-opts four"), said = el("div", "arc-said");
+      life.appendChild(lifeFill); time.appendChild(timeFill);
+      top.append(el("span", "", "👹"), life, hearts, stopButton(bubble, game));
+      art.classList.add("arc-art");
+      stage.append(claim, art);
+      time.style.marginBottom = "8px";
+      body.append(hand, time, bins, said);
+      bubble.replaceChildren(top, stage, body);
+      let hp = 100, lives = 4, combo = 0, n = 0, busy = false, left = 1, raged = false, missed = [], before = performance.now();
+      const size = () => { lifeFill.style.width = Math.min(100, hp) + "%"; art.style.transform = `scale(${0.55 + 0.5 * Math.min(130, hp) / 100})`; hearts.textContent = "❤️".repeat(lives) + "🖤".repeat(4 - lives); };
+      const buttons = Object.fromEntries(game.bins.map(b => [b.id, caseOption(b, "", button => act(button))]));
+      const layBins = () => bins.replaceChildren(...(hp < 45 ? shuffled(game.bins) : game.bins).map(b => buttons[b.id]));
+      const card = () => game.cards[n % game.cards.length];
+      const deal = () => {
+        hand.replaceChildren(picture(card()), el("span", "", card().name));
+        claim.textContent = anyOf(T.taunts);
+        layBins();
+        left = 1; busy = false; before = performance.now();
+      };
+      async function act(button) {
+        if (busy || !alive(bubble)) return;
+        busy = true;
+        const c = card(), ok = button && button.dataset.id === c.bin;
+        art.classList.remove("hurt", "eat"); void art.offsetWidth;
+        if (ok) {
+          combo++; hp -= combo >= 3 ? 14 : 9;
+          popText(stage, combo >= 3 ? fill(T.combo, { n: combo }) : T.hit);
+          claim.textContent = anyOf(T.ouch); said.textContent = "";
+          art.classList.add("hurt"); button.classList.add("right"); buzz(25);
+        } else {
+          combo = 0; lives--; hp = Math.min(130, hp + 10); missed.push(c);
+          popText(stage, "😋"); claim.textContent = T.eaten;
+          said.textContent = c.name + " → " + c.where;
+          art.classList.add("eat"); if (button) button.classList.add("wrong"); buttons[c.bin].classList.add("right"); buzz([80, 40, 80]);
+        }
+        size();
+        await pause(ok ? 650 : 1900);
+        Object.values(buttons).forEach(b => b.classList.remove("right", "wrong"));
+        if (!alive(bubble)) return;
+        if (hp <= 0) return endArcade(bubble, game, { title: T.win, text: T.win2, stars: Math.max(1, lives - 1), missed, won: true });
+        if (!lives) return endArcade(bubble, game, { title: T.lose, text: T.lose2, stars: 0, missed });
+        if (hp < 45 && !raged) { raged = true; claim.textContent = T.rage; popText(stage, "😡"); layBins(); await pause(1500); if (!alive(bubble)) return; }
+        n++; deal();
+      }
+      size(); deal(); showScene(bubble);
+      (function tick() {
+        if (!alive(bubble) || !timeFill.isConnected) return;
+        const now = performance.now();
+        if (!busy) { left -= (now - before) / (hp < 45 ? 7000 : 10000); if (left <= 0) act(null); }
+        before = now;
+        timeFill.style.width = Math.max(0, left * 100) + "%";
+        setTimeout(tick, 80);
+      })();
+    }
+
+    // ----- Truck Rush: faster and faster, three mistakes -----
+    function playTruck(bubble, game) {
+      const T = game.t, top = el("div", "arc-top"), points = el("span", "", "⭐ 0"), level = el("span"), hearts = el("span", "end");
+      const road = el("div", "arc-road"), roller = el("div", "roller"), truck = picture({ image: game.image, emoji: "🚛" });
+      const body = el("div", "case-body"), name = el("div", "case-text ask"), bins = el("div", "case-opts four"), said = el("div", "arc-said");
+      truck.classList.add("truck");
+      top.append(points, level, hearts, stopButton(bubble, game)); road.append(truck, roller); body.append(name, bins, said);
+      bubble.replaceChildren(top, road, body);
+      let score = 0, combo = 0, right = 0, lives = 3, n = 0, at = 0, busy = false, missed = [], before = performance.now();
+      const card = () => game.cards[n % game.cards.length];
+      const seconds = () => Math.max(1.7, 5.5 - 0.22 * right);
+      const show = () => { points.textContent = "⭐ " + score; level.textContent = combo >= 3 ? "🔥 x" + combo : ""; hearts.textContent = "❤️".repeat(lives) + "🖤".repeat(3 - lives); };
+      const deal = () => { roller.replaceChildren(picture(card())); name.textContent = card().name; at = 0; busy = false; before = performance.now(); };
+      const buttons = Object.fromEntries(game.bins.map(b => [b.id, caseOption(b, "", button => act(button))]));
+      bins.append(...Object.values(buttons));
+      async function act(button) {
+        if (busy || !alive(bubble)) return;
+        busy = true;
+        const c = card(), ok = button && button.dataset.id === c.bin;
+        if (ok) {
+          right++; combo++;
+          const won = 10 * Math.min(5, 1 + Math.floor(combo / 3));
+          score += won; popText(road, right % 6 ? "+" + won : T.faster); said.textContent = "";
+          button.classList.add("right"); buzz(20);
+        } else {
+          combo = 0; lives--; missed.push(c); popText(road, "💥");
+          said.textContent = c.name + " → " + c.where;
+          if (button) button.classList.add("wrong");
+          buttons[c.bin].classList.add("right"); buzz([80, 40, 80]);
+        }
+        show();
+        await pause(ok ? 260 : 1500);
+        Object.values(buttons).forEach(b => b.classList.remove("right", "wrong"));
+        if (!alive(bubble)) return;
+        if (!lives) {
+          roller.replaceChildren(); truck.classList.add("gone");
+          await pause(1000);
+          return endArcade(bubble, game, { title: fill(T.end, { n: score }), text: fill(T.end2, { n: right }), score, missed });
+        }
+        n++; deal();
+      }
+      show(); deal(); showScene(bubble);
+      (function roll() {
+        if (!alive(bubble) || !roller.isConnected) return;
+        const now = performance.now();
+        if (!busy) { at += Math.min(200, now - before) / 1000 / seconds(); if (at >= 1) act(null); }
+        before = now;
+        roller.style.transform = `translateX(${Math.min(1, at) * (road.clientWidth - 110)}px) rotate(${Math.min(1, at) * 360}deg)`;
+        requestAnimationFrame(roll);
+      })();
+    }
+
+    // ----- Imposter: one thing in the bin lies -----
+    async function playImposter(bubble, game) {
+      const T = game.t, missed = [];
+      let caught = 0;
+      for (let k = 0; k < game.rounds.length; k++) {
+        const round = game.rounds[k], top = el("div", "arc-top"), time = el("div", "arc-bar time"), timeFill = el("i"), body = el("div", "case-body"), grid = el("div", "case-opts " + (round.cards.length > 4 ? "three" : "two")), said = el("div", "arc-said");
+        const stage = el("div", "case-stage"), liar = round.cards.find(c => c.id === round.liar);
+        time.appendChild(timeFill);
+        top.append(el("span", "", (k + 1) + " / " + game.rounds.length), time, el("span", "", "🎭 " + caught), stopButton(bubble, game));
+        stage.style.minHeight = "112px";
+        stage.append(picture(round.bin), el("div", "case-name", fill(T.ask, { bin: round.bin.emoji + " " + round.bin.name })));
+        body.append(grid, said);
+        bubble.replaceChildren(top, stage, body);
+        const ok = await new Promise(done => {
+          let ends = performance.now() + 16000, over = false;
+          round.cards.forEach(c => grid.appendChild(caseOption(c, "", button => {
+            if (over || !alive(bubble)) return;
+            if (c.id === round.liar) { over = true; button.classList.add("right"); done(true); return; }
+            ends -= 4000; button.disabled = true; button.classList.add("said"); said.textContent = c.emoji + " \"" + anyOf(T.innocent) + "\""; buzz(70);
+          })));
+          showScene(bubble);
+          (function tick() {
+            if (!alive(bubble)) return done(null);
+            if (over) return;
+            const rest = Math.max(0, ends - performance.now());
+            timeFill.style.width = rest / 160 + "%";
+            if (!rest) { over = true; return done(false); }
+            setTimeout(tick, 80);
+          })();
+        });
+        if (ok === null) return;
+        if (ok) caught++; else missed.push(liar);
+        buzz(ok ? 30 : [80, 40, 80]);
+        grid.querySelectorAll("button").forEach(b => { b.disabled = true; if (b.dataset.id === round.liar) b.classList.add("right"); });
+        said.remove();
+        body.appendChild(el("div", "case-feedback" + (ok ? " ok" : ""), (ok ? T.caught : T.fled) + " " + liar.name + " → " + liar.where + "\n" + liar.why));
+        await new Promise(done => {
+          const next = goButton(T.next + " →", done);
+          next.style.marginTop = "10px";
+          body.appendChild(next);
+          next.scrollIntoView({ block: "nearest" });
+        });
+        if (!alive(bubble)) return;
+      }
+      const all = game.rounds.length;
+      endArcade(bubble, game, { title: fill(T.end, { n: caught, total: all }), text: caught >= all - 1 ? T.good : T.bad, stars: caught === all ? 3 : caught >= 3 ? 2 : caught ? 1 : 0, missed, won: caught === all });
+    }
+
+    // ----- What happens next: every choice has an ending, and time can be turned back -----
+    async function playRewind(bubble, game) {
+      const T = game.t, missed = [];
+      let first = 0, seen = 0;
+      for (let k = 0; k < game.scenes.length; k++) {
+        const scene = game.scenes[k], found = new Set();
+        let tried = false, solved = false, back = false;
+        for (;;) {
+          const top = el("div", "arc-top"), count = el("span", "end", "🎬 " + fill(T.found, { n: seen })), stage = el("div", "case-stage" + (back ? " back" : "")), body = el("div", "case-body"), bins = el("div", "case-opts four");
+          top.append(el("span", "", (k + 1) + " / " + game.scenes.length), count, stopButton(bubble, game));
+          stage.append(picture(scene), el("div", "case-name", scene.name));
+          body.append(el("p", "case-text ask", T.ask), bins);
+          bubble.replaceChildren(top, stage, body);
+          const chosen = await new Promise(done => {
+            game.bins.forEach(b => {
+              const button = caseOption(b, found.has(b.id) ? "out" : "", () => done(b.id));
+              button.disabled = found.has(b.id);
+              bins.appendChild(button);
+            });
+            showScene(bubble);
+          });
+          if (!alive(bubble)) return;
+          const good = chosen === scene.bin, ending = scene.endings[chosen];
+          if (!tried) { tried = true; if (good) first++; else missed.push(scene); }
+          found.add(chosen); seen++; solved = solved || good;
+          buzz(good ? 30 : [80, 40, 80]);
+          const strip = el("div", "arc-story");
+          ending.pics.forEach(p => strip.appendChild(el("span", "", p)));
+          stage.className = "case-stage";
+          stage.replaceChildren(el("div", "case-name", good ? T.good : T.bad), strip);
+          count.textContent = "🎬 " + fill(T.found, { n: seen });
+          body.replaceChildren(el("div", "case-feedback" + (good ? " ok" : ""), ending.text));
+          if (good) body.appendChild(el("div", "case-note", scene.name + " → " + scene.where + ". " + scene.why));
+          const again = await new Promise(done => {
+            const add = (button, gap) => { button.style.marginTop = gap; body.appendChild(button); };
+            if (solved) add(goButton(T.next + " →", () => done(false)), "10px");
+            if (found.size < game.bins.length) {
+              const rewind = goButton(solved ? T.whatif : T.rewind, () => done(true));
+              if (solved) rewind.style.background = "#c7d2fe";
+              add(rewind, "8px");
+            }
+            showScene(bubble);
+          });
+          if (!alive(bubble)) return;
+          if (!again) break;
+          back = true;
+        }
+      }
+      const all = game.scenes.length;
+      endArcade(bubble, game, { title: fill(T.end, { n: first, total: all }), text: T.end2 + "\n🎬 " + fill(T.found, { n: seen }), stars: first === all ? 3 : first >= 2 ? 2 : 1, missed, won: first === all });
+    }
+
+    function confetti(stage) {
+      if (CALM.matches || !stage.animate) return;
+      for (let i = 0; i < 22; i++) {
+        const bit = el("span", "", ["🎉", "⭐", "♻️", "🟢", "🔵", "🟡"][i % 6]);
+        bit.style.cssText = `position:absolute;top:-24px;left:${Math.random() * 96}%;font-size:${12 + Math.random() * 10}px;pointer-events:none`;
+        stage.appendChild(bit);
+        bit.animate([{ transform: "none", opacity: 1 }, { transform: `translateY(${stage.clientHeight + 40}px) rotate(${Math.random() * 500}deg)`, opacity: .6 }],
+          { duration: 1200 + Math.random() * 1400, delay: Math.random() * 500, easing: "ease-in", fill: "both" }).finished.then(() => bit.remove()).catch(() => {});
+      }
+    }
+
+    function addReply(data, afterCard) {
+      const bubble = el("div", "msg bot");
+      log.appendChild(bubble);
+      fillBot(bubble, data, afterCard);
+      return bubble;
+    }
+
+    function fillBot(bubble, data, afterCard) {
+      if (data.game) return drawCase(bubble, data);
+      if (data.arcade) return drawArcade(bubble, data);
+      if (data.quiz) {
+        bubble.className = "msg bot quiz";
+        bubble.removeAttribute("aria-label");
+        const asking = data.quiz.type.startsWith("pick");
+        bubble.replaceChildren((asking ? quizCard : quizResult)(data.quiz, data, afterCard));
+        flowState = data.state || null;
+        input.placeholder = t(DEFAULT_PLACEHOLDER);
+        activeControls = asking ? bubble : null;
+        // A long result card is read from its top; a question is shown whole.
+        if (asking) scrollDown(); else bubble.scrollIntoView({ block: "start" });
+        return;
+      }
       bubble.className = "msg bot";
-      bubble.textContent = data.answer || "Unable to retrieve the information right now.";
+      bubble.textContent = data.answer || t("Unable to retrieve the information right now.");
       if (data.note) bubble.appendChild(el("div", "note", data.note));
       if (data.suggestions && data.suggestions.length) bubble.appendChild(chips(data.suggestions, data.suggestion_labels));
       if (!data.keepState) flowState = data.state || null;
@@ -666,15 +1600,19 @@
     // `text` is sent to the bot; `shown` is what appears in the chat (a button's label).
     async function sendMessage(text, photo, shown) {
       text = text.trim();
-      if (!text) return;
+      if (!text || send.disabled) return;  // a second tap while the reply is on its way
       closePanel();
       stopListening();
+      if (pendingNext) pendingNext();  // typed instead of tapping "Next"
       // Buttons from the previous step can't be used again.
-      if (activeControls) activeControls.querySelectorAll("button, input").forEach(b => { b.disabled = true; });
+      const controls = activeControls;
+      if (controls) controls.querySelectorAll("button, input").forEach(b => { b.disabled = true; });
       activeControls = null;
+      const stateBefore = flowState;
+      if (gameList().some(g => g.question === text)) flowState = null;  // a game button ends whatever was going on
       addUser(shown || text, photo);
       const bubble = el("div", "msg bot typing");
-      bubble.setAttribute("aria-label", "Typing");
+      bubble.setAttribute("aria-label", t("Typing"));
       bubble.append(el("i"), el("i"), el("i"));
       log.appendChild(bubble);
       scrollDown();
@@ -682,14 +1620,11 @@
       const data = await ask(text, wantsLocation(text), photo);
       send.disabled = false;
       fillBot(bubble, data);
-    }
-
-    function firstQuestionPerTopic(limit) {
-      const seen = new Set(), out = [];
-      for (const q of QUESTIONS) {
-        if (!seen.has(q.topic)) { seen.add(q.topic); out.push(q); }
+      if (data.keepState && controls && controls.isConnected) {  // not taken: the same step can be answered again
+        controls.querySelectorAll("button, input").forEach(b => { b.disabled = false; });
+        activeControls = controls;
+        flowState = stateBefore;
       }
-      return out.slice(0, limit);
     }
 
     // The logged-in citizen's first name (from /me), so the welcome greets them by name.
@@ -712,12 +1647,56 @@
       const hello = el("div", "msg bot");
       welcomeText = document.createTextNode(greetText(t("WELCOME")));
       hello.appendChild(welcomeText);
-      // Two services and two awareness (IEC) starters, so citizens see both sides of the bot.
-      const ideas = firstQuestionPerTopic(2);
-      const awareness = ["Where do I throw leftover food?", "Play waste quiz"];
-      hello.appendChild(chips(ideas.map(q => q.question).concat(awareness),
-                              ideas.map(q => q.label || q.question).concat(awareness.map(t))));
+      hello.appendChild(menu());
       log.appendChild(hello);
+    }
+
+    // The three big buttons: App help, Waste sorting help, Play games.
+    function menu() {
+      const box = el("div", "menu");
+      SECTIONS.forEach(section => {
+        const button = el("button", "menu-btn"), words = el("span"), icon = el("span", "mi", section.icon);
+        icon.setAttribute("aria-hidden", "true");
+        words.append(el("strong", "", section.label), el("small", "", section.hint));
+        button.type = "button";
+        button.dataset.id = section.id;
+        button.append(icon, words);
+        button.addEventListener("click", () => {
+          if (send.disabled) return;  // a reply is on its way
+          if (section.message) sendMessage(section.message, null, section.label);
+          else openSection(section);
+        });
+        box.appendChild(button);
+      });
+      return box;
+    }
+
+    function showMenu() {
+      if (send.disabled) return;
+      const again = el("div", "msg bot", t("What you can ask"));
+      again.appendChild(menu());
+      log.appendChild(again);
+      scrollDown();
+    }
+
+    // Example questions of one section. Nothing is sent: the section only goes along as a hint.
+    function openSection(section) {
+      if (pendingNext) pendingNext();
+      if (activeControls) activeControls.querySelectorAll("button, input").forEach(b => { b.disabled = true; });
+      activeControls = null;
+      flowState = null;  // leaves a quiz or an unfinished registration; nothing was submitted
+      input.placeholder = t(DEFAULT_PLACEHOLDER);
+      activeSection = ["app", "waste"].includes(section.id) ? section.id : null;  // a hint for questions, not for games
+      addUser(section.icon + " " + section.label);
+      const bubble = el("div", "msg bot", section.intro);
+      const row = chips(section.questions.map(q => q.question), section.questions.map(q => q.label));
+      const back = el("button", "chip", "☰ " + t("Main menu"));
+      back.type = "button";
+      back.addEventListener("click", showMenu);
+      row.appendChild(back);
+      bubble.appendChild(row);
+      log.appendChild(bubble);
+      scrollDown();
     }
 
     // ---------- Topics panel ----------
@@ -851,6 +1830,7 @@
       log.replaceChildren();
       flowState = null;
       activeControls = null;
+      activeSection = pendingNext = null;
       input.value = "";
       input.placeholder = t(DEFAULT_PLACEHOLDER);
       send.disabled = false;
@@ -927,7 +1907,8 @@
     // ---------- language switch ----------
     const langSelect = $("langSelect");
     function loadQuestions() {
-      return fetch("/questions?lang=" + lang).then(r => r.json()).then(q => { QUESTIONS = q; }).catch(() => { QUESTIONS = []; });
+      const load = (path, use) => fetch(path + "?lang=" + lang).then(r => r.ok ? r.json() : []).then(use).catch(() => use([]));
+      return Promise.all([load("/questions", q => { QUESTIONS = q; }), load("/sections", s => { SECTIONS = s; })]);
     }
     function applyLang() {
       document.documentElement.lang = lang;
@@ -937,13 +1918,29 @@
       topicsBtn.title = t("Topics");
       if (!flowState && !listening) input.placeholder = t(DEFAULT_PLACEHOLDER);
       mic.setAttribute("aria-label", t("Speak your question"));
+      // Screen-reader names of the chat's controls, in the chat language too.
+      sheet.setAttribute("aria-label", t("Help chat"));
+      $("closeBtn").setAttribute("aria-label", t("Close chat"));
+      input.setAttribute("aria-label", t("Type your question"));
+      send.setAttribute("aria-label", t("Send"));
     }
-    langSelect.addEventListener("change", () => {
-      lang = langSelect.value;
-      try { localStorage.setItem("chatLang", lang); } catch { /* private mode: not remembered */ }
+    function switchLang(next, remember) {
+      next = normLang(next);
+      if (!next) return false;
+      if (remember) { try { localStorage.setItem("chatLang", next); } catch { /* private mode: not remembered */ } }
+      if (next === lang) return true;
+      lang = next;
       applyLang();
-      loadQuestions();
-    });
+      loadQuestions().then(() => {
+        if (started && !log.querySelector(".user")) resetChat();  // nothing asked yet: the welcome in the new language
+      });
+      return true;
+    }
+    langSelect.addEventListener("change", () => switchLang(langSelect.value, true));
+    // The Android app calls this when its language setting changes while the chat is open:
+    //   webView.evaluateJavascript("window.setChatLanguage('bn')", null)
+    // Texts already in the chat stay as they were; new replies, buttons and Topics use the new language.
+    window.setChatLanguage = code => switchLang(code, false);
     applyLang();
     loadQuestions().finally(openFromLink);
   </script>

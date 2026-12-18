@@ -1,6 +1,7 @@
 """Waste FAQ from official documents (app/faq.py, data/iec/faq_draft.json)."""
 import asyncio
 import os
+import re
 from pathlib import Path
 
 import pytest
@@ -277,8 +278,8 @@ def test_no_source_is_named_in_what_citizens_see():
     ("can I get free compost bin", "faq:iec_026"),
     ("the collector mixes my segregated waste", "faq:iec_079"),
     ("how to report a collector mixing waste", "faq:iec_079"),
-    ("what is swachh bharat mission", "faq:swachh_bharat_mission"),
-    ("what is swachh survekshan", "faq:swachh_survekshan"),
+    ("what is swachh bharat mission", "out_of_scope"),
+    ("what is swachh survekshan", "out_of_scope"),
     ("can I compost in winter", "faq:compost_winter"),
     ("who can donate blood", "blood_donor_eligibility"),
     ("what is the difference between wet and dry waste", "faq:wet_vs_dry"),
@@ -298,3 +299,31 @@ def test_fine_and_fee_answers_do_not_start_with_yes():
 def test_dustbin_complaints_are_not_taken_by_the_dustbin_faq():
     for message in ("dustbin is overflowing", "dustbin not emptied", "public dustbin is broken"):
         assert say(message)["answer_guide"] != "faq:get_dustbins", message
+
+
+def test_no_answer_tells_what_other_cities_did():
+    """The dataset is full of city case studies: none of it helps a citizen here."""
+    import json
+    from pathlib import Path
+    places = re.compile(r"Panaji|Bhopal|Alappuzha|Indore|Vengurla|Mysuru|Jamshedpur|Kakinada|Ambikapur|Taliparamba|"
+                        r"Bobbili|Prayagraj|Kumbh|Paulo|Indonesia|[Tt]wo bins", re.IGNORECASE)
+    for entry in faq.knowledge()["entries"]:
+        text = entry["answer"]["en"] + " " + (entry.get("citizen_action") or {}).get("en", "")
+        if entry["id"] != "iec_003":  # "are two bins right?" is the question there
+            assert not places.search(text), entry["id"]
+        for lang in ("bn", "hi"):
+            known = json.loads(Path(f"data/i18n/faq_{lang}.json").read_text(encoding="utf-8"))
+            for part in (entry["answer"]["en"], (entry.get("citizen_action") or {}).get("en")):
+                assert not part or part in known, (lang, entry["id"])
+
+
+@pytest.mark.parametrize("message", ["স্বচ্ছ ভারত মিশন কী", "स्वच्छ भारत मिशन क्या है", "buy plastic bottles online", "can i eat waste",
+                                     "how to charge battery", "my boss is garbage", "mosquito bite treatment"])
+def test_not_about_sorting_waste(message):
+    assert say(message)["answer_guide"] == "out_of_scope"
+
+
+@pytest.mark.parametrize("message", ["swachh bharat toilet near me", "can i buy a dustbin online", "how to charge battery waste",
+                                     "my friend is throwing garbage", "my neighbour is burning garbage"])
+def test_still_ours(message):
+    assert say(message)["answer_guide"] != "out_of_scope"

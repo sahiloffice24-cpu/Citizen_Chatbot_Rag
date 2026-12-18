@@ -3,7 +3,7 @@ import asyncio
 
 import pytest
 
-from app import chat, rag
+from app import chat, rag, scope
 from app.api_registry import APIS
 from app.questions import QUESTIONS
 from tests.fake_api import response as mock_response
@@ -446,7 +446,7 @@ def test_every_known_word_survives_common_typos():
             if word[i] in "aeiou":
                 variants.update(word[:i] + v + word[i + 1:] for v in "aeiou")
             for typo in variants - {word}:
-                if rag._known(typo, kb):
+                if rag._known(typo, kb) or scope.real_word(typo):
                     continue  # the typo is itself a real word
                 total += 1
                 ok += rag._tokens(typo, kb) == want

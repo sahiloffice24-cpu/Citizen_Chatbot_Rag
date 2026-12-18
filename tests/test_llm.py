@@ -30,6 +30,8 @@ def llm_on(monkeypatch):
     monkeypatch.setenv("LLM_PROVIDER", "anthropic")
     monkeypatch.setenv("LLM_API_KEY", "test-key")
     monkeypatch.setenv("LLM_MODEL", "test-model")
+    monkeypatch.setenv("LLM_WRITE_ANSWERS", "true")
+    monkeypatch.setattr(chat.ai_check, "needed", lambda *_: False)  # its own tests: tests/test_ai_check.py
 
 
 @pytest.fixture
@@ -169,7 +171,10 @@ def test_never_asked_when_something_else_answers(llm_on, fake_llm, message):
 
 
 def test_numbers_and_emails_are_masked(llm_on, fake_llm):
-    say(WASTE_UNKNOWN + " my number 9876543210 mail me@example.com")
+    message = WASTE_UNKNOWN + " my number 9876543210 mail me@example.com"
+    say(message)
+    assert fake_llm.prompts == []  # not sent at all (app/ai_check.py)
+    asyncio.run(llm.answer(message))  # and masked, should it ever get this far
     user = fake_llm.prompts[0][1]
     assert "9876543210" not in user and "me@example.com" not in user
 

@@ -102,7 +102,7 @@ def test_clear_keyword_answers_are_kept(meaning, message, guide):
 
 @needs_model
 def test_asking_back_by_meaning_answers_the_chosen_chip(meaning, logged_in):
-    first = say("where do expired tablets go")
+    first = say("where do expired drugs go")
     assert first["answer_guide"] == "did_you_mean" and first["state"]
     targets = flows.read_state(first["state"])["targets"]
     assert len(targets) == len(first["suggestions"]) - 1  # plus "None of these"
