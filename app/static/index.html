@@ -143,6 +143,13 @@
     .user { align-self: flex-end; background: var(--user-grad); color: var(--accent-ink); border-bottom-right-radius: 5px; }
     .bot { align-self: flex-start; background: var(--bot); border: 1px solid var(--line); border-bottom-left-radius: 5px; }
     /* The item's picture above an answer ("Where do I throw old magazines?"): fixed size, so the chat does not jump. */
+    .photo-strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 0 10px; scrollbar-width: none; border-radius: 12px; }
+    .photo-strip::-webkit-scrollbar { display: none; }
+    .photo-strip figure { flex: 0 0 100%; margin: 0; scroll-snap-align: start; position: relative; }
+    .photo-strip img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; background: #e2e8f0; }
+    .photo-strip figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 10px 6px; border-radius: 0 0 12px 12px;
+      font-size: 13px; font-weight: 600; color: #fff; background: linear-gradient(transparent, rgba(15, 23, 42, .75)); display: flex; justify-content: space-between; }
+    .photo-strip figcaption span { font-weight: 400; opacity: .9; }
     .answer-pic { display: block; width: 96px; height: 96px; object-fit: contain; margin: 0 0 8px; border-radius: 14px; background: #f8fafc; padding: 4px; }
     .note { margin-top: 8px; padding: 6px 10px; border-left: 3px solid var(--accent); background: var(--chip); border-radius: 0 8px 8px 0; font-size: 13px; white-space: normal; }
     .meta { margin-top: 8px; font-size: 11px; color: var(--muted); white-space: normal; }
@@ -846,6 +853,29 @@
     function notice(text) { log.appendChild(el("div", "msg notice", text)); scrollDown(); }
 
     // ---------- games: the same stop button everywhere ----------
+    // City info pictures: swipe sideways when there are several; a picture that fails to load is left out.
+    function photoStrip(images) {
+      const strip = el("div", "photo-strip");
+      // Each picture fills the width with its section name on it; several: swipe, with "1 / 3" to show there are more.
+      const number = () => [...strip.children].forEach((fig, i, all) => {
+        const count = fig.querySelector("figcaption span");
+        if (count) count.textContent = all.length > 1 ? `${i + 1} / ${all.length}${i < all.length - 1 ? "  ›" : ""}` : "";
+      });
+      images.forEach(({ src, caption }) => {
+        const fig = el("figure"), img = el("img"), cap = el("figcaption", "", caption || "");
+        img.src = src;
+        img.alt = caption || "";
+        img.loading = "lazy";
+        img.referrerPolicy = "no-referrer";
+        img.addEventListener("error", () => { fig.remove(); if (strip.children.length) number(); else strip.remove(); });
+        cap.appendChild(el("span"));
+        fig.append(img, cap);
+        strip.appendChild(fig);
+      });
+      number();
+      return strip;
+    }
+
     function stopPill(label, onTap) {
       const button = el("button", "game-stop", "✕ " + label);
       button.type = "button";
@@ -1400,6 +1430,7 @@
         img.addEventListener("error", () => img.remove());
         bubble.prepend(img);
       }
+      if (data.images && data.images.length) bubble.prepend(photoStrip(data.images));
       if (data.note) bubble.appendChild(el("div", "note", data.note));
       if (data.suggestions && data.suggestions.length) bubble.appendChild(chips(data.suggestions, data.suggestion_labels));
       if (!data.keepState) flowState = data.state || null;

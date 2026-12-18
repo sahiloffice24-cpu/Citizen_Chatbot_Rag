@@ -1086,8 +1086,55 @@ def render(
     for extra in (tr(ctx.get("extra_note")), _fill_loose(guide.get("tip"), ctx)):
         if extra:
             answer += "\n\n" + extra
-    return {"answer": answer, "guide": guide["id"], "note": condition_note(guide, message),
-            "unmatched_problem": bool(ctx.get("unmatched_problem"))}
+    reply = {"answer": answer, "guide": guide["id"], "note": condition_note(guide, message),
+             "unmatched_problem": bool(ctx.get("unmatched_problem"))}
+    if images := _images(records):
+        reply["images"] = images
+    return reply
+
+
+# Pictures come only from the department's own servers, over https (the city info API sends
+# links such as https://wbrewardimages.ictsbmwb.com/Images/CityInfoImages/...).
+IMAGE_HOSTS = (".ictsbmwb.com",)
+MAX_IMAGES = 8
+HIDDEN_PICTURES_PATH = RAG_DIR / "city_pictures_hidden.json"
+
+
+def _hidden_pictures() -> set[str]:
+    """File names of department pictures not to show (data/rag/city_pictures_hidden.json): pictures
+    that do not show their section, such as a logo under "Tourism". Re-read when the file changes."""
+    try:
+        return _hidden_pictures_at(HIDDEN_PICTURES_PATH.stat().st_mtime)
+    except OSError:
+        return set()
+
+
+@lru_cache(maxsize=1)
+def _hidden_pictures_at(_mtime: float) -> set[str]:
+    data = json.loads(HIDDEN_PICTURES_PATH.read_text(encoding="utf-8"))
+    return {str(h["file"]).lower() for h in data.get("hidden", []) if h.get("file")}
+
+
+def _images(records: list[dict]) -> list[dict]:
+    """The pictures the API sends with the shown records, as {"src", "caption"}: one per section,
+    so each caption is its own section's (the API gives the same picture to "My City" and
+    "Heritage"), or all of them when one section is shown. Inactive pictures and links to
+    other sites are left out."""
+    from urllib.parse import urlparse
+    out, seen, hidden = [], set(), _hidden_pictures()
+    for r in records:
+        for img in r.get("cityImages") or []:
+            url = str(img.get("cityImgUrl") or "").strip() if isinstance(img, dict) else ""
+            link = urlparse(url)
+            if not url or img.get("isActive") is False or url in seen or link.scheme != "https" \
+                    or not (link.hostname or "").lower().endswith(IMAGE_HOSTS) \
+                    or link.path.rsplit("/", 1)[-1].lower() in hidden:
+                continue
+            seen.add(url)
+            out.append({"src": url, "caption": str(r.get("title") or "")})
+            if len(records) > 1:
+                break
+    return out[:MAX_IMAGES]
 
 
 def condition_note(guide: dict, message: str) -> str | None:

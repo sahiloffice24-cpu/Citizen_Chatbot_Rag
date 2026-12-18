@@ -1,0 +1,10 @@
+{
+  "about": "City info pictures from the department's API that the chat does not show, because they do not show what their section says. Matched by file name. Remove an entry when the department replaces the picture. Read on every answer: no restart needed.",
+  "hidden": [
+    {
+      "file": "1_CityImg_057c43dc-7964-4ca2-acfc-b990606de17c.png",
+      "section": "Tourism",
+      "why": "Shows the ICT SBM logo with a cartoon person, not a tourism photo (checked 2026-12-18)."
+    }
+  ]
+}

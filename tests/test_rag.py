@@ -693,3 +693,41 @@ def test_why_questions_do_not_get_the_complaint_list(message):
 ])
 def test_problems_worded_as_why_still_reach_complaints(message):
     assert asyncio.run(chat.process_chat(message))["answer_guide"] == "report_problem"
+
+
+def test_city_answer_carries_the_pictures_of_the_shown_sections():
+    everything = ask("tell me about my city")["images"]
+    assert len(everything) == 6 and all(i["src"].startswith("https://wbrewardimages.ictsbmwb.com/") for i in everything)
+    assert len({i["caption"] for i in everything}) == 6  # one picture per section
+    food = ask("famous food of the city")
+    assert [i["caption"] for i in food["images"]] == ["Food"]  # only the section shown
+
+
+def test_city_pictures_only_from_the_department_servers():
+    records = [{"title": "Heritage", "cityImages": [
+        {"cityImgUrl": "https://wbrewardimages.ictsbmwb.com/Images/a.png", "isActive": True},
+        {"cityImgUrl": "https://wbrewardimages.ictsbmwb.com/Images/off.png", "isActive": False},
+        {"cityImgUrl": "http://wbrewardimages.ictsbmwb.com/Images/plain.png"},
+        {"cityImgUrl": "https://evil.example.com/x.png"},
+        {"cityImgUrl": "https://ictsbmwb.com.evil.example/x.png"},
+        {"cityImgUrl": "javascript:alert(1)"}]}]
+    assert rag._images(records) == [{"src": "https://wbrewardimages.ictsbmwb.com/Images/a.png", "caption": "Heritage"}]
+
+
+def test_answers_without_pictures_have_no_images_field():
+    assert "images" not in ask("how can i reach the city")
+
+
+def test_city_picture_shared_by_two_sections_is_shown_under_each_own_section():
+    shared = {"cityImgUrl": "https://wbrewardimages.ictsbmwb.com/Images/b.png"}
+    records = [{"title": "My City", "cityImages": [{"cityImgUrl": "https://wbrewardimages.ictsbmwb.com/Images/a.png"}, shared]},
+               {"title": "Heritage", "cityImages": [shared]}]
+    assert [(i["caption"], i["src"][-5:]) for i in rag._images(records)] == [("My City", "a.png"), ("Heritage", "b.png")]
+    assert len(rag._images(records[:1])) == 2  # one section shown: all its pictures
+
+
+def test_city_pictures_on_the_hidden_list_are_not_shown():
+    logo = "https://wbrewardimages.ictsbmwb.com/Images/CityInfoImages/1_CityImg_057c43dc-7964-4ca2-acfc-b990606de17c.png"
+    records = [{"title": "Tourism", "cityImages": [{"cityImgUrl": logo}]},
+               {"title": "Food", "cityImages": [{"cityImgUrl": "https://wbrewardimages.ictsbmwb.com/Images/f.jpeg"}]}]
+    assert [i["caption"] for i in rag._images(records)] == ["Food"]

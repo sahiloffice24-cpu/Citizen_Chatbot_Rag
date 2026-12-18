@@ -816,6 +816,8 @@ async def _answer_guide(
     result["answer_guide"] = rendered["guide"]
     if rendered.get("note") and "note" not in result:
         result["note"] = rendered["note"]
+    if rendered.get("images"):
+        result["images"] = rendered["images"]  # city info pictures; an app may ignore them
     if rendered["guide"] == "report_problem":
         if rendered.get("unmatched_problem"):
             # Fits no category: offer a plain registration (the citizen picks the category),
