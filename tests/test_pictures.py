@@ -61,3 +61,22 @@ def test_answer_without_a_picture_has_no_image():
 def test_chat_reply_carries_the_image():
     reply = client.post("/chat", json={"message": "where should I throw paper receipts"}).json()
     assert reply["image"] == "/static/quiz/items/paper_receipts.webp"
+
+
+def test_an_item_never_mixes_a_photo_with_a_drawing():
+    """Once an item has photos, every name it is asked under shows a photo, never the old drawing or the emoji."""
+    from app import iec
+    for item in iec.catalogue()["items"]:
+        shown = {pictures.item_picture(item, line) for line in (item.get("department") or []) + [None]}
+        if any(p and p.endswith(".webp") for p in shown):
+            assert all(p and p.endswith(".webp") for p in shown), item["id"]
+
+
+def test_no_picture_is_shown_for_two_different_items():
+    from app import iec
+    used = {}
+    for item in iec.catalogue()["items"]:
+        for line in (item.get("department") or []) + [None]:
+            if p := pictures.item_picture(item, line):
+                used.setdefault(p, set()).add(item["id"])
+    assert {p: ids for p, ids in used.items() if len(ids) > 1} == {}

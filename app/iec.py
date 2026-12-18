@@ -262,6 +262,18 @@ def _text(value) -> str:
     return value or ""
 
 
+# The same material in English, Bengali and Hindi (and Roman spellings), for an item's own words:
+# the department's lines are in English only.
+MATERIAL_WORDS = {
+    "plastic": ["plastic", "plastik", "প্লাস্টিক", "প্লাস্টিকের", "प्लास्टिक"],
+    "rubber": ["rubber", "rabar", "রাবার", "রাবারের", "রবার", "রবারের", "रबर"],
+    "wooden": ["wooden", "wood", "kather", "kath", "কাঠ", "কাঠের", "लकड़ी", "लकड़ी", "लकड़ी", "लकड़ी", "lakdi", "lakadi"],
+    "glass": ["glass", "kanch", "kach", "কাচ", "কাচের", "কাঁচ", "কাঁচের", "काँच", "कांच", "शीशा", "shisha"],
+    "metal": ["metal", "dhatu", "ধাতু", "ধাতুর", "धातु", "লোহা", "লোহার", "लोहा", "loha"],
+    "paper": ["paper", "kagoj", "kagaj", "kagaz", "কাগজ", "কাগজের", "कागज", "कागज़", "काग़ज़"],
+    "cloth": ["cloth", "kapor", "kapda", "kapra", "কাপড়", "কাপড়ের", "कपड़ा", "कपड़े"],
+}
+
 _FILLER_STEMS = {_stem(w) for w in FILLERS}
 _QUESTION_STEMS = {_stem(w) for w in QUESTION_WORDS}
 _INTENT_STEMS = {_stem(w) for w in INTENT_WORDS}
@@ -342,6 +354,9 @@ def _load(items_mtime: float, categories_mtime: float) -> dict:
     own_words: dict[str, set[str]] = {}
     for item, phrase in names + lines:
         own_words.setdefault(item["id"], set()).update(_base(t) for t in _tokens(phrase))
+    for words in own_words.values():  # "plastic toys" is one of toys' names: so are "प्लास्टिक खिलौने", "প্লাস্টিকের খেলনা"
+        for material in [m for m in MATERIAL_WORDS if _base(m) in words]:
+            words.update(_base(t) for w in MATERIAL_WORDS[material] for t in _tokens(w))
     category_index = {}
     for cat, phrases in CATEGORY_PHRASES.items():
         for phrase in phrases:

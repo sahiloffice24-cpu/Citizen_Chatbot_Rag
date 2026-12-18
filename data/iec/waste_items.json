@@ -559,6 +559,7 @@
   },
   {
    "id": "plastic_bottle",
+   "picture": "water_bottles",
    "emoji": "🧴",
    "source": "guidance",
    "name": {
@@ -2192,6 +2193,7 @@
   },
   {
    "id": "plastic_container",
+   "picture": "plastic_containers",
    "emoji": "🥡",
    "category": "dry_recyclable",
    "name": {
@@ -2225,6 +2227,7 @@
   },
   {
    "id": "shampoo_bottle",
+   "picture": "shampoo_bottles",
    "emoji": "🧴",
    "category": "dry_recyclable",
    "name": {
@@ -2304,6 +2307,7 @@
   },
   {
    "id": "plastic_bucket",
+   "picture": "plastic_buckets",
    "emoji": "🪣",
    "category": "dry_recyclable",
    "name": {
@@ -2664,6 +2668,7 @@
   },
   {
    "id": "toys",
+   "picture": "plastic_toys",
    "emoji": "🧸",
    "category": "dry_other",
    "name": {
@@ -4181,6 +4186,7 @@
   },
   {
    "id": "plastic_household",
+   "picture": "plastic_household_items",
    "emoji": "🪑",
    "source": "department_list",
    "name": {
@@ -4251,6 +4257,7 @@
   },
   {
    "id": "cleaning_bottle",
+   "picture": "cleaning_liquid_bottles",
    "emoji": "🧴",
    "source": "department_list",
    "name": {

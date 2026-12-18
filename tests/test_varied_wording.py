@@ -78,3 +78,14 @@ def test_doubled_letters_in_the_faq_stemmer():
 def test_varied_wording_of_answers_that_need_a_login(message, expected):
     """Answered only after logging in: the matched answer is checked."""
     assert chat.understand(message)[1]["id"] == expected
+
+
+@pytest.mark.parametrize("message", ["प्लास्टिक के खिलौने", "প্লাস্টিকের খেলনা", "রাবারের খেলনা"])
+def test_material_words_in_bengali_and_hindi_belong_to_the_item(message):
+    from app import iec
+    assert iec.answer(message)["answer_guide"] == "iec:item:toys"
+
+
+def test_a_material_the_item_is_not_made_of_does_not_match():
+    from app import iec
+    assert iec.answer("plastic battery") is None
