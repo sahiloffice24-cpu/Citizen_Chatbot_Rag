@@ -13,10 +13,15 @@ def say(message, section=None, lang=None):
     return asyncio.run(chat.process_chat(message, section=section, lang=lang))
 
 
-def test_three_sections_in_order():
+def test_sections_in_order():
     data = TestClient(app).get("/sections").json()
-    assert [s["id"] for s in data] == ["app", "waste", "quiz"]
-    assert data[2]["message"] and all(4 <= len(s["questions"]) <= 5 for s in data[:2])
+    assert [s["id"] for s in data] == ["app", "waste", "games"]
+    assert all(4 <= len(s["questions"]) <= 6 for s in data)
+
+
+def test_every_game_button_starts_its_game():
+    started = [say(q)["answer_guide"] for q in SECTIONS[2]["questions"]]
+    assert started == ["flow:quiz:question", "flow:detective:intro", "arcade:monster", "arcade:truck", "arcade:imposter", "arcade:rewind"]
 
 
 @pytest.mark.parametrize("lang", ["bn", "hi"])
@@ -69,3 +74,31 @@ def test_section_decides_between_close_meanings(monkeypatch):
 
     assert ask("waste") == "faq:pot_composting_steps"  # clear within the waste section
     assert ask(None) == ask("app") == "did_you_mean"
+
+
+# ---------- buttons: games are offered under "Play games" and after a game, and always start ----------
+
+GAMES = next(s["questions"] for s in SECTIONS if s["id"] == "games")
+
+
+@pytest.mark.parametrize("lang", ["en", "bn", "hi"])
+@pytest.mark.parametrize("running", ["Play waste quiz", "Play bin detective"])
+def test_any_button_works_during_a_game(running, lang):
+    state = asyncio.run(chat.process_chat(running, lang=lang))["state"]
+    for button in [g for g in GAMES if g != running] + ["How do I segregate my waste?", "I want to register a complaint"]:
+        reply = asyncio.run(chat.process_chat(button, state=state, lang=lang))
+        alone = asyncio.run(chat.process_chat(button, lang=lang))
+        assert reply["answer_guide"] == alone["answer_guide"], button
+
+
+@pytest.mark.parametrize("running,stop", [("Play waste quiz", "Stop quiz"), ("Play bin detective", "Stop game")])
+def test_a_finished_game_offers_the_other_games(running, stop):
+    state = say(running)["state"]
+    reply = asyncio.run(chat.process_chat(stop, state=state))
+    assert reply["suggestions"] == [running] + [g for g in GAMES if g != running]
+    assert len(reply["suggestion_labels"]) == len(GAMES)
+
+
+@pytest.mark.parametrize("question", ["Where do I throw a used battery?", "How do I segregate my waste?", "what goes in the red bin"])
+def test_answers_do_not_offer_a_game(question):
+    assert not set(say(question, section="waste").get("suggestions", [])) & set(GAMES)

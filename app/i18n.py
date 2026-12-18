@@ -97,6 +97,9 @@ BENGALI_FIELDS = {
     "issueName": "complaintTypeMar",  # complaint status (live API): Bengali despite "Mar"
 }
 
+# Names the API sends in English only (zones are district names): data/i18n has them in both languages.
+TRANSLATED_FIELDS = ("zoneName",)
+
 
 def localize_record(record: dict) -> dict:
     """A record with its names in the reply language: the API's own Bengali names, or our
@@ -110,6 +113,9 @@ def localize_record(record: dict) -> dict:
             out[english] = out[bengali]
         elif isinstance(out.get(english), str):
             out[english] = tr(out[english].strip())
+    for field in TRANSLATED_FIELDS:  # no Bengali field in the API: our translation, both languages
+        if isinstance(out.get(field), str):
+            out[field] = tr(out[field].strip())
     if isinstance(out.get("issues"), list):
         out["issues"] = [localize_record(i) for i in out["issues"]]
     return out

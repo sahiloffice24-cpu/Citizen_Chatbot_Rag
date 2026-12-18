@@ -860,7 +860,17 @@ def _filter_blood_group(records, ctx):
 
 
 # Words that only say "about the city" and do not narrow down which paragraph to show.
-CITY_GENERIC = {"city", "information", "fact", "facts"}
+CITY_GENERIC = {"city", "information", "fact", "facts",
+                # "about", "tell", "my" in Bengali, Hindi and their Roman spellings: "শহর সম্পর্কে বলুন"
+                "সম্পর্কে", "বিষয়ে", "ব্যাপারে", "নিয়ে", "বলুন", "বলো", "বল", "জানান", "আমার", "আমাদের",
+                "बारे", "में", "बताओ", "बताइए", "बताएं", "बतायें", "मेरे", "मेरा", "हमारे",
+                "somporke", "sompork", "bishoye", "niye", "bolo", "bolun", "amar", "amader",
+                "baare", "bare", "mein", "me", "batao", "bataiye", "bataye", "mere", "mera", "hamare"}
+
+
+def _city_text(records, ctx):
+    """_html_to_text, with the paragraph titles ("Food", "Heritage") in the reply language when known."""
+    return [{**r, "title": tr(str(r["title"]).strip())} for r in _html_to_text(records, ctx)]
 
 
 def _html_to_text(records, ctx):
@@ -916,7 +926,7 @@ PREPARE: dict[str, Callable[[list, dict], list]] = {
     "filter_place": _filter_place,
     "group_by_blood_group": _group_by_blood_group,
     "filter_blood_group": _filter_blood_group,
-    "html_to_text": _html_to_text,
+    "html_to_text": _city_text,
     "travel_modes": _travel_modes,
 }
 
@@ -1000,9 +1010,9 @@ def render(
     records = [{k: v for k, v in r.items() if k.lower() not in hidden} for r in records]
     # Replying in Bengali: use the Bengali names the API already sends (categoryNameMr...).
     records = [localize_record(r) for r in records]
-    if api_name == "grievance_status":
+    if api_name in ("grievance_status", "garbage_vehicles"):  # statuses: data/i18n has the usual ones
         for r in records:
-            for field in ("status", "remark"):
+            for field in ("status", "remark", "vehicleStatus"):
                 if isinstance(r.get(field), str):
                     r[field] = tr(r[field].strip())
     if api_name == "grievance_types":

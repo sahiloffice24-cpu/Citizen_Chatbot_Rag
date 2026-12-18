@@ -16,7 +16,7 @@ The questions live in `app/questions.py` and are served at `GET /questions`. Eac
 
 ## Welcome buttons
 
-The chat opens with three buttons: **App help**, **Waste sorting help** and **Play quiz** (`SECTIONS` in `app/questions.py`, served at `GET /sections?lang=`). The first two show example questions; the third starts the quiz. There is still **one chatbot** behind them: every question can be asked in every section.
+The chat opens with three buttons: **App help**, **Waste sorting help** and **Play games** (`SECTIONS` in `app/questions.py`, served at `GET /sections?lang=`). The first two show example questions; the third shows the games (quiz, Bin Detective and four more, on trial). There is still **one chatbot** behind them: every question can be asked in every section.
 
 The page sends the opened section with each question (`section`: `app` or `waste`, optional in `/chat`). It is only a hint for unclear questions: when two answers are close, the opened section's is preferred, and its choices come first in "Did you mean". Clear questions get the same answer everywhere.
 
@@ -95,12 +95,35 @@ A game in the chat (`app/quiz.py`): the bot shows a picture of an item, the citi
 
 - **Start:** any message with "quiz" (`কুইজ`, `क्विज़`), or "game"/"play" together with a waste word ("waste sorting game"). Nothing else starts it, and it does not change how other questions are answered.
 - **Game card (web page):** a right answer drops into the bin, a wrong one shakes and the right bin is marked; a progress bar, score and streak ("🔥 3 in a row!"). No animation when the device asks for reduced motion.
-- **Pictures:** `app/static/quiz/bins/<bin>.svg` and `app/static/quiz/items/<item id>.svg`, drawn for this project. Items without a file show their emoji. **To add or replace one**, put a square `.webp`, `.png`, `.jpg` or `.svg` named after the item's id in that folder (for example `items/old_shoes.webp`); a photo is used before the `.svg`. No code change or restart. Use only pictures we made or may use. Newer emoji show as an empty box on older phones, so those items should always have a picture.
+- **Pictures:** `app/static/quiz/bins/<bin>.webp` (384 × 384, bin centred; the full-size originals are in `IEC/bins_original/`) and `app/static/quiz/items/<item id>.svg`, drawn for this project. Items without a file show their emoji. **To add or replace one**, put a square `.webp`, `.png`, `.jpg` or `.svg` named after the item's id in that folder (for example `items/old_shoes.webp`); a photo is used before the `.svg`. No code change or restart. Use only pictures we made or may use. Newer emoji show as an empty box on older phones, so those items should always have a picture.
 - **Badges:** 🏆 Swachh Champion (9 or more of 10), ♻️ Bin Hero (5 or more), 🌱 Beginner.
 - **Android:** it works unchanged with `/chat`, `state` and `input` buttons exactly like registration. An app that draws its own chat can build the same card from the reply's `quiz` object: `type` (`pick_bin`, `pick_item`, `finished`, `stopped`), `number`, `total`, `score`, `streak`, `item`, `bin`, `options` (send back `value`; `image` is a path on this server, or null: show `emoji`), `last` (the result of the previous answer), and at the end `badge` and `missed`. The final reply has `quiz_score: {score, total}` and a "Play again" suggestion.
 - **Leaving:** "Stop quiz" ends it with the score so far. A real question typed during the quiz ("where is the nearest toilet?") ends the quiz and is answered as usual.
 - **Content:** the same item list as the IEC answers (`data/iec/waste_items.json`); each item's bin comes from its category. Every item that has a household bin is in the quiz (151; only `condom` is marked `"quiz": false`). In English each is asked under its own name or one of its lines in the department's list ("Mango peels", "Apple cores"); that list has no Bengali or Hindi, so those show the item's name. A game has 3 green, 3 blue, 3 red and 1 yellow item.
 - **Content:** the approved guidance (see above). Construction waste is not in the quiz, since it goes in no household bin.
+
+### Bin Detective (on trial since 2026-12-16)
+
+A second, separate game (`app/detective.py`, text in `data/iec/detective.json`, tests in `tests/test_detective.py`). The quiz above is not changed by it. Someone dumped a garbage bag in the lane; what is in it says who.
+
+- **Start:** "Play bin detective" under the "Play games" button, or a message with "detective" (`গোয়েন্দা`, `जासूस`).
+- **Bag:** 7 things, each a small puzzle: which bin, is it lying about its bin, or find the imposter among four. Right = a clue, wrong = the clue is smudged and the right bin is told.
+- **Deduction:** every clue fits two or three of the four suspects, and only the culprit fits all of them. Two of the 7 things are decoys. Culprit and bag are new in every game.
+- **End:** accuse (two tries), then a 30-second chase (6 right, a wrong one costs 2 seconds, can be skipped). Up to 3 stars: 5 clues, the right culprit, the chase.
+- **Reply:** `game` object for drawing it, signed `state` as for the quiz. An app that ignores `game` can be played with `answer` and `input`; the chase then can only be skipped.
+- **Content:** bins and reasons come from the approved item list. The characters, clues and jokes are our own text and need the department's and a native speaker's check.
+- **To remove it:** delete `app/detective.py`, `data/iec/detective.json`, `tests/test_detective.py`, `app/static/quiz/suspects/`, "Play bin detective" in `SECTIONS` (`app/questions.py`) and the `detective` lines in `app/chat.py`; the page's "Bin Detective" part is then unused.
+
+### More games (on trial since 2026-12-16)
+
+Four small games behind the "Play games" button (`app/arcade.py`, texts in `data/iec/arcade.json`, pictures in `app/static/quiz/games/`, tests in `tests/test_arcade.py`), to compare before choosing which to keep:
+
+- **Garbage Monster:** right bins hurt it, wrong ones feed it; 4 lives, combos, and it moves the bins around when it is nearly beaten.
+- **Truck Rush:** things roll to the truck faster and faster; 3 mistakes end it. The best score is kept on the phone.
+- **Imposter:** one thing in the bin does not belong; 5 rounds with 4 to 9 things, 16 seconds each, a wrong accusation costs 4 seconds.
+- **What happens next:** see the ending of a choice, then rewind. The endings are our own short stories and need the department's check.
+
+They are played on the page: the server sends the deck once in the reply's `arcade` object and nothing is sent back. An app that does not draw `arcade` gets the text and a button for the quiz. Bins and reasons come from the approved item list.
 
 ### Planned: more for the quiz (not built yet)
 
@@ -201,10 +224,17 @@ Until the app's login exists, the chatbot can act as a real citizen (`app/test_l
 
 ## Languages and voice input
 
-**English, Bengali and Hindi.** The chat header has a language picker; inside the Android app, open the chat with `?embed=1&lang=bn` (or `hi`/`en`) to match the app's own language setting. `/chat` and `/chat/photo` take `lang`; without it, a question typed in Bengali or Hindi script is answered in that language.
+**English, Bengali and Hindi.** The chat header has a language picker in the browser preview. Inside the Android app the chat follows the **app's own language setting**, and the picker is hidden:
+
+- **Opening the chat:** `/?embed=1&lang=bn` (or `hi`/`en`). Android locale forms are accepted too (`bn-IN`, `hi_IN`, `BN`). Any other language falls back to English.
+- **App language changed while the chat is open:** the app calls `webView.evaluateJavascript("window.setChatLanguage('bn')", null)`. Titles, buttons, Topics and the next replies switch at once; messages already in the chat stay as they were. It returns `false` for a language the chat does not have.
+
+`/chat` and `/chat/photo` take `lang`; without it, a question typed in Bengali or Hindi script is answered in that language.
 
 - Questions are understood in Bengali and Hindi script as well as English and Hinglish (`synonyms.json` has the words; `app/rag.py` strips common Bengali endings).
 - Replies, buttons and the Topics list are translated from `data/i18n/bn.json` and `data/i18n/hi.json`, keyed by the exact English text. A text without a translation is shown in English. `tests/test_i18n.py` fails if an answer template is untranslated or a `{placeholder}` is lost. **The translations were written for this project: have a native speaker review them before going live.**
+- Letters that keyboards type two ways (Bengali "য়"/"ড়", Hindi "फ़"/"ज़": one character, or letter + dot) are made the same before matching (`app/chat.py`, Unicode NFC; `app/iec.py` also ignores the dot). Item names match with or without Bengali/Hindi endings: "প্লাস্টিক বোতল" finds "প্লাস্টিকের বোতল".
+- Zone names, city-info section titles and garbage-van statuses are English-only in the APIs: `data/i18n/bn.json` and `hi.json` have them (`TRANSLATED_FIELDS` in `app/i18n.py`). A name that is not there stays as the API sends it.
 - Names the API already sends in Bengali (`categoryNameMr`, `issueNameMr`, `districtNameMar`) are used in Bengali replies. Data the API sends only in English (toilet names, city info) stays English.
 - Buttons send their English `value` and show `labels` in the citizen's language; chips send `suggestions` and show `suggestion_labels`.
 
@@ -392,6 +422,43 @@ The chatbot says which bin an item goes in ("Old mobile phone → red bin"), and
 Needed: a list or an API of e-waste, recycling and hazardous-waste drop points (name, address, ward/district, timings, latitude/longitude). Addresses are never made up: without the list the chatbot cannot answer this.
 
 When the list arrives: add it as a data file or API, a guide for "nearest e-waste / recycling centre" (nearest first, like toilets), and a link from the e-waste and hazardous item answers.
+
+## To do next: real login (saved 2026-12-16)
+
+The citizen logs in **once, in the app**. The chat must know who they are without a second login. Today only the test login exists (`app/test_login.py`).
+
+1. The citizen logs in to the app, and the app's server gives the phone a **login token**.
+2. The citizen taps the chat button; the app opens the chat page and hands over the token.
+3. The chat page sends the token with every message.
+4. Our server checks the token and reads the citizen ID from it, for every message, so many citizens can chat at the same time and each sees only their own data.
+5. Profile, "my complaints" and submitting use that ID. Waste questions, the quiz and app help work without login.
+
+Never accept a plain citizen ID from the phone: anyone could change the number and see another person's details.
+
+**Ask the app / backend team:**
+
+1. Does the app get a token after login? Which type (for example JWT)?
+2. How can our server check it: an API, or a key?
+3. Does the token contain the citizen ID?
+4. Can the app pass the token to the chat page when it opens?
+5. How long does it last, and what happens on logout?
+
+**Also left before going live:** empty `TEST_CITIZEN_ID` and `TEST_LOGIN_PIN` on the live server; HTTPS and a fixed `CHAT_STATE_SECRET`; block attack traffic at the firewall or load balancer; one real test complaint with a photo, with the department's OK, then `ALLOW_LIVE_SUBMIT=true`.
+
+## To decide: which games to keep (saved 2026-12-16)
+
+Six games are on trial, all under the **Play games** button. To do: play them all, then decide which to **keep** and which to **remove**. Suggestion: keep 2 or 3, so the menu stays simple.
+
+| Game | Keep or remove? | Change (too easy, hard, fast, slow)? |
+|---|---|---|
+| 🎮 Quiz | to decide | |
+| 🕵️ Bin Detective | to decide | |
+| 👹 Garbage Monster | to decide | |
+| 🚛 Truck Rush | to decide | |
+| 🎭 Imposter | to decide | |
+| ⏪ What happens next | to decide | |
+
+After the decision: remove the others (code, texts, pictures, tests), try the kept ones on a real Android phone, and have the department and a native Bengali and Hindi speaker read the new jokes and stories. How each game works: "Waste-sorting quiz (IEC)" below.
 
 ## Limit requests per person
 

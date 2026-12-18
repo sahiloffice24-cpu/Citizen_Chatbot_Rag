@@ -1,1 +1,11 @@
 ok here i done with the project can chek this and find bugs and error before going live ?also want to del uncesary code and files that is not needed 
+What	Status now
+Limit requests per person	Not built. Anyone can send unlimited messages and photos, which is risky with 10 million users.
+Real login	The chatbot only has a test login. It needs the app's real login before citizens can submit complaints or see their own details.
+Turn off test settings	TEST_CITIZEN_ID and TEST_LOGIN_PIN are set in your .env. They must be empty on the live server, or people could be treated as your test citizen.
+Live submit	It is off, so nothing real is sent yet. Turn it on only after the login works and one real complaint has been tested with the department's OK.
+Server setup	Needs HTTPS, more than one worker, and the same CHAT_STATE_SECRET on every server.
+Paid AI plan	The current key hit its limit in testing. When that happens, the bot still answers, just without the AI.
+
+
+One risk with writing on: the prompt tells Gemini to use only our documents, but that is an instruction, not a guarantee. It could still add something from its own knowledge, and our checks can't catch every wrong fact. With writing off, this can't happen, because citizens only see our stored answers. I recommend keeping it off until the department agrees to AI-written answers.

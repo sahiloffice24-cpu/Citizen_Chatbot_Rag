@@ -121,3 +121,92 @@ LIVE_TYPES = [{"categoryNameEn": c, "issues": [{"issueNameEn": i} for i in issue
 def test_everyday_problems_find_the_live_issue(message, issue):
     found, _ = rag.find_issue(LIVE_TYPES, message)
     assert (found or {}).get("issueNameEn") == issue
+
+
+# ---------- language bugs fixed 2026-12-18 ----------
+
+@pytest.mark.parametrize("message, lang, item", [
+    ("প্লাস্টিক বোতল", "bn", "plastic_bottle"),                 # catalogue says "প্লাস্টিকের বোতল"
+    ("প্লাস্টিক বোতল কোন বিনে?", "bn", "plastic_bottle"),
+    ("ওষুধ পাতা", "bn", "medicine_packaging"),
+    ("पुराना मोबाइल फोन", "hi", "mobile_phone"),                  # catalogue says "फ़ोन" (with the dot)
+    ("दवाई की खाली पत्ती", "hi", "medicine_packaging"),          # catalogue says "दवाई का पत्ता"
+    ("प्लास्टिक बोतल", "hi", "plastic_bottle"),
+])
+def test_item_names_without_endings_or_dots(message, lang, item):
+    reply = say(message, lang)
+    assert reply["answer_guide"] == f"iec:item:{item}" and reply["lang"] == lang
+
+
+@pytest.mark.parametrize("composed, decomposed", [
+    ("পাবলিক টয়লেট কোথায়",
+     "পাবলিক টয়লেট কোথায়"),
+])
+def test_bengali_letters_typed_either_way(composed, decomposed):
+    """Some keyboards type "য়" as one character (U+09DF), others as য + dot: both are understood."""
+    assert say(composed, "bn")["answer_guide"] == say(decomposed, "bn")["answer_guide"] == "toilets_list"
+
+
+@pytest.mark.parametrize("message, lang", [
+    ("Play games", "en"), ("play games", "bn"), ("খেলা খেলুন", "bn"), ("গেম খেলব", "bn"),
+    ("खेल खेलें", "hi"), ("game khelna hai", "hi"), ("कौन से गेम हैं", "hi"),
+])
+def test_typed_play_games_shows_the_games(message, lang):
+    reply = say(message, lang)
+    assert reply["answer_guide"] == "games_menu"
+    assert "Play waste quiz" in reply["suggestions"]
+    if lang != "en":
+        assert not [label for label in reply["suggestion_labels"] if re.search(r"[A-Za-z]{3}", label)]
+
+
+@pytest.mark.parametrize("message", ["play cricket game", "Who won the game?"])
+def test_other_games_are_not_our_games(message):
+    assert say(message, "en")["answer_guide"] != "games_menu"
+
+
+@pytest.mark.parametrize("message, lang", [
+    ("मैं रक्तदाता बनना चाहता हूँ", "hi"), ("আমি রক্তদাতা হতে চাই", "bn"), ("main blood donor banna chahta hoon", "hi"),
+])
+def test_becoming_a_donor_starts_registration(message, lang, logged_in):
+    assert say(message, lang)["answer_guide"].startswith("flow:blood_donor")
+
+
+@pytest.mark.parametrize("message", ["অভিযোগ জানাতে চাই", "obhijog korte chai", "नई शिकायत दर्ज करानी है"])
+def test_wanting_to_complain_starts_a_complaint(message):
+    assert say(message)["answer_guide"].startswith("flow:grievance")
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_zone_names_are_translated(lang):
+    reply = say("Which zones are there?", lang)
+    assert reply["answer_guide"] == "zones"
+    assert "Bankura" not in reply["answer"] and "Kolkata" not in reply["answer"]
+
+
+def test_hindi_complaint_categories_are_translated():
+    reply = say("नाली जाम है", "hi")
+    assert "Drainage" not in reply["answer"] and "Street not swept" not in reply["answer"]
+
+
+@pytest.mark.parametrize("message, lang", [("শহর সম্পর্কে বলুন", "bn"), ("मेरे शहर के बारे में बताओ", "hi")])
+def test_about_my_city_shows_everything_without_not_found(message, lang):
+    reply = say(message, lang)
+    assert reply["answer_guide"] == "city_info"
+    assert i18n.tr("I couldn't find that in the city information. Here is what is available:", lang) not in reply["answer"]
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_city_titles_and_van_statuses_are_translated(lang):
+    city = say("Tell me about my city", lang)["answer"]
+    vans = say("Where are the garbage vehicles?", lang)["answer"]
+    assert "My City:" not in city
+    assert "(Collecting)" not in vans and "(On route)" not in vans
+
+
+def test_no_bracketed_plurals_in_hindi():
+    assert not [v for v in i18n.catalog("hi").values() if re.search(r"[ऀ-ॿ]\([ऀ-ॿ]+\)", v)]
+
+
+@pytest.mark.parametrize("message", ["আমার এলাকায় ময়লা পড়ে আছে", "রাস্তায় ময়লা পড়ে আছে"])
+def test_bengali_garbage_lying_is_a_problem(message):
+    assert say(message, "bn")["answer_guide"] == "report_problem"

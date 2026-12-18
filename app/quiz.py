@@ -18,7 +18,7 @@ content until the department approves it; every quiz reply says so (`sample_cont
 
 Every reply also has a `quiz` object for drawing a game card: pictures, progress, streak and the
 result of the last answer (README, "Waste-sorting quiz"). An app that ignores it still works with
-`answer` and `input` alone. Pictures are files in app/static/quiz/: bins/<bin>.svg and
+`answer` and `input` alone. Pictures are files in app/static/quiz/: bins/<bin>.webp and
 items/<item id>.svg (or .webp, .png, .jpg); an item without a file shows its emoji.
 
 The quiz uses the same signed `state` as the registrations (app/flows.py), so the
@@ -35,6 +35,7 @@ from pathlib import Path
 
 from . import flows
 from .i18n import get_lang, tr, trf
+from .questions import other_games
 
 FLOW = "quiz"
 IEC_DIR = Path(__file__).resolve().parent.parent / "data" / "iec"
@@ -358,7 +359,8 @@ def _finish(state: dict, before: str = "", stopped: bool = False, last: dict | N
     reply = {"answer": "\n\n".join(p for p in (before, result, badge_line, missed_lines) if p),
              "answer_guide": f"flow:{FLOW}:{'stopped' if stopped else 'finished'}",
              "quiz_score": {"score": score, "total": asked}, "quiz": card,
-             "suggestions": [START_MESSAGE], "suggestion_labels": [tr("Play again")]}
+             "suggestions": [START_MESSAGE, *other_games(START_MESSAGE)],
+             "suggestion_labels": [tr("Play again"), *map(tr, other_games(START_MESSAGE))]}
     return _tag(reply, note=True)
 
 

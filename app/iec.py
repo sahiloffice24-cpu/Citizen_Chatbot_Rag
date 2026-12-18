@@ -28,6 +28,7 @@ import difflib
 import json
 import os
 import re
+import unicodedata
 import time
 from functools import lru_cache
 from pathlib import Path
@@ -41,14 +42,15 @@ ITEMS_PATH = IEC_DIR / "waste_items.json"
 CATEGORIES_PATH = IEC_DIR / "waste_categories.json"
 WORD_FORMS_PATH = IEC_DIR / "word_forms.json"
 FLOW = "iec_material"
-QUIZ_START = "Play waste quiz"
 
 WORD = re.compile(r"[a-z0-9ऀ-ॿঀ-৿]+")
 LATIN = re.compile(r"^[a-z0-9]+$")
 NOTE = re.compile(r"\s*\([^)]*\)")  # "Used cooking oil (UCO)" is also asked as "used cooking oil"
 # Bengali word endings ("জুতোগুলো", "বোতলটা", "ব্যাটারির"): tried off a word that is not known.
 BENGALI_ENDINGS = ("গুলো", "গুলি", "টার", "টির", "দের", "টা", "টি", "ের", "কে", "তে", "র", "ে")
-HINDI_ENDINGS = ("ों", "ें", "ाएं", "ियां", "ियाँ", "ी", "े")
+HINDI_ENDINGS = ("ों", "ें", "ाएं", "ियां", "ियाँ", "ी", "े", "ा")
+# The dot under a letter (nukta) is typed by some keyboards and not others: "फ़ोन" = "फोन", "য়" = "য়".
+NUKTA = re.compile("[\u093c\u09bc]")
 
 # Words that never decide which item it is: "my old shoes" = "shoes".
 FILLERS = {
@@ -208,7 +210,8 @@ def _forms() -> dict[str, str]:
 def _words(text: str) -> list[str]:
     """The message's words, with everyday spellings put in the catalogue's form ("botal" -> "bottle")."""
     forms = _forms()
-    return [forms.get(w, w) for w in WORD.findall(text.lower().replace("-", " "))]
+    text = NUKTA.sub("", unicodedata.normalize("NFD", text.lower().replace("-", " ")))
+    return [forms.get(w, w) for w in WORD.findall(unicodedata.normalize("NFC", text))]
 
 
 def _tokens(text: str) -> list[str]:
@@ -222,6 +225,15 @@ def _variants(token: str) -> set[str]:
         if token.endswith(ending) and len(token) - len(ending) >= 2:
             out.add(token[: -len(ending)])
     return out
+
+
+def _base(token: str) -> str:
+    """A word without its first Bengali or Hindi ending, for the catalogue's second key:
+    "প্লাস্টিকের" -> "প্লাস্টিক", "पत्ता" -> "पत्त". _variants gives the same form for what is typed."""
+    for ending in BENGALI_ENDINGS + HINDI_ENDINGS:
+        if token.endswith(ending) and len(token) - len(ending) >= 2:
+            return token[: -len(ending)]
+    return token
 
 
 def _text(value) -> str:
@@ -288,6 +300,10 @@ def _load(items_mtime: float, categories_mtime: float) -> dict:
             of_waste.setdefault(full, item)
         elif key:
             index.setdefault(key, item)
+    # Each name again without Bengali/Hindi endings, after every exact name: "প্লাস্টিক বোতল" finds
+    # "প্লাস্টিকের বোতল", "दवाई की पत्ती" finds "दवाई का पत्ता".
+    for key, item in list(index.items()):
+        index.setdefault(tuple(_base(t) for t in key), item)
     vocab = sorted({t for key in index for t in key if LATIN.match(t) and len(t) >= 4})
     category_index = {}
     for cat, phrases in CATEGORY_PHRASES.items():
@@ -512,12 +528,6 @@ def _tag(reply: dict) -> dict:
     return reply
 
 
-def _chips(reply: dict) -> dict:
-    reply["suggestions"] = [QUIZ_START]
-    reply["suggestion_labels"] = [tr(QUIZ_START)]
-    return reply
-
-
 def item_answer(item: dict) -> dict:
     category = catalogue()["categories"][item["category"]]
     head = f'{item.get("emoji", "")} {_text(item["name"])} → {_where(category)}'.strip()
@@ -537,7 +547,7 @@ def item_answer(item: dict) -> dict:
              "source": _sources(refs)}  # kept for review, not shown in the answer
     if item.get("review"):
         reply["iec_review"] = item["review"]  # for reviewers; the app does not show it
-    return _chips(_tag(reply))
+    return _tag(reply)
 
 
 def _examples(keys: list[str], limit: int = 6) -> str:
@@ -553,7 +563,7 @@ def category_answer(key: str, lead: str = "") -> dict:
              _examples([key])]
     reply = {"answer": "\n".join(p for p in parts if p), "answer_guide": f"iec:category:{key}", "iec_category": key,
              "source": _sources(category.get("refs", []))}
-    return _chips(_tag(reply))
+    return _tag(reply)
 
 
 def bin_answer(colour: str) -> dict:
@@ -569,8 +579,8 @@ def bin_answer(colour: str) -> dict:
     if any(cat["categories"][k].get("wrapped") for k in keys):
         lines.append(tr("Sanitary waste goes in this bin only when wrapped separately."))
     lines.append(_examples(keys))
-    return _chips(_tag({"answer": "\n".join(l for l in lines if l), "answer_guide": f"iec:bin:{colour}",
-                        "source": _sources(refs)}))
+    return _tag({"answer": "\n".join(l for l in lines if l), "answer_guide": f"iec:bin:{colour}",
+                        "source": _sources(refs)})
 
 
 def segregation_answer() -> dict:
@@ -586,8 +596,8 @@ def segregation_answer() -> dict:
     lines.append(tr("Hand each one over separately to the waste collector. Do not throw, burn or bury waste on the "
                     "street, in drains or in water bodies."))
     lines.append(tr('Ask me about any item, for example: "Where do I throw a battery?"'))
-    return _chips(_tag({"answer": "\n".join(lines), "answer_guide": "iec:segregation",
-                        "source": _sources(["swm2016: Rule 4(1), Rule 4(2)", "sbmu2: section 2.1 (p. 16)"])}))
+    return _tag({"answer": "\n".join(lines), "answer_guide": "iec:segregation",
+                        "source": _sources(["swm2016: Rule 4(1), Rule 4(2)", "sbmu2: section 2.1 (p. 16)"])})
 
 
 # ---------- unknown items: ask what it is made of ----------

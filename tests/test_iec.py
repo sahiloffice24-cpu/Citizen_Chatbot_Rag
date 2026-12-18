@@ -99,7 +99,7 @@ def test_item_answer_has_bin_why_how_and_source():
     assert "Source" not in reply["answer"]  # not shown to citizens, kept for review:
     assert reply["source"].startswith("Source: Waste Segregation Guidance (department)")
     assert "sample_content" not in reply and "note" not in reply  # approved guidance
-    assert reply["suggestions"] == [iec.QUIZ_START]
+    assert "suggestions" not in reply  # games are offered only under "Play games" and after a game
 
 
 def test_e_waste_goes_in_the_red_bin():
@@ -238,7 +238,7 @@ def test_no_two_items_share_a_name():
 
 @pytest.mark.parametrize("lang", ["bn", "hi"])
 def test_iec_texts_are_translated(lang):
-    texts = ["{bin}, wrapped separately", "Source:", "Why:", "How:", "Tip:", "Examples:", iec.QUIZ_START,
+    texts = ["{bin}, wrapped separately", "Source:", "Why:", "How:", "Tip:", "Examples:",
              iec.SAMPLE_NOTE, iec.BANNED_TEXT, iec.NOT_SURE, "Okay.",
              "I don't know \"{thing}\" yet. What is it mainly made of?", "For \"{thing}\" made of {material}:"]
     texts += [m for m, _ in iec.MATERIALS]

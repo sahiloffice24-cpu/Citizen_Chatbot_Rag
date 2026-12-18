@@ -109,6 +109,21 @@ SECTIONS = [
      "intro": "Ask which bin any waste goes in. Tap a question or type your own:",
      "questions": ["How do I segregate my waste?", "Where do I throw leftover food?", "Where do I throw a used battery?",
                    "How do I do pot composting?", "Which single-use plastic items are banned?"]},
-    {"id": "quiz", "icon": "🎮", "label": "Play quiz", "hint": "Can you pick the right bin?",
-     "message": "Play waste quiz"},
+    # On trial: all six games together until the ones to keep are chosen (README, "To decide: which games to keep").
+    {"id": "games", "icon": "🎮", "label": "Play games", "hint": "Quiz, Bin Detective, Monster...",
+     "intro": "Which game do you want to play?",
+     "questions": ["Play waste quiz", "Play bin detective", "Play garbage monster", "Play truck rush", "Play imposter", "Play what happens next"]},
 ]
+
+GAMES = next(s["questions"] for s in SECTIONS if s["id"] == "games")
+
+
+def other_games(played: str) -> list[str]:
+    """The games to offer after one is over."""
+    return [g for g in GAMES if g != played]
+
+
+def is_button(message: str) -> bool:
+    """A question or game the app itself offers as a button, word for word."""
+    text = normalize(message)
+    return text in QUESTION_LOOKUP or any(text == normalize(q) for s in SECTIONS for q in s["questions"])

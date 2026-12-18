@@ -6,17 +6,18 @@
 """
 import json
 import re
+import unicodedata
 from pathlib import Path
 from typing import Any
 
 import httpx
 from dotenv import load_dotenv
 
-from . import ai_check, embed, faq, flows, i18n, iec, learn, llm, quiz, rag, scope, test_login
+from . import ai_check, arcade, detective, embed, faq, flows, i18n, iec, learn, llm, quiz, rag, scope, test_login
 from .i18n import tr, trf
 from .api_client import call_api, submit_api
 from .api_registry import APIS
-from .questions import QUESTION_LOOKUP, QUESTIONS, normalize
+from .questions import QUESTION_LOOKUP, QUESTIONS, is_button, normalize
 
 load_dotenv()
 
@@ -408,6 +409,9 @@ async def process_chat(
 
     section: the help the citizen opened ("app" or "waste", app/questions.py SECTIONS). Only a
     hint for unclear questions: a clear question gets the same answer in every section."""
+    # One spelling for letters keyboards type two ways: Bengali "য়"/"ড়" and Hindi "फ़"/"ज़" as a single
+    # character or as letter + dot. Our data is NFC, so without this "পাবলিক টয়লেট কোথায়" was not understood.
+    message = unicodedata.normalize("NFC", message)
     reply_lang = i18n.choose(lang, message)
     token = i18n.set_lang(reply_lang)
     try:
@@ -464,14 +468,23 @@ async def _process_chat(
         expired_flow = quiz.token_flow(state)
         if expired_flow == quiz.FLOW:
             return quiz.expired()
+        if expired_flow == detective.FLOW:
+            return detective.expired()
         if expired_flow not in (iec.FLOW, learn.FLOW):  # an expired question back is simply dropped
             return {"answer": tr("That registration expired or could not be continued, so nothing was submitted. "
                                  "Please start again."), "answer_guide": "flow:expired"}
+    if flow_state and flow_state.get("flow") in (quiz.FLOW, detective.FLOW) and is_button(message):
+        flow_state = None  # another game or question was tapped during a game: the game ends
     if flow_state and flow_state.get("flow") == quiz.FLOW:
         reply = quiz.continue_quiz(message, flow_state)
         if reply is not None:
             return reply
         flow_state = None  # a question instead of an answer: leave the quiz, answer it as usual
+    if flow_state and flow_state.get("flow") == detective.FLOW:
+        reply = detective.continue_game(message, flow_state)
+        if reply is not None:
+            return reply
+        flow_state = None  # as for the quiz
     if flow_state and flow_state.get("flow") == iec.FLOW:
         reply = iec.continue_material(message, flow_state)
         if reply is not None:
@@ -498,6 +511,12 @@ async def _process_chat(
         return await _start_flow("grievance", message)
     if quiz.is_start(message):
         return quiz.start()  # IEC waste quiz (app/quiz.py): only on quiz words
+    if arcade.game_asked(message):
+        return arcade.start(arcade.game_asked(message))  # small games played on the page (app/arcade.py)
+    if arcade.menu_asked(message):
+        return arcade.menu()  # "play games" typed: the games, as the welcome button shows them
+    if detective.is_start(message):
+        return detective.start()  # IEC mystery game (app/detective.py): only when "detective" is asked for
     faq_reply = faq.answer(message, anchored=True)  # "my compost smells": names a FAQ-only word (app/faq.py)
     if faq_reply:
         return faq_reply

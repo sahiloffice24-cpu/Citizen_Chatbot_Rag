@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from app import chat, flows, i18n, quiz
+from app.questions import other_games
 
 IEC_DIR = Path(__file__).resolve().parent.parent / "data/iec"
 ITEMS = json.loads((IEC_DIR / "waste_items.json").read_text(encoding="utf-8"))
@@ -86,7 +87,7 @@ def test_perfect_game_scores_ten():
     assert "Your score: 10 / 10" in reply["answer"] and "Perfect" in reply["answer"]
     assert reply["quiz_score"] == {"score": 10, "total": 10}
     assert "state" not in reply and "input" not in reply
-    assert reply["suggestions"] == [quiz.START_MESSAGE]
+    assert reply["suggestions"] == [quiz.START_MESSAGE, *other_games(quiz.START_MESSAGE)]
 
 
 def test_wrong_answer_explains_the_right_bin_and_scores_nothing():
@@ -256,7 +257,7 @@ def test_card_has_pictures_for_all_bins():
     card = say("play waste quiz")["quiz"]
     assert card["type"] == "pick_bin" and (card["number"], card["total"]) == (1, 10)
     assert [o["id"] for o in card["options"]] == list(quiz.catalogue()["bins"])
-    assert all(o["image"] == f"/static/quiz/bins/{o['id']}.svg" for o in card["options"])
+    assert all(o["image"] == f"/static/quiz/bins/{o['id']}.webp" for o in card["options"])
 
 
 def test_every_picture_is_served_and_belongs_to_an_item():
