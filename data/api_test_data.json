@@ -1,0 +1,10 @@
+{
+  "_about": "Entries the live APIs still hold from app testing, hidden from citizens (app/test_data.py). An entry is hidden when its name is listed under 'hide', has one of the 'words' as a whole word, or looks typed at random (a word of 3+ letters with no vowel, or a letter 3 times in a row); a blood donor also when the e-mail contains one of 'email_contains'. Ask the backend team to delete these entries; then this file can be emptied. HIDE_TEST_DATA=false in .env switches it off.",
+  "words": ["test", "tester", "testing", "tezt", "sample", "demo", "dummy", "abc", "xyz", "asdf", "qwerty", "lorem"],
+  "email_contains": ["example.com", "appynitty"],
+  "hide": {
+    "zone_list": ["New Zone", "You h", "T1", "Ravi", "Bishwajit", "Rohit Tembhurne", "riyaz"],
+    "toilets": ["Bishwajit"],
+    "blood_donors": []
+  }
+}

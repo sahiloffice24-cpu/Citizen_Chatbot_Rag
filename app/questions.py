@@ -110,9 +110,9 @@ SECTIONS = [
      "questions": ["How do I segregate my waste?", "Where do I throw leftover food?", "Where do I throw a used battery?",
                    "How do I do pot composting?", "Which single-use plastic items are banned?"]},
     # On trial: all six games together until the ones to keep are chosen (README, "To decide: which games to keep").
-    {"id": "games", "icon": "🎮", "label": "Play games", "hint": "Quiz, Bin Detective, Monster...",
+    {"id": "games", "icon": "🎮", "label": "Play games", "hint": "Quiz, Bin Detective, Imposter...",
      "intro": "Which game do you want to play?",
-     "questions": ["Play waste quiz", "Play bin detective", "Play garbage monster", "Play truck rush", "Play imposter", "Play what happens next"]},
+     "questions": ["Play waste quiz", "Play bin detective", "Play imposter", "Play what happens next"]},
 ]
 
 GAMES = next(s["questions"] for s in SECTIONS if s["id"] == "games")

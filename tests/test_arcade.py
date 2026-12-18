@@ -44,9 +44,11 @@ def test_one_imposter_in_every_round():
             assert len({c["id"] for c in r["cards"]}) == len(r["cards"])
 
 
-def test_tapping_one_bin_all_the_time_does_not_win():
-    cards = arcade.start("truck")["arcade"]["cards"]
-    assert len(cards) >= 40 and max(sum(c["bin"] == b for c in cards) for b in quiz.catalogue()["bins"]) < len(cards) / 2
+@pytest.mark.parametrize("message", ["Play garbage monster", "Play truck rush"])
+def test_removed_games_do_not_start(message):
+    """Removed on 2026-12-18 until the department approves them."""
+    assert "arcade" not in say(message)
+    assert message not in arcade.START.values()
 
 
 def test_every_choice_has_an_ending():
@@ -63,8 +65,21 @@ def test_all_texts_are_in_three_languages():
             for child in node.values() if isinstance(node, dict) else node:
                 yield from texts(child)
     found = list(texts(arcade.content()))
-    assert len(found) > 50
+    assert len(found) > 40
     for text in found:
         assert text["en"] and text["bn"] and text["hi"] and text["bn"] != text["en"] != text["hi"]
         for gap in ("{n}", "{total}", "{bin}"):
             assert (gap in text["en"]) == (gap in text["bn"]) == (gap in text["hi"]), text["en"]
+
+
+def test_games_use_the_names_of_the_department_list():
+    """Not only the item names: over many games the lines of the list come up too ("Mango peels")."""
+    by_id, ids = quiz.catalogue()["by_id"], set()
+    for seed in range(100):
+        arcade._rng = random.Random(seed)
+        for kind in arcade.START:
+            game = arcade.start(kind)["arcade"]
+            for c in game.get("scenes", []) + [c for r in game.get("rounds", []) for c in r["cards"]]:
+                assert c["bin"] == by_id[c["id"]]["bin"] and c["name"]
+                ids.add(c["id"])
+    assert sum("#" in i for i in ids) > 300 and len({i.partition("#")[0] for i in ids}) > 120

@@ -130,7 +130,7 @@ CASES = [
     ("what is famous here", "city_info"),
     ("tell me about kolkata", "city_info"),
     ("garbage", "garbage_vehicles"),
-    ("garbage collection timing", "garbage_vehicles"),
+    ("garbage collection timing", "garbage_vehicles_nearest"),  # "when": how far the nearest van is
     # Things the app cannot do yet -> direct reply, no API
     ("how to register on the app", "app_account"),
     ("pay my property tax", "payments"),
@@ -143,7 +143,7 @@ CASES = [
     ("the nala is choked", "report_problem"),
     ("toilet ka paani nahi aa raha", "report_problem"),
     ("mosquito problem in my area", "report_problem"),
-    ("garbage truck kab aayega", "garbage_vehicles"),
+    ("garbage truck kab aayega", "garbage_vehicles_nearest"),
     ("my complaint is it done yet", "complaint_resolved"),
     ("my pending shikayat", "complaint_pending"),
     ("lavatory around here?", "toilets_nearest"),
@@ -174,7 +174,7 @@ CASES = [
     # Wordings that used to go to the wrong guide
     ("where is the dumper", "garbage_vehicles"),
     ("is the garbage van coming today", "garbage_vehicles"),
-    ("garbage pickup time", "garbage_vehicles"),
+    ("garbage pickup time", "garbage_vehicles_nearest"),
     ("pay and use toilet", "toilets_list"),
     ("sanitation problems i can report", "cleanliness_issues"),
     ("garbage lying on road", "report_problem"),
@@ -673,7 +673,7 @@ def test_off_topic_questions_never_reach_the_llm(monkeypatch):
     ("plastic ka dabba kahan phenke", "iec:item:plastic_container"),
     ("How does waste affect the river?", "faq:iec_089"),
     ("खाद कैसे बनाएं", "faq:iec_026"),
-    ("kachra gaadi kab aayegi", "garbage_vehicles"),
+    ("kachra gaadi kab aayegi", "garbage_vehicles_nearest"),
 ])
 def test_waste_questions_reach_the_right_answer(message, guide):
     assert asyncio.run(chat.process_chat(message))["answer_guide"] == guide

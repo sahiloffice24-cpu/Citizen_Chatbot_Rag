@@ -19,7 +19,8 @@ content until the department approves it; every quiz reply says so (`sample_cont
 Every reply also has a `quiz` object for drawing a game card: pictures, progress, streak and the
 result of the last answer (README, "Waste-sorting quiz"). An app that ignores it still works with
 `answer` and `input` alone. Pictures are files in app/static/quiz/: bins/<bin>.webp and
-items/<item id>.svg (or .webp, .png, .jpg); an item without a file shows its emoji.
+items/<item id or list line>.webp (or .svg, .png, .jpg), found by app/pictures.py; an item
+without a file shows its emoji.
 
 The quiz uses the same signed `state` as the registrations (app/flows.py), so the
 server keeps no memory and the score cannot be edited by the app or the citizen. It is
@@ -33,7 +34,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-from . import flows
+from . import flows, pictures
 from .i18n import get_lang, tr, trf
 from .questions import other_games
 
@@ -46,8 +47,6 @@ PICK_AT = (3, 7)    # questions 4 and 8 are the other way round: "Which of these
 PICK_OPTIONS = 4
 MOST_PER_BIN = {"yellow": 1}  # few homes have medical waste: at most one such item in a game
 STREAK_FROM = 3     # "3 in a row!" from here
-PICTURES_DIR = Path(__file__).resolve().parent / "static" / "quiz"
-PICTURE_TYPES = (".webp", ".png", ".jpg", ".svg")  # the first one found wins: a photo replaces the drawing
 START_MESSAGE = "Play waste quiz"   # what "Play again" sends
 STOP = "Stop quiz"
 
@@ -99,7 +98,8 @@ def _load(items_mtime: float, categories_mtime: float) -> dict:
         lines = dict.fromkeys(re.sub(r"\s*\([^)]*\)", "", line).strip() for line in i.get("department", []))
         versions[i["id"]] = [i["id"]] + [f"{i['id']}#{n}" for n in range(len(lines))]
         for n, line in enumerate(lines):
-            by_id[f"{i['id']}#{n}"] = {**i, "id": f"{i['id']}#{n}", "name": {**i["name"], "en": line[0].upper() + line[1:]}}
+            by_id[f"{i['id']}#{n}"] = {**i, "id": f"{i['id']}#{n}", "name": {**i["name"], "en": line[0].upper() + line[1:]},
+                                       "line": line}
     return {"bins": bins, "items": items, "by_id": by_id, "versions": versions,
             "categories": categories.get("categories", {}),
             "sample": data.get("status") != "approved" or categories.get("status") != "approved"}
@@ -116,19 +116,14 @@ def _text(value: dict | str | None) -> str:
     return value or ""
 
 
-@lru_cache(maxsize=4)
-def _pictures(kind: str, mtime: float) -> dict[str, str]:
-    files = sorted((PICTURES_DIR / kind).glob("*"), key=lambda p: -PICTURE_TYPES.index(p.suffix.lower())
-                   if p.suffix.lower() in PICTURE_TYPES else 0)
-    return {p.stem: f"/static/quiz/{kind}/{p.name}" for p in files if p.suffix.lower() in PICTURE_TYPES}
-
-
 def picture(kind: str, key: str) -> str | None:
-    """The address of a picture ("bins" or "items"), or None when there is no file for it.
-    A new file is picked up without a restart."""
-    key = key.partition("#")[0]  # "fruit_peels#3" has the picture of "fruit_peels"
-    folder = PICTURES_DIR / kind
-    return _pictures(kind, folder.stat().st_mtime).get(key) if folder.is_dir() else None
+    """The address of a picture ("bins", "items", "games", "suspects"), or None when there is no file for it.
+    An item asked under a line of the list ("books#0", "Old magazines") has that line's picture if there is
+    one, else the item's. A new file is picked up without a restart."""
+    if kind == "items":
+        item = catalogue()["by_id"].get(key)
+        return pictures.item_picture(item, item.get("line")) if item else pictures.picture(kind, key.partition("#")[0])
+    return pictures.picture(kind, key)
 
 
 # ---------- starting ----------
@@ -227,7 +222,7 @@ def _choices(state: dict) -> list[dict] | None:
 
 def _item_card(item: dict) -> dict:
     return {"id": item["id"], "name": _text(item["name"]), "emoji": item.get("emoji", ""),
-            "image": picture("items", item["id"])}
+            "image": pictures.item_picture(item, item.get("line"))}
 
 
 def _bin_card(key: str) -> dict:

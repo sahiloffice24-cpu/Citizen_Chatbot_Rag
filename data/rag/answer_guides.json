@@ -208,15 +208,8 @@
         "Show the current garbage vehicle locations.",
         "Where is the garbage truck?",
         "Garbage van location",
-        "When will the garbage vehicle come?",
         "Garbage",
-        "Garbage collection time",
-        "What time does the garbage vehicle come?",
-        "Garbage van location now",
-        "Is the garbage van coming?",
-        "Garbage pickup time",
-        "kachra gaadi kab aayegi",
-        "ময়লার গাড়ি কখন আসবে"
+        "Garbage van location now"
       ],
       "intro": "{count} garbage vehicle(s) are out right now:",
       "item": [
@@ -250,7 +243,20 @@
         "Is the garbage van near my house?",
         "How far is the garbage van?",
         "Nearest garbage truck",
-        "Garbage van near me"
+        "Garbage van near me",
+        "When will the garbage vehicle come?",
+        "When will the garbage van come to my area?",
+        "Garbage collection time",
+        "What time does the garbage vehicle come?",
+        "Is the garbage van coming?",
+        "Garbage pickup time",
+        "How far is the garbage vehicle?",
+        "kachra gaadi kab aayegi",
+        "kachra gadi kitni door hai",
+        "ময়লার গাড়ি কখন আসবে",
+        "ময়লার গাড়ি কতদূরে",
+        "कचरा गाड़ी कब आएगी",
+        "कचरा गाड़ी कितनी दूर है"
       ],
       "intro": "Garbage vehicles, nearest first:",
       "item": [
@@ -274,7 +280,7 @@
       "no_location": "Your location is not available, so the vehicles are not sorted by distance. Allow location access to see the nearest one.",
       "no_coords": "The vehicle data has no live location right now, so distance cannot be calculated.",
       "empty": "No garbage vehicles are out right now.",
-      "notes_when": {
+      "notes_when": {"timing": "I can't tell exactly when a garbage vehicle will reach you. This is how far the nearest one is right now.", 
         "personal": "Garbage vehicles are not assigned to individual houses, so the vehicle nearest to you is shown."
       },
       "limit": 1,
@@ -520,7 +526,7 @@
         "What are my user charges?",
         "SWM user charges",
         "Pay garbage fee",
-        "How much tax do I owe?"
+        "How much tax do I owe?", "Pay my trade licence fee"
       ]
     },
     {
@@ -670,7 +676,7 @@
     },
     {
       "id": "toilet_feedback",
-      "needs": ["toilet", "feedback"],
+      "needs": ["feedback"],
       "api": null,
       "reply": "You can give feedback on a public toilet right here: say \"I want to give feedback on a toilet\". To report a dirty toilet as a complaint, ask \"Which issues can I report?\".",
       "examples": [
@@ -678,7 +684,7 @@
         "Toilet feedback",
         "Rate the toilet",
         "Review a public toilet",
-        "How was the toilet",
+        "How was the toilet? I want to rate it",
         "I want to give feedback on a toilet",
         "Rate a public toilet"
       ],

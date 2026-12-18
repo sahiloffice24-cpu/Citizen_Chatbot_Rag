@@ -31,7 +31,7 @@ from pathlib import Path
 from string import Formatter
 from typing import Any, Callable
 
-from . import scope
+from . import scope, test_data
 from .i18n import localize_record, tr, trf
 
 RAG_DIR = Path(__file__).resolve().parent.parent / "data" / "rag"
@@ -46,15 +46,40 @@ BROAD = {"garbage", "waste"}
 # Asking how to reach the city: "how do I reach Kolkata from Nepal" is about the app.
 TRAVEL = {"reach", "train", "air", "road"}
 # "Who can donate blood?" asks who is eligible, not to register.
-ELIGIBILITY = re.compile(r"\b(who|eligible|eligibility|age|old|often|limit|minimum|maximum|criteria|kaun|kon)\b"
-                         r"|কে |কারা|যোগ্য|বয়স|কত দিন|कौन|योग्य|उम्र|कितने दिन", re.IGNORECASE)
+ELIGIBILITY = re.compile(r"\b(who|eligible|eligibility|age|old|often|limit|minimum|maximum|criteria|kaun|kon|"
+                         # "can a diabetic person donate blood", "after a tattoo": whether someone may donate
+                         r"diabetic|diabetes|sugar|bp|pressure|tattoo|tattooed|piercing|pregnant|pregnancy|weight|"
+                         r"underweight|fever|cold|covid|sick|ill|illness|disease|medicine|medicines|tablets|smoker|smoking|"
+                         r"alcohol|drinking|period|periods|menstruation|surgery|operation|anaemia|anemia|anemic|hemoglobin|"
+                         r"haemoglobin|thyroid|hepatitis|hiv|cancer|vaccine|vaccinated|vaccination|allowed|safe)\b"
+                         r"|কে |কারা|যোগ্য|বয়স|কত দিন|ডায়াবেটিস|সুগার|প্রেশার|ট্যাটু|গর্ভবতী|ওজন|জ্বর|অসুস্থ|ওষুধ"
+                         r"|कौन|योग्य|उम्र|कितने दिन|डायबिटीज|शुगर|बीपी|टैटू|गर्भवती|वजन|बुखार|बीमार|दवा", re.IGNORECASE)
+# The clear signs of an eligibility question, without "who" ("list of people who donate blood" asks for donors).
+ELIGIBILITY_SURE = re.compile(r"\b(eligible|eligibility|age|limit|minimum|maximum|criteria|"
+                              r"diabetic|diabetes|sugar|bp|pressure|tattoo|tattooed|piercing|pregnant|pregnancy|weight|"
+                              r"underweight|fever|covid|sick|illness|disease|medicine|medicines|tablets|smoker|smoking|"
+                              r"alcohol|periods|menstruation|surgery|operation|anaemia|anemia|anemic|hemoglobin|"
+                              r"haemoglobin|thyroid|hepatitis|hiv|cancer|vaccine|vaccinated|vaccination)\b"
+                              r"|যোগ্য|বয়স|ডায়াবেটিস|সুগার|প্রেশার|ট্যাটু|গর্ভবতী|ওজন|জ্বর|অসুস্থ|ওষুধ"
+                              r"|योग्य|उम्र|डायबिटीज|शुगर|बीपी|टैटू|गर्भवती|वजन|बुखार|बीमार|दवा", re.IGNORECASE)
 NEAR_ME = re.compile(r"\b(near|nearest|nearby|closest|close|around|paas)\b", re.IGNORECASE)
+# "When will the van come?", "kab aayegi", "কখন আসবে": the API has no timetable, only where each van is now,
+# so these get how far the nearest van is (garbage_vehicles_nearest).
+# Asking about a collection that is over ("when was it collected last time", "kab uthaya tha"): the
+# collection history answers that, not where a van is now.
+PAST = re.compile(r"\b(last\s+time|last|previous|previously|ago|yesterday|was|were|tha|thi|gaya|gayi|gaye|liya|uthaya|"
+                  r"uthayi|aaya\s+tha|aayi\s+thi|chilo|chhilo|niyechilo|niye\s+gechilo|esechilo|asechilo)\b"
+                  r"|গত|শেষ বার|শেষবার|গতকাল|নিয়েছিল|এসেছিল|ছিল|पिछली|पिछले|था|थी|गया|गई|लिया|उठाया", re.IGNORECASE)
+TIMING = re.compile(r"\b(when|what\s+time|which\s+time|timing|timings|time|how\s+far|how\s+long|how\s+soon|kab|kabhi|"
+                    r"kitne\s+baje|kitni\s+(?:der|door|dur)|kokhon|kokhn|koto\s+(?:door|dur|khon|khhon)|kotodur)\b"
+                    r"|কখন|কটায়|কটার|কতক্ষণ|কতদূর|কত দূর|কত দূরে|कब|कितने बजे|कितनी देर|कितनी दूर|कितना दूर",
+                    re.IGNORECASE)
 # The citizen asks about something of their own ("my van", "mera gadi").
 # Words: English letters, Bengali and Devanagari (Hindi) script, including vowel signs.
 WORD_RE = re.compile(r"[a-z\u0900-\u097F\u0980-\u09FF]+")
 _NOT_IN_WORD_BEFORE = r"(?<![0-9a-z_\u0900-\u097F\u0980-\u09FF])"
 _NOT_IN_WORD_AFTER = r"(?![0-9a-z_\u0900-\u097F\u0980-\u09FF])"
-PERSONAL_WORDS = {"my", "mine", "mera", "meri", "mere", "amar", "our",
+PERSONAL_WORDS = {"my", "mine", "mera", "meri", "mere", "amar", "our", "filed", "lodged", "raised", "submitted",
                   "আমার", "আমাদের", "মোর", "मेरा", "मेरी", "मेरे", "हमारा", "हमारी", "हमारे"}
 PERSONAL = re.compile(r"(?:^|(?<=\s))(" + "|".join(sorted(PERSONAL_WORDS, key=len, reverse=True)) + r")(?=\s|$)",
                       re.IGNORECASE)
@@ -84,6 +109,13 @@ STOPWORDS = {
     "ke", "mera", "meri", "mere", "batao", "dikhao", "hi", "hello", "sir", "madam",
     "anyone", "someone", "somebody", "anybody", "here", "up", "s", "t", "wheres", "whereis", "today", "kothay", "kothae", "kidhar",
     "chahiye", "chahie", "chaiye", "chahiya", "lagbe", "dorkar", "chai",
+    # Everyday Hindi and Bengali words typed in English letters. Unknown, they were "corrected" into a topic:
+    # "kahan" (where) became vehicle ("vahan"), "ekhon" (now) became blood.
+    "kahan", "kahaan", "kaha", "kaahan", "kahin", "abhi", "abi", "abhee", "aaj", "aj", "ekhon", "ekhun", "ekhuni",
+    "akhon", "ekhane", "okhane", "aajke", "ajke", "koi", "kuch", "kaise", "kaisa", "kaisi", "kyun", "kyu", "kyon",
+    "wala", "wali", "wale", "walla", "mein", "pe", "par", "se", "ko", "ho", "hain", "tha", "thi", "ami", "apni",
+    "apnar", "tumi", "ache", "achhe", "ase", "hobe", "bolo", "bolun", "dao", "ekta", "ta", "ti", "theke", "jonno",
+    "diye", "niye", "aar", "ebong", "bhai", "bhaiya", "ji",
 }
 
 # The same filler words in Bengali and Hindi script.
@@ -478,7 +510,10 @@ def _condition_met(condition: str | None, message: str) -> bool:
         return bool(NEAR_ME.search(" ".join(words(message)))) or "near" in _tokens(message, knowledge())
     if condition == "near_or_mine":
         # "my garbage van": vehicles are not assigned to houses, so the nearest one is the answer.
-        return _condition_met("near_me", message) or _condition_met("personal", message)
+        # "when will the van come": no timetable, so how far the nearest one is.
+        return _condition_met("near_me", message) or _condition_met("personal", message) or _condition_met("timing", message)
+    if condition == "timing":
+        return bool(TIMING.search(message)) and not PAST.search(message)
     if condition == "eligibility":
         return bool(ELIGIBILITY.search(message.lower() + " "))
     if condition == "personal":
@@ -544,6 +579,9 @@ OTHER_MEANING = re.compile(
     r"\b(buy|sell|rent|hire|purchase)(ing)?\s+(a|an|my|the)?\s*(new|old|used)?\s*(truck|van|car|vehicle|bike|lorry|tractor)\b|"
     r"\b(eat|eating|drink|drinking)\s+(the\s+|my\s+)?(waste|garbage|trash|rubbish|compost|plastic)\b|"
     r"\b(bites?|sting)\s+(treatment|cream|medicine|remedy|cure)\b|\b(old|bad|good|childhood)\s+memories\b|"
+    r"\b(love|marriage|relationship|family|husband|wife|money|financial|job|career|exam|study|studies|health|skin|hair|"
+    r"stomach|back|knee|tooth|teeth|sleep|mental|personal|business|visa|loan)\s+(problems?|issues?|solutions?)\b|"
+    r"\b(share|stock|stocks|equity)\s+market\b|\b(sensex|nifty|mutual\s+funds?|crypto|bitcoin|forex|intraday)\b|"
     r"\b(buy|order|shop)\b(?!.*\b(bins?|dustbins?|compost\w*)\b).*\bonline\b|"
     r"\b(boss|husband|wife|friend|boyfriend|girlfriend|teacher|neighbou?r|brother|sister|life|job|phone|team)\s+is\s+(a\s+|such\s+|total\s+)*(garbage|trash|rubbish)\W*$|"
     r"^\W*how\s+(to|do\s+i|can\s+i|do\s+plants)\s+(wash\s+(my\s+)?clothes|charge\s+(a\s+|my\s+|the\s+)?\w*\s?(battery|phone|mobile|laptop)|make\s+(their\s+)?food)\W*$|"
@@ -949,6 +987,7 @@ def _records(api_name: str, payload: Any) -> list[dict]:
         if isinstance(data, dict):
             data = [data]
     records = [dict(r) for r in data if isinstance(r, dict)] if isinstance(data, list) else []
+    records = test_data.without_test(api_name, records)  # "Test Zone", "Sample Donor": app-testing entries
 
     if api_name == "grievance_types":
         for r in records:

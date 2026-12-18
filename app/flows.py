@@ -36,7 +36,7 @@ import time
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from . import rag
+from . import rag, test_data
 from .i18n import localize_record, tr, trf
 
 STATE_TTL_SECONDS = 15 * 60
@@ -570,7 +570,7 @@ def toilet_choices(toilets_payload: Any) -> list[list]:
     records = toilets_payload.get("toiletLocDetails") if isinstance(toilets_payload, dict) else None
     out, seen = [], set()
     for t in records or []:
-        if not isinstance(t, dict) or t.get("toiletId") in (None, ""):
+        if not isinstance(t, dict) or t.get("toiletId") in (None, "") or test_data.is_test("toilets", t):
             continue
         name = str(t.get("toiletName") or "").strip() or trf("Toilet {id}", id=t["toiletId"])
         label = name if name not in seen else f"{name} – {str(t.get('toiletAddress') or '').strip()}"[:80]

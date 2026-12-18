@@ -264,11 +264,12 @@ def test_every_picture_is_served_and_belongs_to_an_item():
     from fastapi.testclient import TestClient
     from app.main import app
     ids = {i["id"] for i in ITEMS["items"]}
-    files = list((quiz.PICTURES_DIR / "items").glob("*.svg"))
+    from app import pictures
+    files = list((pictures.PICTURES_DIR / "items").glob("*.svg"))
     assert files and {f.stem for f in files} <= ids
     client = TestClient(app)
     for f in files:
-        response = client.get(quiz.picture("items", f.stem))
+        response = client.get(f"/static/quiz/items/{f.name}")
         assert response.status_code == 200 and response.headers["content-type"].startswith("image/svg+xml")
 
 
@@ -281,12 +282,13 @@ def test_a_photo_replaces_the_drawing(tmp_path, monkeypatch):
     (tmp_path / "items").mkdir()
     for name in ("battery.svg", "battery.png"):
         (tmp_path / "items" / name).write_bytes(b"x")
-    monkeypatch.setattr(quiz, "PICTURES_DIR", tmp_path)
-    quiz._pictures.cache_clear()
+    from app import pictures
+    monkeypatch.setattr(pictures, "PICTURES_DIR", tmp_path)
+    pictures._files.cache_clear()
     try:
         assert quiz.picture("items", "battery") == "/static/quiz/items/battery.png"
     finally:
-        quiz._pictures.cache_clear()
+        pictures._files.cache_clear()
 
 
 def test_which_of_these_has_exactly_one_right_item():

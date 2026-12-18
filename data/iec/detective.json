@@ -1,6 +1,138 @@
 {
- "_about": "Bin Detective (app/detective.py): someone dumped a garbage bag in the lane at night. Every clue fits two or three suspects; only the culprit fits all clues of a game. Items and their bins come from waste_items.json and waste_categories.json, never from here. The characters and jokes are our own text.",
+ "_about": "Bin Detective (app/detective.py): a garbage bag is found at a place; 3 people were nearby. Each game picks a place, 3 suspects and 4 of the culprit's things at random. Every thing belongs to one suspect only, so the clues point to one person. Items and their bins come from waste_items.json and waste_categories.json, never from here. The characters and jokes are our own text.",
  "status": "draft",
+ "places": [
+  {
+   "id": "lane",
+   "title": {
+    "en": "🌙 The Midnight Lane Mystery",
+    "bn": "🌙 মাঝরাতের গলির রহস্য",
+    "hi": "🌙 आधी रात की गली का रहस्य"
+   },
+   "text": {
+    "en": "Last night someone dumped a garbage bag in our lane!",
+    "bn": "কাল রাতে কেউ আমাদের গলিতে একটা ময়লার ব্যাগ ফেলে গেছে!",
+    "hi": "कल रात किसी ने हमारी गली में कचरे का थैला फेंक दिया!"
+   }
+  },
+  {
+   "id": "park",
+   "title": {
+    "en": "🌳 The Park Mystery",
+    "bn": "🌳 পার্কের রহস্য",
+    "hi": "🌳 पार्क का रहस्य"
+   },
+   "text": {
+    "en": "Someone left a garbage bag under a tree in the park!",
+    "bn": "কেউ পার্কে গাছের নিচে একটা ময়লার ব্যাগ ফেলে গেছে!",
+    "hi": "किसी ने पार्क में पेड़ के नीचे कचरे का थैला छोड़ दिया!"
+   }
+  },
+  {
+   "id": "market",
+   "title": {
+    "en": "🛒 The Market Mystery",
+    "bn": "🛒 বাজারের রহস্য",
+    "hi": "🛒 बाज़ार का रहस्य"
+   },
+   "text": {
+    "en": "Someone dumped a garbage bag in the middle of the market!",
+    "bn": "কেউ বাজারের মাঝখানে একটা ময়লার ব্যাগ ফেলে গেছে!",
+    "hi": "किसी ने बाज़ार के बीचोंबीच कचरे का थैला फेंक दिया!"
+   }
+  },
+  {
+   "id": "school",
+   "title": {
+    "en": "🏫 The School Gate Mystery",
+    "bn": "🏫 স্কুল গেটের রহস্য",
+    "hi": "🏫 स्कूल गेट का रहस्य"
+   },
+   "text": {
+    "en": "A garbage bag was found at the school gate this morning!",
+    "bn": "আজ সকালে স্কুলের গেটে একটা ময়লার ব্যাগ পাওয়া গেছে!",
+    "hi": "आज सुबह स्कूल के गेट पर कचरे का थैला मिला!"
+   }
+  },
+  {
+   "id": "ghat",
+   "title": {
+    "en": "🌊 The River Ghat Mystery",
+    "bn": "🌊 নদীর ঘাটের রহস্য",
+    "hi": "🌊 नदी घाट का रहस्य"
+   },
+   "text": {
+    "en": "Someone left a garbage bag on the steps of the river ghat!",
+    "bn": "কেউ নদীর ঘাটের সিঁড়িতে একটা ময়লার ব্যাগ ফেলে গেছে!",
+    "hi": "किसी ने नदी घाट की सीढ़ियों पर कचरे का थैला छोड़ दिया!"
+   }
+  },
+  {
+   "id": "station",
+   "title": {
+    "en": "🚉 The Station Mystery",
+    "bn": "🚉 স্টেশনের রহস্য",
+    "hi": "🚉 स्टेशन का रहस्य"
+   },
+   "text": {
+    "en": "A garbage bag was dumped on platform 2 of the railway station!",
+    "bn": "রেল স্টেশনের ২ নম্বর প্ল্যাটফর্মে কেউ একটা ময়লার ব্যাগ ফেলে গেছে!",
+    "hi": "रेलवे स्टेशन के प्लेटफ़ॉर्म 2 पर किसी ने कचरे का थैला फेंक दिया!"
+   }
+  },
+  {
+   "id": "bus",
+   "title": {
+    "en": "🚌 The Bus Stand Mystery",
+    "bn": "🚌 বাস স্ট্যান্ডের রহস্য",
+    "hi": "🚌 बस अड्डे का रहस्य"
+   },
+   "text": {
+    "en": "Someone left a garbage bag at the bus stand!",
+    "bn": "কেউ বাস স্ট্যান্ডে একটা ময়লার ব্যাগ ফেলে গেছে!",
+    "hi": "किसी ने बस अड्डे पर कचरे का थैला छोड़ दिया!"
+   }
+  },
+  {
+   "id": "stairs",
+   "title": {
+    "en": "🏢 The Staircase Mystery",
+    "bn": "🏢 সিঁড়ির রহস্য",
+    "hi": "🏢 सीढ़ियों का रहस्य"
+   },
+   "text": {
+    "en": "A garbage bag appeared on the stairs of our apartment building!",
+    "bn": "আমাদের আবাসনের সিঁড়িতে হঠাৎ একটা ময়লার ব্যাগ!",
+    "hi": "हमारी बिल्डिंग की सीढ़ियों पर अचानक कचरे का थैला!"
+   }
+  },
+  {
+   "id": "pandal",
+   "title": {
+    "en": "🪔 The Pandal Mystery",
+    "bn": "🪔 প্যান্ডেলের রহস্য",
+    "hi": "🪔 पंडाल का रहस्य"
+   },
+   "text": {
+    "en": "Someone dumped a garbage bag behind the Puja pandal!",
+    "bn": "কেউ পুজো প্যান্ডেলের পিছনে একটা ময়লার ব্যাগ ফেলে গেছে!",
+    "hi": "किसी ने पूजा पंडाल के पीछे कचरे का थैला फेंक दिया!"
+   }
+  },
+  {
+   "id": "ground",
+   "title": {
+    "en": "🏏 The Playground Mystery",
+    "bn": "🏏 খেলার মাঠের রহস্য",
+    "hi": "🏏 खेल के मैदान का रहस्य"
+   },
+   "text": {
+    "en": "A garbage bag was left in the middle of the cricket pitch!",
+    "bn": "ক্রিকেট পিচের মাঝখানে কেউ একটা ময়লার ব্যাগ ফেলে গেছে!",
+    "hi": "क्रिकेट पिच के बीच में किसी ने कचरे का थैला छोड़ दिया!"
+   }
+  }
+ ],
  "suspects": [
   {
    "id": "mama",
@@ -8,22 +140,31 @@
    "name": {
     "en": "Mishti Mama",
     "bn": "মিষ্টি মামা",
-    "hi": "मिष्टी मामा"
+    "hi": "मिठाई मामा"
    },
-   "habit": {
-    "en": "Runs the sweet shop, with old songs on the radio all day. Eats only sweets.",
-    "bn": "মিষ্টির দোকান চালান, সারাদিন রেডিওতে পুরোনো গান। শুধু মিষ্টিই খান।",
-    "hi": "मिठाई की दुकान चलाते हैं, दिन भर रेडियो पर पुराने गाने। सिर्फ मिठाई खाते हैं।"
+   "job": {
+    "en": "Runs the sweet shop",
+    "bn": "মিষ্টির দোকান চালান",
+    "hi": "मिठाई की दुकान चलाते हैं"
    },
+   "items": [
+    "sweets",
+    "leaf_plate",
+    "bakery",
+    "dairy",
+    "pizza_box",
+    "plastic_container",
+    "paper_bag"
+   ],
    "alibi": {
     "en": "Me? I was stirring rasgullas all night. My arm still hurts!",
-    "bn": "আমি? আমি তো সারারাত রসগোল্লা নাড়ছিলাম। হাতটা এখনও ব্যথা!",
-    "hi": "मैं? मैं तो रात भर रसगुल्ले चला रहा था। हाथ अब भी दुख रहा है!"
+    "bn": "আমি? সারা রাত রসগোল্লা নাড়ছিলাম। হাত এখনও ব্যথা!",
+    "hi": "मैं? पूरी रात रसगुल्ले चला रहा था। हाथ अब तक दुख रहा है!"
    },
    "confession": {
-    "en": "Okay, okay, it was me! Business was so sweet that I forgot my waste. From today, four bins in my shop!",
-    "bn": "আচ্ছা আচ্ছা, আমিই করেছি! ব্যবসা এত মিষ্টি চলছিল যে বর্জ্যের কথা ভুলেই গেছি। আজ থেকে আমার দোকানে চারটে বিন!",
-    "hi": "अच्छा अच्छा, मैंने ही किया! धंधा इतना मीठा चल रहा था कि कचरा भूल ही गया। आज से मेरी दुकान में चार डिब्बे!"
+    "en": "Okay, okay, it was me! From today, four bins in my sweet shop!",
+    "bn": "আচ্ছা, আচ্ছা, আমিই! আজ থেকে আমার দোকানে চারটে বিন!",
+    "hi": "अच्छा, अच्छा, मैं ही था! आज से मेरी दुकान में चार बिन!"
    }
   },
   {
@@ -34,20 +175,26 @@
     "bn": "রং দাদা",
     "hi": "रंग दादा"
    },
-   "habit": {
-    "en": "Paints houses, stages and banners. Drinks tea all day and loves silence.",
-    "bn": "বাড়ি, মঞ্চ আর ব্যানার রং করেন। সারাদিন চা খান, চুপচাপ থাকতে ভালোবাসেন।",
-    "hi": "घर, मंच और बैनर रंगते हैं। दिन भर चाय पीते हैं और शांति पसंद है।"
+   "job": {
+    "en": "Paints houses and walls",
+    "bn": "বাড়ি আর দেয়াল রং করেন",
+    "hi": "घर और दीवारें रंगते हैं"
    },
+   "items": [
+    "paint_can",
+    "glue_solvent",
+    "sponge",
+    "old_clothes"
+   ],
    "alibi": {
-    "en": "Not me! I was painting my wall all night... and got stuck to it.",
-    "bn": "আমি না! আমি সারারাত দেয়াল রং করছিলাম... আর তাতেই আটকে গেছিলাম।",
-    "hi": "मैं नहीं! मैं रात भर दीवार रंग रहा था... और उसी से चिपक गया।"
+    "en": "Not me! I was painting a wall all night... and got stuck to it.",
+    "bn": "আমি না! সারা রাত দেয়াল রং করছিলাম... আর দেয়ালেই আটকে গিয়েছিলাম।",
+    "hi": "मैं नहीं! पूरी रात दीवार रंग रहा था... और उसी से चिपक गया।"
    },
    "confession": {
-    "en": "You got me! I coloured the whole lane, but with garbage. My new favourite colours: green, blue, red and yellow... bins!",
-    "bn": "ধরে ফেলেছেন! গোটা গলিটাই রাঙিয়ে দিয়েছি, তবে আবর্জনা দিয়ে। এখন থেকে আমার প্রিয় রং: সবুজ, নীল, লাল আর হলুদ... বিন!",
-    "hi": "पकड़ा गया! पूरी गली रंग दी, पर कचरे से। अब मेरे पसंदीदा रंग: हरा, नीला, लाल और पीला... डिब्बा!"
+    "en": "You got me! My new favourite colours: green, blue, red and yellow... bins!",
+    "bn": "ধরে ফেলেছেন! আমার নতুন প্রিয় রং: সবুজ, নীল, লাল আর হলুদ... বিন!",
+    "hi": "पकड़ लिया! मेरे नए पसंदीदा रंग: हरा, नीला, लाल और पीला... बिन!"
    }
   },
   {
@@ -58,20 +205,30 @@
     "bn": "গ্যাজেট গুরু",
     "hi": "गैजेट गुरु"
    },
-   "habit": {
-    "en": "Repairs phones till late at night with coffee, tea and chips. Always carries a backpack.",
-    "bn": "কফি, চা আর চিপস নিয়ে গভীর রাত পর্যন্ত ফোন সারান। সবসময় পিঠে ব্যাগ।",
-    "hi": "कॉफी, चाय और चिप्स के साथ देर रात तक फोन ठीक करते हैं। हमेशा पीठ पर बैग।"
+   "job": {
+    "en": "Repairs mobile phones",
+    "bn": "মোবাইল ফোন সারান",
+    "hi": "मोबाइल फ़ोन ठीक करते हैं"
    },
+   "items": [
+    "battery",
+    "charger",
+    "cables",
+    "earphones",
+    "circuit_board",
+    "mobile_phone",
+    "bubble_wrap",
+    "coffee_grounds"
+   ],
    "alibi": {
     "en": "Impossible! I was on a video call with 14 phones.",
-    "bn": "অসম্ভব! আমি তখন ১৪টা ফোনের সঙ্গে ভিডিও কলে ছিলাম।",
-    "hi": "नामुमकिन! मैं उस समय 14 फोन के साथ वीडियो कॉल पर था।"
+    "bn": "অসম্ভব! আমি ১৪টা ফোনে ভিডিও কলে ছিলাম।",
+    "hi": "नामुमकिन! मैं 14 फ़ोन पर वीडियो कॉल पर था।"
    },
    "confession": {
-    "en": "Error 404: excuse not found! I will update myself to the new version: 'I sort my waste 2.0'.",
-    "bn": "এরর 404: অজুহাত পাওয়া যায়নি! আমি নিজেকে আপডেট করছি: 'বর্জ্য আলাদা করি 2.0'।",
-    "hi": "एरर 404: बहाना नहीं मिला! मैं खुद को अपडेट कर रहा हूं: 'कचरा अलग करता हूं 2.0'।"
+    "en": "Error 404: excuse not found! I will sort my waste from now on.",
+    "bn": "এরর ৪০৪: অজুহাত পাওয়া যায়নি! এখন থেকে বর্জ্য আলাদা করব।",
+    "hi": "एरर 404: बहाना नहीं मिला! अब से कचरा अलग करूँगा।"
    }
   },
   {
@@ -82,329 +239,344 @@
     "bn": "পার্টি দিদি",
     "hi": "पार्टी दीदी"
    },
-   "habit": {
-    "en": "A party every week: music, lights and snacks. Drinks only cola.",
-    "bn": "প্রতি সপ্তাহে পার্টি: গান, আলো আর খাবার। শুধু কোলা খান।",
-    "hi": "हर हफ्ते पार्टी: गाने, लाइट और नाश्ता। सिर्फ कोला पीती हैं।"
+   "job": {
+    "en": "Throws a party every week",
+    "bn": "প্রতি সপ্তাহে পার্টি দেন",
+    "hi": "हर हफ़्ते पार्टी करती हैं"
    },
+   "items": [
+    "thermocol_decoration",
+    "plastic_plate_cup",
+    "decoration",
+    "rubber_items",
+    "plastic_cutlery",
+    "chips_packet",
+    "leftover_food",
+    "led_bulb"
+   ],
    "alibi": {
-    "en": "I was dancing. 200 people saw it. And 200 people still regret it.",
-    "bn": "আমি তখন নাচছিলাম। ২০০ জন দেখেছে। ২০০ জনই এখনও আফসোস করছে।",
-    "hi": "मैं तब नाच रही थी। 200 लोगों ने देखा। और 200 लोग अब तक पछता रहे हैं।"
+    "en": "I was dancing all night. 200 people saw it!",
+    "bn": "আমি সারা রাত নাচছিলাম। ২০০ জন দেখেছে!",
+    "hi": "मैं पूरी रात नाच रही थी। 200 लोगों ने देखा!"
    },
    "confession": {
-    "en": "The party is over... for my garbage bag! Next time there will be four bins on the dance floor.",
-    "bn": "পার্টি শেষ... আমার আবর্জনার ব্যাগের! পরের বার নাচের জায়গাতেই চারটে বিন থাকবে।",
-    "hi": "पार्टी खत्म... मेरे कचरे के थैले की! अगली बार डांस फ्लोर पर चार डिब्बे होंगे।"
+    "en": "The party is over! Next time there will be four bins on the dance floor.",
+    "bn": "পার্টি শেষ! পরের বার নাচের জায়গায় চারটে বিন থাকবে।",
+    "hi": "पार्टी ख़त्म! अगली बार डांस फ़्लोर पर चार बिन होंगे।"
    }
-  }
- ],
- "clues": [
+  },
   {
-   "item": "newspaper",
-   "fits": [
-    "mama",
-    "dada"
+   "id": "fotik",
+   "emoji": "🐟",
+   "name": {
+    "en": "Fotik the fish seller",
+    "bn": "মাছওয়ালা ফটিক",
+    "hi": "मछलीवाला फटिक"
+   },
+   "job": {
+    "en": "Sells fish at the market",
+    "bn": "বাজারে মাছ বেচেন",
+    "hi": "बाज़ार में मछली बेचते हैं"
+   },
+   "items": [
+    "fish_bones",
+    "seafood",
+    "thermocol",
+    "plastic_bag"
    ],
-   "text": {
-    "en": "Good for wrapping sweets, or for covering the floor while painting.",
-    "bn": "মিষ্টি মোড়াতে কাজে লাগে, আবার রং করার সময় মেঝে ঢাকতেও।",
-    "hi": "मिठाई लपेटने के काम आता है, या रंग करते समय फर्श ढकने के।"
+   "alibi": {
+    "en": "I was at the fish market from 4 in the morning. Smell my hands!",
+    "bn": "ভোর ৪টে থেকে মাছের বাজারে ছিলাম। হাত শুঁকে দেখুন!",
+    "hi": "मैं सुबह 4 बजे से मछली बाज़ार में था। हाथ सूँघ लीजिए!"
+   },
+   "confession": {
+    "en": "Something smelled fishy, and it was me! Fish bones go in the green bin, I know now.",
+    "bn": "কিছু একটা গন্ধ লাগছিল, সেটা আমিই! মাছের কাঁটা সবুজ বিনে যায়, এখন জানি।",
+    "hi": "कुछ तो गड़बड़ थी, और वो मैं था! मछली के काँटे हरे बिन में जाते हैं, अब पता है।"
    }
   },
   {
-   "item": "plastic_bucket",
-   "fits": [
-    "mama",
-    "dada"
+   "id": "mashi",
+   "emoji": "🥕",
+   "name": {
+    "en": "Sabji Mashi",
+    "bn": "সবজি মাসি",
+    "hi": "सब्ज़ी मौसी"
+   },
+   "job": {
+    "en": "Sells vegetables",
+    "bn": "সবজি বেচেন",
+    "hi": "सब्ज़ी बेचती हैं"
+   },
+   "items": [
+    "vegetable_peels",
+    "spoiled_vegetables",
+    "onion_garlic_peel",
+    "corn_cob",
+    "vegetable_waste",
+    "jute_sack",
+    "non_woven_bag"
    ],
-   "text": {
-    "en": "Somebody mixed sugar syrup in it. Or was it paint?",
-    "bn": "কেউ এতে চিনির রস গুলেছে। নাকি রং?",
-    "hi": "किसी ने इसमें चाशनी घोली है। या रंग?"
+   "alibi": {
+    "en": "I was counting potatoes all night. One thousand and one!",
+    "bn": "সারা রাত আলু গুনছিলাম। এক হাজার এক!",
+    "hi": "पूरी रात आलू गिन रही थी। एक हज़ार एक!"
+   },
+   "confession": {
+    "en": "Yes, it was me! Old vegetables make good compost, not a mess in the street.",
+    "bn": "হ্যাঁ, আমিই! পুরোনো সবজি দিয়ে ভালো সার হয়, রাস্তায় নোংরা নয়।",
+    "hi": "हाँ, मैं ही थी! पुरानी सब्ज़ियों से अच्छी खाद बनती है, सड़क पर गंदगी नहीं।"
    }
   },
   {
-   "item": "sponge",
-   "fits": [
-    "mama",
-    "dada"
+   "id": "kaku",
+   "emoji": "☕",
+   "name": {
+    "en": "Cha-wala Kaku",
+    "bn": "চা-ওয়ালা কাকু",
+    "hi": "चायवाले काका"
+   },
+   "job": {
+    "en": "Runs a tea stall",
+    "bn": "চায়ের দোকান চালান",
+    "hi": "चाय की दुकान चलाते हैं"
+   },
+   "items": [
+    "tea_leaves",
+    "paper_cup",
+    "stirrer",
+    "milk_packet"
    ],
-   "text": {
-    "en": "For scrubbing a sweet pan, or for dabbing paint on a wall.",
-    "bn": "মিষ্টির কড়াই মাজতে লাগে, অথবা দেয়ালে রং লাগাতে।",
-    "hi": "मिठाई की कड़ाही मांजने के लिए, या दीवार पर रंग लगाने के लिए।"
+   "alibi": {
+    "en": "Me? I made 500 cups of tea last night. No time for anything else!",
+    "bn": "আমি? কাল রাতে ৫০০ কাপ চা বানিয়েছি। আর কিছুর সময় ছিল না!",
+    "hi": "मैं? कल रात 500 कप चाय बनाई। किसी और चीज़ का समय नहीं था!"
+   },
+   "confession": {
+    "en": "Caught! One cup of honesty, please: I will use the bins from today.",
+    "bn": "ধরা পড়ে গেলাম! এক কাপ সততা দিন: আজ থেকে বিন ব্যবহার করব।",
+    "hi": "पकड़ा गया! एक कप ईमानदारी दीजिए: आज से बिन इस्तेमाल करूँगा।"
    }
   },
   {
-   "item": "battery",
-   "fits": [
-    "mama",
-    "guru"
+   "id": "rinku",
+   "emoji": "🎒",
+   "name": {
+    "en": "Rinku the student",
+    "bn": "ছাত্র রিঙ্কু",
+    "hi": "छात्र रिंकू"
+   },
+   "job": {
+    "en": "Goes to school and loves ice cream",
+    "bn": "স্কুলে যায়, আইসক্রিম ভালোবাসে",
+    "hi": "स्कूल जाता है, आइसक्रीम पसंद है"
+   },
+   "items": [
+    "books",
+    "pen",
+    "stationery",
+    "ice_cream_stick",
+    "banana_peel",
+    "electronic_toy"
    ],
-   "text": {
-    "en": "It ran the radio in the sweet shop, or some gadget on the repair table.",
-    "bn": "মিষ্টির দোকানের রেডিও চালাত, অথবা সারাইয়ের টেবিলের কোনো যন্ত্র।",
-    "hi": "मिठाई की दुकान का रेडियो चलाती थी, या मरम्मत की मेज का कोई गैजेट।"
+   "alibi": {
+    "en": "I was doing my homework! Well... most of it.",
+    "bn": "আমি হোমওয়ার্ক করছিলাম! মানে... বেশিরভাগটা।",
+    "hi": "मैं होमवर्क कर रहा था! मतलब... ज़्यादातर।"
+   },
+   "confession": {
+    "en": "Sorry! I will teach my whole class about the four bins.",
+    "bn": "দুঃখিত! আমি পুরো ক্লাসকে চারটে বিনের কথা শেখাব।",
+    "hi": "माफ़ कीजिए! मैं पूरी क्लास को चार बिन के बारे में सिखाऊँगा।"
    }
   },
   {
-   "item": "milk_packet",
-   "fits": [
-    "mama",
-    "guru"
+   "id": "mali",
+   "emoji": "🌿",
+   "name": {
+    "en": "Mali Kaka",
+    "bn": "মালি কাকা",
+    "hi": "माली काका"
+   },
+   "job": {
+    "en": "Looks after the park garden",
+    "bn": "পার্কের বাগান দেখেন",
+    "hi": "पार्क का बगीचा संभालते हैं"
+   },
+   "items": [
+    "garden_leaves",
+    "grass",
+    "twigs",
+    "dead_plants",
+    "pesticide_bottle"
    ],
-   "text": {
-    "en": "Milk for making sandesh, or for coffee during late-night phone repairs.",
-    "bn": "সন্দেশ বানানোর দুধ, অথবা রাত জেগে ফোন সারানোর কফির দুধ।",
-    "hi": "संदेश बनाने का दूध, या देर रात फोन ठीक करते समय कॉफी का दूध।"
+   "alibi": {
+    "en": "I was watering the roses all night. Ask them!",
+    "bn": "সারা রাত গোলাপে জল দিচ্ছিলাম। ওদের জিজ্ঞেস করুন!",
+    "hi": "पूरी रात गुलाबों को पानी दे रहा था। उनसे पूछ लीजिए!"
+   },
+   "confession": {
+    "en": "It was me. Leaves and grass belong in the compost, not in a bag on the street.",
+    "bn": "আমিই। পাতা আর ঘাস সারের গর্তে যায়, রাস্তায় ব্যাগে নয়।",
+    "hi": "मैं ही था। पत्ते और घास खाद में जाते हैं, सड़क पर थैले में नहीं।"
    }
   },
   {
-   "item": "small_appliance",
-   "fits": [
-    "mama",
-    "guru"
+   "id": "doctor",
+   "emoji": "🩺",
+   "name": {
+    "en": "Doctor Didi",
+    "bn": "ডাক্তার দিদি",
+    "hi": "डॉक्टर दीदी"
+   },
+   "job": {
+    "en": "Runs a small clinic",
+    "bn": "একটা ছোট ক্লিনিক চালান",
+    "hi": "एक छोटा क्लिनिक चलाती हैं"
+   },
+   "items": [
+    "bandage",
+    "syringe",
+    "medical_gloves",
+    "face_mask",
+    "medicine_vial",
+    "expired_medicine",
+    "medicine_packaging"
    ],
-   "text": {
-    "en": "It ground sugar in the sweet shop, or somebody opened it up to 'improve' it.",
-    "bn": "মিষ্টির দোকানে চিনি গুঁড়ো করত, অথবা কেউ 'আরও ভালো' করতে গিয়ে খুলে ফেলেছে।",
-    "hi": "मिठाई की दुकान में चीनी पीसता था, या किसी ने 'और अच्छा' बनाने के लिए खोल दिया।"
+   "alibi": {
+    "en": "I was treating patients all night!",
+    "bn": "আমি সারা রাত রোগী দেখছিলাম!",
+    "hi": "मैं पूरी रात मरीज़ देख रही थी!"
+   },
+   "confession": {
+    "en": "My mistake. Medical waste must go in the yellow bin, never on the street.",
+    "bn": "আমার ভুল। চিকিৎসার বর্জ্য হলুদ বিনে যায়, কখনও রাস্তায় নয়।",
+    "hi": "मेरी ग़लती। मेडिकल कचरा पीले बिन में जाता है, कभी सड़क पर नहीं।"
    }
   },
   {
-   "item": "sweets",
-   "fits": [
-    "mama",
-    "didi"
+   "id": "mistri",
+   "emoji": "🔧",
+   "name": {
+    "en": "Mistri Bhai",
+    "bn": "মিস্ত্রি ভাই",
+    "hi": "मिस्त्री भाई"
+   },
+   "job": {
+    "en": "Repairs cars and bikes",
+    "bn": "গাড়ি আর বাইক সারান",
+    "hi": "गाड़ी और बाइक ठीक करते हैं"
+   },
+   "items": [
+    "engine_oil",
+    "tyre",
+    "metal_scrap",
+    "aerosol_can"
    ],
-   "text": {
-    "en": "Unsold from the sweet shop, or left over from a party.",
-    "bn": "মিষ্টির দোকানে বিক্রি হয়নি, অথবা পার্টিতে বেঁচে গেছে।",
-    "hi": "मिठाई की दुकान में बिकी नहीं, या पार्टी में बच गई।"
+   "alibi": {
+    "en": "I was under a truck all night, fixing it!",
+    "bn": "সারা রাত একটা ট্রাকের নিচে শুয়ে সারাচ্ছিলাম!",
+    "hi": "पूरी रात ट्रक के नीचे लेटकर उसे ठीक कर रहा था!"
+   },
+   "confession": {
+    "en": "Okay, it was me. I fix engines, now I will fix my habits too!",
+    "bn": "ঠিক আছে, আমিই। ইঞ্জিন সারাই, এবার নিজের অভ্যাসও সারাব!",
+    "hi": "ठीक है, मैं ही था। इंजन ठीक करता हूँ, अब अपनी आदतें भी ठीक करूँगा!"
    }
   },
   {
-   "item": "leaf_plate",
-   "fits": [
-    "mama",
-    "didi"
+   "id": "jiten",
+   "emoji": "🍹",
+   "name": {
+    "en": "Juice-wala Jiten",
+    "bn": "জুস-ওয়ালা জিতেন",
+    "hi": "जूसवाला जितेन"
+   },
+   "job": {
+    "en": "Sells fresh juice and coconut water",
+    "bn": "টাটকা জুস আর ডাবের জল বেচেন",
+    "hi": "ताज़ा जूस और नारियल पानी बेचते हैं"
+   },
+   "items": [
+    "citrus_peel",
+    "fruit_peels",
+    "juice_waste",
+    "coconut_shell",
+    "plastic_straw",
+    "glass_bottle"
    ],
-   "text": {
-    "en": "Sweets are served on it in the shop, and snacks at a party.",
-    "bn": "দোকানে এতে মিষ্টি দেয়, আর পার্টিতে খাবার।",
-    "hi": "दुकान में इस पर मिठाई देते हैं, और पार्टी में नाश्ता।"
+   "alibi": {
+    "en": "I was squeezing oranges all night!",
+    "bn": "সারা রাত কমলালেবু চিপছিলাম!",
+    "hi": "पूरी रात संतरे निचोड़ रहा था!"
+   },
+   "confession": {
+    "en": "You squeezed the truth out of me! Peels go in the green bin.",
+    "bn": "আমার পেট থেকে সত্যিটা বের করে ফেললেন! খোসা সবুজ বিনে যায়।",
+    "hi": "आपने सच निचोड़ ही लिया! छिलके हरे बिन में जाते हैं।"
    }
   },
   {
-   "item": "pizza_box",
-   "fits": [
-    "mama",
-    "didi"
+   "id": "bapi",
+   "emoji": "🍳",
+   "name": {
+    "en": "Bapi the cook",
+    "bn": "রাঁধুনি বাপি",
+    "hi": "रसोइया बापी"
+   },
+   "job": {
+    "en": "Cooks at a roadside hotel",
+    "bn": "রাস্তার ধারের হোটেলে রান্না করেন",
+    "hi": "सड़क किनारे के होटल में खाना बनाते हैं"
+   },
+   "items": [
+    "cooked_rice",
+    "roti",
+    "meat_bones",
+    "aluminium_foil",
+    "egg_tray"
    ],
-   "text": {
-    "en": "For packing sweets, or from a party order.",
-    "bn": "মিষ্টি প্যাক করার জন্য, অথবা পার্টির অর্ডার থেকে।",
-    "hi": "मिठाई पैक करने के लिए, या पार्टी के ऑर्डर से।"
+   "alibi": {
+    "en": "I was making 300 rotis! Look at my flour-white hands.",
+    "bn": "আমি ৩০০টা রুটি বানাচ্ছিলাম! আটা-মাখা হাত দেখুন।",
+    "hi": "मैं 300 रोटियाँ बना रहा था! आटे वाले हाथ देखिए।"
+   },
+   "confession": {
+    "en": "Guilty! Leftover food goes in the green bin, I promise.",
+    "bn": "দোষ আমার! বেঁচে যাওয়া খাবার সবুজ বিনে যায়, কথা দিলাম।",
+    "hi": "ग़लती मेरी! बचा हुआ खाना हरे बिन में जाता है, वादा करता हूँ।"
    }
   },
   {
-   "item": "glue_solvent",
-   "fits": [
-    "dada",
-    "guru"
+   "id": "babu",
+   "emoji": "💼",
+   "name": {
+    "en": "Office Babu",
+    "bn": "অফিসবাবু",
+    "hi": "दफ़्तर बाबू"
+   },
+   "job": {
+    "en": "Works in a busy office",
+    "bn": "ব্যস্ত অফিসে কাজ করেন",
+    "hi": "व्यस्त दफ़्तर में काम करते हैं"
+   },
+   "items": [
+    "office_paper",
+    "newspaper",
+    "toner_cartridge",
+    "ink_cartridge",
+    "cardboard_box"
    ],
-   "text": {
-    "en": "It cleans paint brushes, or sticks a phone screen back on.",
-    "bn": "রঙের তুলি পরিষ্কার করে, অথবা ফোনের স্ক্রিন জোড়া লাগায়।",
-    "hi": "रंग के ब्रश साफ करता है, या फोन की स्क्रीन चिपकाता है।"
+   "alibi": {
+    "en": "I was in a meeting. It is still going on!",
+    "bn": "আমি মিটিংয়ে ছিলাম। এখনও চলছে!",
+    "hi": "मैं मीटिंग में था। अभी भी चल रही है!"
+   },
+   "confession": {
+    "en": "File closed: it was me! Paper goes in the blue bin, I will remember.",
+    "bn": "ফাইল বন্ধ: আমিই! কাগজ নীল বিনে যায়, মনে রাখব।",
+    "hi": "फ़ाइल बंद: मैं ही था! कागज़ नीले बिन में जाता है, याद रखूँगा।"
    }
-  },
-  {
-   "item": "toothbrush",
-   "fits": [
-    "dada",
-    "guru"
-   ],
-   "text": {
-    "en": "Not for teeth! For fine painting, or for brushing dust out of a phone.",
-    "bn": "দাঁতের জন্য নয়! সূক্ষ্ম রঙের কাজে, অথবা ফোনের ধুলো ঝাড়তে।",
-    "hi": "दांतों के लिए नहीं! बारीक रंगाई के लिए, या फोन की धूल झाड़ने के लिए।"
-   }
-  },
-  {
-   "item": "cardboard_box",
-   "fits": [
-    "dada",
-    "guru"
-   ],
-   "text": {
-    "en": "It covered the furniture while painting, or a new gadget came in it.",
-    "bn": "রং করার সময় আসবাব ঢাকা ছিল, অথবা এতে নতুন গ্যাজেট এসেছিল।",
-    "hi": "रंग करते समय फर्नीचर ढका था, या इसमें नया गैजेट आया था।"
-   }
-  },
-  {
-   "item": "thermocol_decoration",
-   "fits": [
-    "dada",
-    "didi"
-   ],
-   "text": {
-    "en": "Somebody painted it, and somebody danced in front of it.",
-    "bn": "কেউ এটা রং করেছে, আর কেউ এর সামনে নেচেছে।",
-    "hi": "किसी ने इसे रंगा, और कोई इसके सामने नाचा।"
-   }
-  },
-  {
-   "item": "paint_can",
-   "fits": [
-    "dada",
-    "didi"
-   ],
-   "text": {
-    "en": "For painting a wall, or a giant 'Happy Birthday' party banner.",
-    "bn": "দেয়াল রং করতে, অথবা পার্টির বিশাল 'শুভ জন্মদিন' ব্যানার বানাতে।",
-    "hi": "दीवार रंगने के लिए, या पार्टी का बड़ा 'जन्मदिन मुबारक' बैनर बनाने के लिए।"
-   }
-  },
-  {
-   "item": "old_clothes",
-   "fits": [
-    "dada",
-    "didi"
-   ],
-   "text": {
-    "en": "Torn from wiping paint brushes, or from too much dancing.",
-    "bn": "তুলি মুছতে মুছতে ছিঁড়েছে, অথবা বেশি নাচতে গিয়ে।",
-    "hi": "ब्रश पोंछते-पोंछते फटे, या बहुत ज़्यादा नाचने से।"
-   }
-  },
-  {
-   "item": "chips_packet",
-   "fits": [
-    "guru",
-    "didi"
-   ],
-   "text": {
-    "en": "Eaten during late-night phone repairs, or at a party.",
-    "bn": "রাত জেগে ফোন সারানোর সময় খাওয়া, অথবা পার্টিতে।",
-    "hi": "देर रात फोन ठीक करते समय खाया, या पार्टी में।"
-   }
-  },
-  {
-   "item": "led_bulb",
-   "fits": [
-    "guru",
-    "didi"
-   ],
-   "text": {
-    "en": "From a repair table, or from the party lights.",
-    "bn": "সারাইয়ের টেবিলের আলো, অথবা পার্টির আলো।",
-    "hi": "मरम्मत की मेज का, या पार्टी की लाइट का।"
-   }
-  },
-  {
-   "item": "cables",
-   "fits": [
-    "guru",
-    "didi"
-   ],
-   "text": {
-    "en": "For charging gadgets, or for connecting big party speakers.",
-    "bn": "গ্যাজেট চার্জ দিতে, অথবা পার্টির বড় স্পিকার জুড়তে।",
-    "hi": "गैजेट चार्ज करने के लिए, या पार्टी के बड़े स्पीकर जोड़ने के लिए।"
-   }
-  },
-  {
-   "item": "tea_leaves",
-   "fits": [
-    "mama",
-    "dada",
-    "guru"
-   ],
-   "text": {
-    "en": "Tea again! The sweet shop, the painter and the phone repairer all have it. The party crowd drinks only cola.",
-    "bn": "আবার চা! মিষ্টির দোকান, রঙের কাজ, ফোন সারাই, সবখানে চা চলে। পার্টির লোকেরা শুধু কোলা খায়।",
-    "hi": "फिर चाय! मिठाई की दुकान, रंगाई, फोन मरम्मत, सब जगह चाय चलती है। पार्टी वाले सिर्फ कोला पीते हैं।"
-   }
-  },
-  {
-   "item": "plastic_bag",
-   "fits": [
-    "mama",
-    "dada",
-    "didi"
-   ],
-   "text": {
-    "en": "It carried sweets, paint brushes or party balloons. Somebody with a backpack does not need it.",
-    "bn": "এতে মিষ্টি, রঙের তুলি বা পার্টির বেলুন ছিল। যার পিঠে ব্যাগ থাকে, তার এটা লাগে না।",
-    "hi": "इसमें मिठाई, रंग के ब्रश या पार्टी के गुब्बारे थे। जिसके पास पीठ वाला बैग है, उसे इसकी ज़रूरत नहीं।"
-   }
-  },
-  {
-   "item": "audio_video",
-   "fits": [
-    "mama",
-    "guru",
-    "didi"
-   ],
-   "text": {
-    "en": "Old songs in the sweet shop, a repair job, or party music. Somebody who loves silence does not need it.",
-    "bn": "মিষ্টির দোকানের পুরোনো গান, সারাইয়ের কাজ, অথবা পার্টির গান। যে চুপচাপ থাকতে ভালোবাসে, তার এটা লাগে না।",
-    "hi": "मिठाई की दुकान के पुराने गाने, मरम्मत का काम, या पार्टी का संगीत। जिसे शांति पसंद है, उसे इसकी ज़रूरत नहीं।"
-   }
-  },
-  {
-   "item": "leftover_food",
-   "fits": [
-    "dada",
-    "guru",
-    "didi"
-   ],
-   "text": {
-    "en": "Dinner after painting, repairing or partying. Somebody who eats only sweets would not have it.",
-    "bn": "রং, সারাই বা পার্টির পরের রাতের খাবার। যে শুধু মিষ্টি খায়, তার কাছে এটা থাকার কথা নয়।",
-    "hi": "रंगाई, मरम्मत या पार्टी के बाद का खाना। जो सिर्फ मिठाई खाता है, उसके पास यह नहीं होगा।"
-   }
-  }
- ],
- "everyday": [
-  "banana_peel",
-  "eggshells",
-  "expired_medicine",
-  "bandage",
-  "vegetable_peels",
-  "broken_glass",
-  "shampoo_bottle",
-  "razor_blade",
-  "garden_leaves"
- ],
- "everyday_text": {
-  "en": "Every home has this. Not a clue, just a decoy!",
-  "bn": "এটা সব বাড়িতেই থাকে। সূত্র নয়, শুধু ধোঁকা!",
-  "hi": "यह हर घर में होता है। सुराग नहीं, बस धोखा!"
- },
- "claims": [
-  {
-   "en": "I belong in the {bin}. Trust me, I would never lie!",
-   "bn": "আমার জায়গা {bin}। বিশ্বাস করুন, আমি কখনও মিথ্যে বলি না!",
-   "hi": "मेरी जगह है {bin}। भरोसा कीजिए, मैं कभी झूठ नहीं बोलता!"
-  },
-  {
-   "en": "{bin}, please! My whole family lives there.",
-   "bn": "{bin}, প্লিজ! আমার গোটা পরিবার ওখানেই থাকে।",
-   "hi": "{bin}, प्लीज़! मेरा पूरा परिवार वहीं रहता है।"
-  },
-  {
-   "en": "Why are you staring, Detective? {bin}, obviously!",
-   "bn": "অমন করে তাকিয়ে কেন, গোয়েন্দা? {bin}, এ তো সবাই জানে!",
-   "hi": "ऐसे क्यों देख रहे हैं, जासूस? {bin}, यह तो सब जानते हैं!"
-  },
-  {
-   "en": "I swear on my wrapper: {bin}!",
-   "bn": "আমার মোড়কের দিব্যি: {bin}!",
-   "hi": "मेरे रैपर की कसम: {bin}!"
   }
  ]
 }

@@ -21,7 +21,7 @@ def test_sections_in_order():
 
 def test_every_game_button_starts_its_game():
     started = [say(q)["answer_guide"] for q in SECTIONS[2]["questions"]]
-    assert started == ["flow:quiz:question", "flow:detective:intro", "arcade:monster", "arcade:truck", "arcade:imposter", "arcade:rewind"]
+    assert started == ["flow:quiz:question", "flow:detective:intro", "arcade:imposter", "arcade:rewind"]
 
 
 @pytest.mark.parametrize("lang", ["bn", "hi"])

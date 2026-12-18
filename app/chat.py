@@ -4,6 +4,7 @@
   api_client          calls the live API
   rag.render()        how the data is reframed into the displayed answer
 """
+import asyncio
 import json
 import re
 import unicodedata
@@ -403,12 +404,16 @@ async def process_chat(
     photo: tuple[str, bytes, str] | None = None,
     lang: str | None = None,
     section: str | None = None,
+    context: str | None = None,
 ) -> dict:
     """Answer one message, in the app's language (`lang`: en, bn or hi), or in the
     script the citizen typed in (Bengali or Hindi) when no language is given.
 
     section: the help the citizen opened ("app" or "waste", app/questions.py SECTIONS). Only a
-    hint for unclear questions: a clear question gets the same answer in every section."""
+    hint for unclear questions: a clear question gets the same answer in every section.
+
+    context: the item the previous answer was about (its `context`), for a follow-up such as
+    "and a broken one?" or "can I burn it?"."""
     # One spelling for letters keyboards type two ways: Bengali "য়"/"ড়" and Hindi "फ़"/"ज़" as a single
     # character or as letter + dot. Our data is NFC, so without this "পাবলিক টয়লেট কোথায়" was not understood.
     message = unicodedata.normalize("NFC", message)
@@ -421,6 +426,8 @@ async def process_chat(
         if danger:
             return {**danger, "lang": reply_lang}
         result = await _process_chat(message, latitude, longitude, state, photo, section)
+        if context and not state and not photo:
+            result, message = await _follow_up(message, context, result, latitude, longitude, section)
         if not state and not photo and embed.ready():
             # Matching by meaning helps where keywords were unsure or clearly off (app/embed.py).
             result = await _with_meaning(message, result, latitude, longitude, section)
@@ -445,10 +452,16 @@ async def process_chat(
                 or (result.get("answer_guide") == "not_understood" and embed.ready())):
             # Still not answered, but about one of our topics: ask back with the closest
             # questions on that topic ("what is legacy waste" -> wet, dry, biodegradable waste).
-            result = _ask_related(message) or result
+            result = await asyncio.to_thread(_ask_related, message) or result
         if result.get("answer_guide") in ("not_understood", "faq:did_you_mean") and "state" not in result:
             # Not sure: ask back and remember the choice, so staff can teach this wording (app/learn.py).
             result = learn.ask(message, result)
+        if result.get("answer_guide", "").startswith("iec:item:"):
+            result["context"] = result["answer_guide"].split(":", 2)[2]  # for a follow-up about the same thing
+        elif result.get("follow_up_of"):
+            result["context"] = result["follow_up_of"]  # a FAQ answer about the same thing: still that thing
+        else:
+            result.pop("context", None)
     finally:
         i18n.reset(token)
     result["lang"] = reply_lang
@@ -520,6 +533,9 @@ async def _process_chat(
     faq_reply = faq.answer(message, anchored=True)  # "my compost smells": names a FAQ-only word (app/faq.py)
     if faq_reply:
         return faq_reply
+    many = iec.answer_many(message)  # "battery and banana peel": an answer for each (app/iec.py)
+    if many:
+        return many
     iec_reply = iec.answer(message)  # "where do I throw X?" (app/iec.py): only waste-disposal questions
     if iec_reply and iec_reply["answer_guide"].startswith("iec:item:"):
         return iec_reply  # an item answer always wins: "where do I throw a diaper?"
@@ -672,7 +688,7 @@ async def _with_ai_check(message: str, result: dict, latitude: float | None, lon
         reply = _out_of_scope()
     elif picked == ai_check.NONE:
         # Ours, but no answer fits: a doubtful answer becomes a question back, the rest stays.
-        reply = None if current in embed.UNSURE else _ask_related(message)
+        reply = None if current in embed.UNSURE else await asyncio.to_thread(_ask_related, message)
     elif picked == current:
         return result
     else:
@@ -681,6 +697,23 @@ async def _with_ai_check(message: str, result: dict, latitude: float | None, lon
         return result
     reply["matched_by"] = "ai_check"
     return reply
+
+
+# A keyword match this close to perfect (every meaning word of the question in one example) is not second-guessed
+# by meaning: the meaning model does not know words like "sauchalay" and would offer unrelated answers.
+SURE_KEYWORD_SCORE = 1.0
+
+
+def _keyword_sure(message: str, guide: dict) -> bool:
+    """The keyword answer stands: a perfect match, or the guide's own condition is met (a blood group named,
+    "near me", "can a diabetic donate"): that is evidence the meaning model cannot weigh."""
+    when = guide.get("when")
+    if when in ("blood_group", "near_me") and rag._condition_met(when, message):
+        return True
+    if when == "eligibility" and rag.ELIGIBILITY_SURE.search(message):
+        return True
+    ranked = rag.understand(message)
+    return bool(ranked) and ranked[0][1]["id"] == guide["id"] and ranked[0][0] >= SURE_KEYWORD_SCORE
 
 
 async def _with_meaning(message: str, result: dict, latitude: float | None, longitude: float | None,
@@ -699,7 +732,9 @@ async def _with_meaning(message: str, result: dict, latitude: float | None, long
     if keyword == "report_problem" and not faq.QUESTION.search(message):
         return result  # the citizen describes a problem ("ময়লা তোলা হয়নি"): a complaint, nothing to ask back
     guides = {g["id"]: g for g in rag.load_guides()}
-    ranked = [r for r in embed.rank(message, limit=None) if _usable(r[1], message, guides)]
+    if keyword in guides and _keyword_sure(message, guides[keyword]):
+        return result
+    ranked = [r for r in await embed.rank_async(message, limit=None) if _usable(r[1], message, guides)]
     if off_topic(message):  # "Tell me about Japan" is worded like "Tell me about Kolkata"
         ranked = [r for r in ranked if r[1] != "city_info"]
     action, picked = embed.decide(keyword, ranked)
@@ -798,3 +833,58 @@ async def _answer_guide(
         # Feedback is the usual next step after seeing the list ("I want to give feedback for this").
         with_suggestions(result, ["I want to give feedback on a toilet"], [tr("Give feedback on a toilet")])
     return result
+
+
+# ---------- follow-up questions about the last item ----------
+
+UNCLEAR = {"out_of_scope", "not_understood", "did_you_mean", "faq:did_you_mean"}
+# Words that point back at the last thing: "it", "that one", "and…", "what if…"; and in Bengali and Hindi.
+FOLLOW_UP = re.compile(r"\b(it|its|it's|one|ones|that|this|those|these|them|they|same|and|also|if|what if|what about|then|"
+                       r"ye|yeh|woh|wo|isko|usko|aur|agar|eta|ota|seta|ar|jodi|hole)\b"
+                       r"|এটা|ওটা|সেটা|এটি|ওটি|সেটি|এগুলো|ওগুলো|আর|যদি|হলে|তাহলে|"
+                       r"यह|ये|वह|वो|इसे|उसे|इसको|उसको|और|अगर|तो", re.IGNORECASE)
+POINTER = re.compile(r"\b(it|one|that|this|them|ye|yeh|woh|wo|isko|usko|eta|ota|seta)\b"
+                     r"|এটা|ওটা|সেটা|এটি|ওটি|সেটি|यह|ये|वह|वो|इसे|उसे|इसको|उसको", re.IGNORECASE)
+MAX_FOLLOW_UP_WORDS = 10
+# "and", "what about", "আর", "और" at the start: "আর ভাঙা কাচ হলে?" is "ভাঙা কাচ হলে?".
+LEADING_CUE = re.compile(r"^\W*(?:and|also|what about|how about|then|aur|ar|tahole|আর|তাহলে|এবং|और|तो|फिर)(?:\s+|$)",
+                         re.IGNORECASE)
+
+
+def _short_name(item: dict) -> str:
+    """The item's first everyday name in the reply language: "glass bottle", not "Empty glass bottle"."""
+    lang = i18n.get_lang()
+    script = {"bn": i18n.BENGALI, "hi": i18n.DEVANAGARI}.get(lang)
+    names = [a for a in item.get("aliases", []) if (script.search(a) if script else re.fullmatch(r"[a-z0-9 ]+", a))]
+    return names[0] if names else iec._text(item["name"])
+
+
+async def _follow_up(message: str, context: str, result: dict, latitude: float | None, longitude: float | None,
+                     section: str | None) -> tuple[dict, str]:
+    """ "what about glass?" names a new thing and is answered as usual. "and a broken one?", "can I recycle it?",
+    "আর ভাঙা কাচ হলে?" are asked again: without the leading "and", then with the last item's name in place of
+    "it"/"one" (or after the message). Returns the reply and the message as understood, for the later steps.
+
+    The reply changes only when the message alone was not understood, or when it points back ("it", "এটা",
+    "इसे") without naming a thing of its own; and only to a reply that was understood."""
+    item = next((i for i in iec.catalogue()["items"] if i["id"] == context), None)
+    if item is None or len(rag.WORD_RE.findall(message.lower())) > MAX_FOLLOW_UP_WORDS or not FOLLOW_UP.search(message):
+        return result, message
+    unclear = _unclear(result)
+    points_back = bool(POINTER.search(message)) and iec.find_item(message, allow_report=True) is None
+    if not unclear and not points_back:
+        return result, message
+    name = _short_name(item)
+    stripped = LEADING_CUE.sub("", message).strip()
+    tries = [stripped] if stripped and stripped != message and not points_back else []
+    tries.append(POINTER.sub(name, message, count=1) if POINTER.search(message) else f"{message.rstrip(' ?।')} {name}")
+    for asked in tries:
+        again = await _process_chat(asked, latitude, longitude, None, None, section)
+        if not _unclear(again):
+            return {**again, "follow_up_of": context}, asked
+    return result, tries[-1] if points_back else message
+
+
+def _unclear(reply: dict) -> bool:
+    guide = str(reply.get("answer_guide", ""))
+    return guide in UNCLEAR or guide.startswith("flow:iec_material")

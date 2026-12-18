@@ -73,6 +73,8 @@ class ChatRequest(BaseModel):
     lang: str | None = Field(default=None, pattern="^(en|bn|hi)$")
     # The help section the citizen opened (GET /sections): a hint for unclear questions only.
     section: str | None = Field(default=None, pattern="^(app|waste)$")
+    # The `context` of the previous reply, sent back once: the item it was about, for "and a broken one?".
+    context: str | None = Field(default=None, pattern="^[a-z0-9_]{1,60}$")
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -153,7 +155,7 @@ async def chat(request: ChatRequest, http: Request):
     if over and not scope.safety_reply(request.message):  # someone in danger always gets the emergency number
         return over
     return await process_chat(request.message, request.latitude, request.longitude, request.state, lang=request.lang,
-                              section=request.section)
+                              section=request.section, context=request.context)
 
 
 @app.post("/chat/photo")

@@ -16,6 +16,7 @@ every file matches the SHA-256 pinned in data/embed_model.json, only in the
 safetensors format (numbers only, cannot run code), and never with remote code.
 Any check failing: the model is not used, and the reason is logged.
 """
+import asyncio
 import hashlib
 import json
 import logging
@@ -198,14 +199,28 @@ def rank(message: str, limit: int | None = 5) -> list[tuple[float, str, str]]:
     """Best matches by meaning: (similarity, target, closest stored question), one per target."""
     if not available() or not message.strip():
         return []
-    pairs, vectors = _index(_current())
+    ranked = _ranked(message, _current())
+    return list(ranked[:limit] if limit else ranked)
+
+
+async def rank_async(message: str, limit: int | None = 5) -> list[tuple[float, str, str]]:
+    """rank() in a worker thread: the model takes CPU time, and meanwhile this server
+    process goes on answering other people (measured: at 50 people at once, the slowest
+    reply fell from about 6 s, when the model ran on the request loop)."""
+    return await asyncio.to_thread(rank, message, limit)
+
+
+@lru_cache(maxsize=256)
+def _ranked(message: str, fingerprint: str) -> tuple[tuple[float, str, str], ...]:
+    """The full ranking, kept for recent messages: one question can be ranked more than once
+    (meaning check, then "did you mean"), and the model then runs only once."""
+    pairs, vectors = _index(fingerprint)
     scores = (vectors @ encode([message])[0]).tolist()
     best: dict[str, tuple[float, str]] = {}
     for score, (text, target) in zip(scores, pairs):
         if score > best.get(target, (-1.0, ""))[0]:
             best[target] = (score, text)
-    ranked = sorted(((s, t, txt) for t, (s, txt) in best.items()), reverse=True)
-    return ranked[:limit] if limit else ranked
+    return tuple(sorted(((s, t, txt) for t, (s, txt) in best.items()), reverse=True))
 
 
 # ---------- deciding (keyword matching stays in charge) ----------

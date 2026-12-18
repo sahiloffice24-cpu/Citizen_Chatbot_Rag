@@ -19,6 +19,7 @@ os.environ["RATE_LIMIT_PER_MINUTE"] = "0"     # no limits; tests/test_limits.py 
 os.environ["RATE_LIMIT_PER_DAY"] = "0"
 os.environ["RATE_LIMIT_PHOTOS_PER_HOUR"] = "0"
 os.environ["RATE_LIMIT_IP_PER_MINUTE"] = "0"
+os.environ["HIDE_TEST_DATA"] = "false"        # the fixtures look like test data; tests/test_followups.py turns it on
 
 
 import pytest  # noqa: E402

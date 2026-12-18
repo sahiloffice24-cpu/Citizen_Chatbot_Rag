@@ -33,7 +33,7 @@ import time
 from functools import lru_cache
 from pathlib import Path
 
-from . import flows, scope
+from . import flows, pictures, scope
 from .i18n import get_lang, tr, trf
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -72,13 +72,14 @@ QUESTION_WORDS = {
     "where", "which", "what", "how", "should", "shall", "can", "could", "do", "does", "did", "i", "we", "you", "is", "are",
     "to", "in", "into", "on", "at", "it", "be", "go", "goes", "kahan", "kaha", "kidhar", "kis", "kaun", "kon", "kothay",
     "kothae", "kotha", "kya", "ki", "kono", "please", "pls", "tell", "me", "about", "now", "here", "for", "i'm",
+    "e", "te", "jay", "jaay", "jai", "jaata", "jata", "jati", "jaati",
     "hai", "hain", "ho", "hota", "hoti", "hote", "bolte", "bole", "bojhay", "karu", "karun", "kare", "kore", "korbo", "kori", "jabe", "jayega", "jaega", "jaye", "jaay",
     "কোথায়", "কোথা", "কোন", "কী", "কি", "কিভাবে", "কীভাবে", "আমি", "আছে", "হবে", "করব", "করবো", "করি", "যাবে",
     "কাকে", "দিয়ে", "নিয়ে", "জন্য", "এটা", "এটি", "সেটা",
-    "হয়", "বলে", "বলতে", "বোঝায়",
+    "হয়", "বলে", "বলতে", "বোঝায়", "যায়", "যায়", "যাবে", "যাচ্ছে",
     "होता", "होती", "होते", "मतलब", "बताओ", "बताइए",
     "कहाँ", "कहां", "किस", "किसमें", "कौन", "कौनसे", "कौन-से", "क्या", "कैसे", "मैं", "हम", "है", "हैं", "में", "को", "से",
-    "पर", "करूं", "करूँ", "करें", "जाएगा", "जाएगी", "जाए", "लिए",
+    "पर", "करूं", "करूँ", "करें", "जाएगा", "जाएगी", "जाए", "लिए", "जाता", "जाती", "जाते",
 }
 # Asking where something goes. Latin words also match by start ("recyclable" -> "recycl").
 INTENT_WORDS = {
@@ -121,9 +122,20 @@ COMPLAINT_CUES = {
     "উপচে", "পোড়াচ্ছে", "অভিযোগ",
     "सड़क", "गली", "नाली", "फेंका", "फेंकी", "फेंके", "पड़ा", "पड़ी", "पड़े", "नहीं", "जला", "जलाया", "शिकायत", "भरा",
 }
+# What state the thing is in: "broken bulb", "greasy pizza box", "tube light kharap hoye geche". Said with an item
+# and nothing else, the citizen asks what to do with it (no complaint type is about a broken bulb).
+STATE_WORDS = {
+    "broken", "fused", "dead", "old", "used", "empty", "torn", "damaged", "expired", "greasy", "oily", "leftover",
+    "spoiled", "spoilt", "rotten", "stale", "cracked", "useless", "waste", "unused", "worn", "kharap", "kharab", "khrab",
+    "nosto", "nashto", "bhanga", "bhanga", "purano", "puran", "purana", "purani", "purane", "tuta", "tuti", "toota",
+    "tooti", "toota", "phata", "fata", "phati", "bekar", "hoye", "geche", "gechhe", "gelo", "ho", "gaya", "gayi", "gya",
+    "ভাঙা", "ভাঙ্গা", "নষ্ট", "পুরনো", "পুরানো", "খারাপ", "ফাটা", "ছেঁড়া", "বাসি", "পচা", "হয়ে", "হয়ে", "গেছে", "গেল",
+    "टूटा", "टूटी", "टूटे", "पुराना", "पुरानी", "पुराने", "खराब", "ख़राब", "फटा", "फटी", "बेकार", "बासी", "सड़ा", "हो",
+    "गया", "गई", "गयी",
+}
 DO_WITH = (("do", "with"), ("kya", "karu"), ("kya", "karun"), ("ki", "korbo"), ("কী", "করব"), ("কি", "করব"),
            ("क्या", "करूं"), ("क्या", "करूँ"), ("क्या", "करें"), ("kya", "kare"), ("kya", "karein"),
-           ("kya", "karen"), ("kya", "karna"), ("ki", "kori"), ("ki", "korte"))
+           ("kya", "karen"), ("kya", "karna"), ("ki", "kori"), ("ki", "korte"), ("to", "do"), ("i", "do"))
 
 COLOUR_WORDS = {
     "green": {"green", "sabuj", "hara", "hare", "সবুজ", "हरा", "हरे"},
@@ -181,9 +193,17 @@ BANNED_TEXT = ("🚫 This single-use plastic item is banned from 1 July 2022. If
 
 # ---------- text helpers ----------
 
+def _plain(token: str) -> str:
+    """Without the nukta dot ("য়" = "য", "ड़" = "ड"), as _words reads a message: every word list must be read
+    the same way, or a listed word with that letter ("যায়", "कूड़ा") never matches."""
+    return unicodedata.normalize("NFC", NUKTA.sub("", unicodedata.normalize("NFD", token)))
+
+
 def _stem(token: str) -> str:
     """One form for English singular/plural: "shoes" = "shoe", "boxes" = "box", "batteries" = "battery"."""
-    if not LATIN.match(token) or len(token) <= 3:
+    if not LATIN.match(token):
+        return _plain(token)
+    if len(token) <= 3:
         return token
     if token.endswith("ies") and len(token) > 4:
         return token[:-3] + "y"
@@ -252,11 +272,12 @@ _CUE_STEMS = {_stem(w) for w in QUESTION_CUES}
 _SEGREGATION_STEMS = {_stem(w) for w in SEGREGATION_WORDS}
 _WHERE_STEMS = {_stem(w) for w in WHERE_WORDS}
 _COMPLAINT_STEMS = {_stem(w) for w in COMPLAINT_CUES}
+_STATE_STEMS = {_stem(w) for w in STATE_WORDS}
 # Words that ask for a place only ("where", not "how" or "which").
 _PLACE_STEMS = {_stem(w) for w in ("where", "kahan", "kaha", "kidhar", "kothay", "kothae", "kotha",
                                    "কোথায়", "কোনটায়", "कहाँ", "कहां")}
 # Put/throw/give words, as typed: never part of an item's name (find_item).
-_VERBS = INTENT_WORDS - BIN_WORDS - {"wet", "dry", "hazardous"}
+_VERBS = {_plain(w) for w in INTENT_WORDS - BIN_WORDS - {"wet", "dry", "hazardous"}}
 NOT_AN_ITEM = "·"
 NAME_FILLERS = {"ki"}
 _PUT_STEMS = {_stem(w) for w in ("put", "dalu", "daalu", "dalna", "daalna", "dale", "daale",
@@ -293,24 +314,40 @@ def _load(items_mtime: float, categories_mtime: float) -> dict:
     of_waste: dict[tuple[str, ...], dict] = {}
     names = [(i, phrase) for i in items for phrase in list(i["name"].values()) + i.get("aliases", [])]
     lines = [(i, phrase) for i in items for line in i.get("department", []) for phrase in (line, NOTE.sub("", line))]
-    for item, phrase in names + lines:
+    # `line_of`: the line of the list a phrase is, for its picture ("old magazines" -> old_magazines.webp).
+    line_of: dict[tuple[str, ...], str] = {}
+    for n, (item, phrase) in enumerate(names + lines):
         full = tuple(_tokens(phrase))
         key = tuple(_content(list(full), name=True))
         if len(key) == 1 and len(full) == 2 and _stem("waste") in full:
             of_waste.setdefault(full, item)
         elif key:
             index.setdefault(key, item)
+            if n >= len(names) and index[key] is item:  # also when it is one of the item's names ("magazines")
+                line_of.setdefault(key, NOTE.sub("", phrase))
     # Each name again without Bengali/Hindi endings, after every exact name: "প্লাস্টিক বোতল" finds
     # "প্লাস্টিকের বোতল", "दवाई की पत्ती" finds "दवाई का पत्ता".
+    # Two-word names the other way round, after every name as written: "medicine expired", "bulb fused".
     for key, item in list(index.items()):
-        index.setdefault(tuple(_base(t) for t in key), item)
+        if len(key) == 2:
+            index.setdefault(key[::-1], item)
+    for key, item in list(index.items()):
+        base = tuple(_base(t) for t in key)
+        if base not in index:
+            index[base] = item
+            if key in line_of:
+                line_of[base] = line_of[key]
     vocab = sorted({t for key in index for t in key if LATIN.match(t) and len(t) >= 4})
+    # The words of all an item's names: "juice" in "juice tetra pack" is one of tetra_pack's ("juice box").
+    own_words: dict[str, set[str]] = {}
+    for item, phrase in names + lines:
+        own_words.setdefault(item["id"], set()).update(_base(t) for t in _tokens(phrase))
     category_index = {}
     for cat, phrases in CATEGORY_PHRASES.items():
         for phrase in phrases:
             category_index.setdefault(tuple(_tokens(phrase)), cat)
     return {
-        "items": items, "categories": categories, "bins": items_file.get("bins", {}), "index": index, "of_waste": of_waste,
+        "items": items, "categories": categories, "bins": items_file.get("bins", {}), "index": index, "of_waste": of_waste, "line_of": line_of, "own_words": own_words,
         "longest": max((len(k) for k in index), default=1), "vocab": vocab, "category_index": category_index,
         "sources": cat_file.get("sources", {}),
         "sample": items_file.get("status") != "approved" or cat_file.get("status") != "approved",
@@ -341,14 +378,14 @@ def _has_intent(tokens: list[str], strong: bool = False) -> bool:
 
 
 def _find(tokens: list[str], index: dict, longest: int) -> tuple[object, int, int] | None:
-    """The longest phrase from `index` found in the words: (value, start, length)."""
+    """The longest phrase from `index` found in the words: (value, start, length, phrase)."""
     options = [[t] + sorted(_variants(t) - {t}) for t in tokens]  # as typed first: _matches keeps the first few
     best = None
     for start in range(len(tokens)):
         for length in range(min(longest, len(tokens) - start), 0, -1):
             for key, value in _matches(options[start:start + length], index, length):
                 if best is None or length > best[2]:
-                    best = (value, start, length)
+                    best = (value, start, length, key)
             if best and best[2] >= length:
                 break
     return best
@@ -382,10 +419,16 @@ _SET_UP = re.compile(r"\binstall\w*\b|\b(?:put|place|set)\b.*\b(?:near|(?:in|on|
 
 
 def find_item(message: str, allow_report: bool = False) -> dict | None:
+    found = _find_item(message, allow_report)
+    return found[0] if found else None
+
+
+def _find_item(message: str, allow_report: bool = False) -> tuple[dict, int, str | None] | None:
     """The catalogue item a message asks about, or None.
 
     Only when the message asks where something goes ("where do I throw…", "which bin",
     "recyclable?", "felbo", "फेंकें") or names nothing but the item ("old shoes").
+    Returns (item, number of words matched, the line of the department's list matched or None).
     """
     cat = catalogue()
     words = _words(message)
@@ -411,14 +454,17 @@ def find_item(message: str, allow_report: bool = False) -> dict | None:
             found, tokens = of_waste, all_words
     if not found:
         return None
-    item, start, length = found
+    item, start, length, key = found
+    line = cat["line_of"].get(key)
     rest = tokens[:start] + tokens[start + length:]
     if not allow_report and _reports_problem(rest):
         return None  # "plastic bottles thrown on the road" is a complaint, not a question
     if intent:
-        return item
-    # No question about bins: only when the message is just the item ("battery?", "পুরোনো জুতো").
-    return item if all(t in _QUESTION_STEMS for t in rest) else None
+        return item, length, line
+    # No question about bins: only when the message is just the item ("battery?", "পুরোনো জুতো"), maybe with
+    # the state it is in or more of its own name ("broken bulb", "greasy pizza box", "juice tetra pack").
+    own = cat["own_words"].get(item["id"], set())
+    return (item, length, line) if all(t in _QUESTION_STEMS or t in _STATE_STEMS or _base(t) in own for t in rest) else None
 
 
 def find_category(message: str) -> tuple[str, str] | None:
@@ -441,7 +487,7 @@ def find_category(message: str) -> tuple[str, str] | None:
     found = _find(tokens, cat["category_index"], 4)
     if not found:
         return None
-    key, start, length = found
+    key, start, length, _ = found
     # "what is wet waste?" yes; "what is the paper requirement for a birth certificate?" no.
     return ("category", key) if only_question(tokens[:start] + tokens[start + length:]) else None
 
@@ -528,7 +574,8 @@ def _tag(reply: dict) -> dict:
     return reply
 
 
-def item_answer(item: dict) -> dict:
+def item_answer(item: dict, line: str | None = None) -> dict:
+    """The answer about one item; `line`: the line of the department's list it was asked under, for its picture."""
     category = catalogue()["categories"][item["category"]]
     head = f'{item.get("emoji", "")} {_text(item["name"])} → {_where(category)}'.strip()
     why = _text(item.get("why") or category["why"])
@@ -545,6 +592,9 @@ def item_answer(item: dict) -> dict:
     reply = {"answer": "\n\n".join(parts[:1]) + "\n\n" + "\n".join(parts[1:]),
              "answer_guide": f"iec:item:{item['id']}", "iec_category": item["category"],
              "source": _sources(refs)}  # kept for review, not shown in the answer
+    image = pictures.item_picture(item, line)
+    if image:
+        reply["image"] = image  # shown above the answer; an app may ignore it
     if item.get("review"):
         reply["iec_review"] = item["review"]  # for reviewers; the app does not show it
     return _tag(reply)
@@ -662,13 +712,50 @@ def bin_wording(message: str) -> str:
     return _WHICH_BIN.sub(r"\1 bin", message)
 
 
+# "battery and banana peel", "ব্যাটারি আর কলার খোসা", "बैटरी और केले का छिलका": several things in one message.
+ITEM_SEPARATOR = re.compile(r"\s*(?:[,;&+/]|\band\b|\bor\b|\balso\b|\baur\b|\bya\b|\bar\b|\bebong\b|\bebang\b"
+                            r"|(?<!\S)(?:এবং|আর|ও|কিংবা|অথবা|और|या|तथा|एवं)(?!\S))\s*", re.IGNORECASE)
+MAX_ITEMS = 5
+
+
+def answer_many(message: str) -> dict | None:
+    """One answer for each thing named, when the message names two or more: "where do I throw battery and
+    banana peel" answers both, instead of only the last one. None for a single thing (answer() then)."""
+    message = bin_wording(message)
+    parts = [p for p in ITEM_SEPARATOR.split(message) if p and p.strip()]
+    if len(parts) < 2:
+        return None
+    # The question is asked once for all ("battery and banana peel kothay felbo"): each part is asked it too.
+    asks = _has_intent(_content(_tokens(message))) or _does_with(_tokens(message))
+    items: list[dict] = []
+    longest = 0
+    for part in parts:
+        found = _find_item(part) or (_find_item(part + " which bin") if asks else None)
+        if found:
+            longest = max(longest, found[1])
+            if found[0]["id"] not in {i["id"] for i in items}:
+                items.append(found[0])
+    if len(items) < 2:
+        return None
+    whole = _find_item(message, allow_report=True)
+    if whole and whole[1] > longest:
+        return None  # one name with "and" in it: "scalpels and blades", "tea and coffee waste"
+    replies = [item_answer(i) for i in items[:MAX_ITEMS]]
+    answer = "\n\n— — —\n\n".join(r["answer"] for r in replies)
+    if len(items) > MAX_ITEMS:
+        answer += "\n\n" + tr("Ask about the others one at a time.")
+    reply = {"answer": answer, "answer_guide": "iec:items", "iec_items": [i["id"] for i in items[:MAX_ITEMS]],
+             "iec_category": replies[0]["iec_category"], "source": "; ".join(dict.fromkeys(r["source"] for r in replies))}
+    return _tag(reply)
+
+
 def answer(message: str, allow_report: bool = False) -> dict | None:
     """An IEC answer for this message, or None if it is not a waste-disposal question.
     allow_report: also when it reads like a complaint (used only after nothing else understood it)."""
     message = bin_wording(message)
-    item = find_item(message, allow_report)
-    if item:
-        return item_answer(item)
+    found = _find_item(message, allow_report)
+    if found:
+        return item_answer(found[0], found[2])
     found = find_category(message)
     if found:
         kind, key = found

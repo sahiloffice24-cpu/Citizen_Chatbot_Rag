@@ -1,4 +1,5 @@
-"""Small waste games, on trial: Garbage Monster, Truck Rush, Imposter, What happens next.
+"""Small waste games, on trial: Imposter, What happens next.
+(Garbage Monster and Truck Rush were removed on 2026-12-18 until the department approves them; see git history.)
 
 They are fast, so they are played on the page itself (app/static/index.html, "small games"): the server
 sends a shuffled deck once, with the right bin and reason of every item, in the reply's `arcade` object.
@@ -17,11 +18,9 @@ from . import quiz
 from .i18n import tr
 
 DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "iec" / "arcade.json"
-START = {"monster": "Play garbage monster", "truck": "Play truck rush", "imposter": "Play imposter",
-         "rewind": "Play what happens next"}
-NAMES = re.compile(r"(?:(?:play|start)\s+)?(?:the\s+)?(garbage monster|truck rush|imposter|what happens next)(?:\s+game)?")
+START = {"imposter": "Play imposter", "rewind": "Play what happens next"}
+NAMES = re.compile(r"(?:(?:play|start)\s+)?(?:the\s+)?(imposter|what happens next)(?:\s+game)?")
 KIND = {START[k][5:]: k for k in START}
-DECK = 60             # monster and truck: more than one game can use
 SUSPECTS = (4, 4, 6, 6, 9)   # imposter: things shown in each round
 SCENES = ("green", "blue", "red", "yellow")   # what happens next: one item of every bin
 
@@ -38,7 +37,7 @@ def content() -> dict:
 
 
 def game_asked(message: str) -> str | None:
-    """"Play garbage monster" -> "monster". Only the game's own name starts it."""
+    """"Play imposter" -> "imposter". Only the game's own name starts it."""
     found = NAMES.fullmatch(re.sub(r"[^a-z ]", "", message.lower()).strip())
     return KIND[found.group(1)] if found else None
 
@@ -84,15 +83,11 @@ def _card(item: dict) -> dict:
     return {**quiz._item_card(item), "bin": item["bin"], "where": quiz._where(item), "why": quiz._text(quiz.why_of(item))}
 
 
-def _deck() -> list[dict]:
-    """The bins mixed evenly, so tapping one colour all the time does not win; the few yellow items less often."""
-    pools = {b: _rng.sample(items, len(items)) for b, items in _pools().items()}
-    chosen: list[dict] = []
-    while len(chosen) < DECK and sum(1 for p in pools.values() if p) > 1:
-        four = [b for b in pools if pools[b] and (b != "yellow" or len(chosen) % 6 < 3)]
-        _rng.shuffle(four)
-        chosen += [pools[b].pop() for b in four]
-    return [_card(i) for i in chosen[:DECK]]
+def _named(item: dict) -> dict:
+    """The item under its own name or one of its lines in the department's list ("Mango peels"), at random,
+    so the whole list comes up over many games (in Bengali and Hindi the item's own name: the list is English)."""
+    by_id = quiz.catalogue()["by_id"]
+    return by_id[_rng.choice(quiz.catalogue()["versions"].get(item["id"], [item["id"]]))]
 
 
 def _imposter_rounds() -> list[dict]:
@@ -102,6 +97,7 @@ def _imposter_rounds() -> list[dict]:
         liar = _rng.choice([i for b, items in pools.items() if b != home for i in items if i["id"] not in used])
         honest = _rng.sample([i for i in pools[home] if i["id"] not in used], size - 1)
         used |= {i["id"] for i in (liar, *honest)}
+        liar, honest = _named(liar), [_named(i) for i in honest]
         shown = [liar, *honest]
         _rng.shuffle(shown)
         rounds.append({"bin": quiz._bin_card(home), "liar": liar["id"], "cards": [_card(i) for i in shown]})
@@ -115,13 +111,11 @@ def start(kind: str) -> dict:
                   "image": quiz.picture("games", kind)}
     if kind == "imposter":
         game["rounds"] = _imposter_rounds()
-    elif kind == "rewind":
+    else:  # rewind
         pools = _pools()
-        scenes = [_rng.choice(pools[b]) for b in SCENES]
+        scenes = [_named(_rng.choice(pools[b])) for b in SCENES]
         _rng.shuffle(scenes)
         game["scenes"] = [{**_card(i), "endings": {b: {"pics": e["pics"], "text": quiz._text(e["text"])}
                                                   for b, e in data["stories"][i["bin"]].items()}} for i in scenes]
-    else:
-        game["cards"] = _deck()
     return quiz._tag({"answer": texts["title"] + "\n\n" + texts["how"], "answer_guide": f"arcade:{kind}", "arcade": game,
                       "suggestions": [quiz.START_MESSAGE], "suggestion_labels": [tr("Play quiz")]}, note=True)

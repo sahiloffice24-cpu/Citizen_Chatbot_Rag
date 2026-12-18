@@ -93,7 +93,11 @@ def _stem(word: str) -> str:
         # "cleanliness" is about clean, not "cleanli"
         for ending, keep in (("liness", ""), ("ness", ""),("ies", "y"), ("ing", ""), ("ed", ""), ("es", ""), ("s", "")):
             if word.endswith(ending) and len(word) - len(ending) >= 3:
-                return word[: -len(ending)] + keep
+                stem = word[: -len(ending)] + keep
+                # "banned" -> "ban", "stopped" -> "stop" (not "spilled" -> "spil")
+                if ending in ("ing", "ed") and stem[-1] == stem[-2] and stem[-1] not in "lsz":
+                    stem = stem[:-1]
+                return stem
         return word
     for ending in BENGALI_ENDINGS:
         if word.endswith(ending) and len(word) - len(ending) >= 2:
@@ -286,12 +290,25 @@ def entry_answer(entry: dict) -> dict:
         reply["note"] = " ".join(notes)
     if draft:
         reply["sample_content"] = True
-    # Two more questions on the same topic, as buttons.
+    # Two more questions on the same topic, as buttons. An answer that tells the citizen to complain
+    # ("lodge a complaint on the Citizen App") offers that first: the complaint can be made right here.
     related = [e["questions"][0] for e in kb["entries"] if e.get("topic") == entry.get("topic") and e is not entry][:2]
+    if TELLS_TO_COMPLAIN.search(answer_en(entry)):
+        related = [COMPLAINT_BUTTON] + related[:1]
     if related:
         reply["suggestions"] = related
         reply["suggestion_labels"] = [tr(q) for q in related]
     return reply
+
+
+# "lodge a complaint on the Citizen App", "report the vehicle number on the app": the citizen should complain.
+TELLS_TO_COMPLAIN = re.compile(r"\b(lodge|raise|file|register|make)\s+(a\s+)?complaint|\breport\b[^.]*\b(app|helpline)\b", re.IGNORECASE)
+COMPLAINT_BUTTON = "Register a complaint"
+
+
+def answer_en(entry: dict) -> str:
+    answer = entry.get("answer")
+    return (answer.get("en") or "") if isinstance(answer, dict) else (answer or "")
 
 
 QUESTION = re.compile(

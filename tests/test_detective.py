@@ -1,4 +1,4 @@
-"""Bin Detective (app/detective.py): a mystery that can be worked out, next to the unchanged quiz."""
+"""Bin Detective (app/detective.py): a different case every game, simple to play, next to the unchanged quiz."""
 import asyncio
 import random
 
@@ -11,8 +11,8 @@ def say(message, state=None, lang="en"):
     return asyncio.run(chat.process_chat(message, state=state, lang=lang))
 
 
-def play(seed, right=lambda n: True, chase=6, lang="en", accuse=None):
-    """One whole game. right(n): whether thing n is answered correctly."""
+def play(seed, right=lambda n: True, lang="en", wrong_first=0):
+    """One whole game. right(n): whether thing n is sorted correctly; wrong_first: wrong people accused first."""
     detective._rng = random.Random(seed)
     reply, n = say("Play bin detective", lang=lang), 0
     replies = [reply]
@@ -21,15 +21,12 @@ def play(seed, right=lambda n: True, chase=6, lang="en", accuse=None):
         if game["type"] == "intro":
             send = game["options"][0]["value"]
         elif game["type"] == "accuse":
-            wanted = state["who"] if accuse is None else next(s for s in accuse if s != state["who"] and s not in state["tries"])
+            others = [s for s in state["sus"] if s != state["who"] and s not in state["tries"]]
+            wanted = others[0] if len(state["tries"]) < wrong_first else state["who"]
             send = next(o["value"] for o in game["options"] if o["id"] == wanted)
-        elif game["type"] == "chase":
-            send = f"chase result {chase}"
         else:
-            one = state["rounds"][state["i"]]
-            item_bin = quiz.catalogue()["by_id"][one["item"]]["bin"]
-            answer = {"sort": item_bin, "imposter": one["item"], "liar": "truth" if one.get("says") == item_bin else "lie"}[one["k"]]
-            send = next(o["value"] for o in game["options"] if (o["id"] == answer) == right(n))
+            item_bin = quiz.catalogue()["by_id"][state["items"][state["i"]]]["bin"]
+            send = next(o["value"] for o in game["options"] if (o["id"] == item_bin) == right(n))
             n += 1
         reply = say(send, reply["state"], lang)
         assert reply["game"], send
@@ -52,56 +49,80 @@ def test_the_old_quiz_still_starts_as_before():
         assert say(message)["answer_guide"] == "flow:quiz:question"
 
 
-def test_only_the_culprit_fits_all_the_clues():
-    """And not before the sixth thing, so there is something to find out until then."""
-    clue_of = detective.content()["clue_of"]
+def test_every_game_is_a_different_case():
+    cases = set()
+    for seed in range(200):
+        detective._rng = random.Random(seed)
+        state = flows.read_state(detective.start()["state"])
+        cases.add((state["place"], tuple(sorted(state["sus"])), state["who"]))
+    places = {c[0] for c in cases}
+    people = {s for c in cases for s in c[1]}
+    assert len(cases) > 180 and places == set(detective.content()["place_of"]) and people == set(detective.content()["by_id"])
+
+
+def test_the_clues_point_to_one_person_and_mix_the_bins():
+    data, by_id = detective.content(), quiz.catalogue()["by_id"]
     for seed in range(300):
         detective._rng = random.Random(seed)
         state = flows.read_state(detective.start()["state"])
-        items = [one["item"] for one in state["rounds"]]
-        assert len(set(items)) == 7
-        left = [set(clue_of[i]["fits"]) if i in clue_of else set(detective.content()["by_id"]) for i in items]
-        assert set.intersection(*left) == {state["who"]}
-        assert len(set.intersection(*left[:5])) > 1
+        assert len(state["sus"]) == detective.SUSPECTS == len(set(state["sus"])) and state["who"] in state["sus"]
+        assert len(state["items"]) == detective.THINGS == len({i.partition("#")[0] for i in state["items"]})
+        owners = {s for s in state["sus"] for i in state["items"] if i.partition("#")[0] in data["by_id"][s]["items"]}
+        assert owners == {state["who"]}
+        assert len({by_id[i]["bin"] for i in state["items"]}) >= 2  # not all one colour
+        assert len(detective.start()["state"]) < 3000  # the app sends back at most 4000
 
 
-def test_questions_are_about_the_right_bins():
-    by_id = quiz.catalogue()["by_id"]
-    for seed in range(300):
-        detective._rng = random.Random(seed)
-        reply = detective.start()
-        assert len(reply["state"]) < 3000  # the app sends back at most 4000
-        for one in flows.read_state(reply["state"])["rounds"]:
-            if one["k"] == "imposter":
-                assert len(set(one["show"])) == 4
-                assert [i for i in one["show"] if by_id[i]["bin"] != one["in"]] == [one["item"]]
+def test_a_thing_belongs_to_one_person_only():
+    items = [i for s in detective.content()["suspects"] for i in s["items"]]
+    assert len(items) == len(set(items))
+
+
+def test_the_screens_are_simple():
+    replies = play(1)
+    assert [r["game"]["type"] for r in replies] == ["intro", "sort", "sort", "sort", "sort", "accuse", "finished"]
+    intro = replies[0]["game"]
+    assert len(intro["suspects"]) == 3 and all(s["name"] and s["habit"] for s in intro["suspects"])
+    assert [o["id"] for o in replies[1]["game"]["options"]] == list(quiz.catalogue()["bins"])
+    assert len(replies[5]["game"]["options"]) == 3
 
 
 def test_a_perfect_game():
-    end = play(1)[-1]
+    replies = play(1)
+    assert all("🔍" in r["answer"] for r in replies[2:6])
+    end = replies[-1]
     assert end["answer_guide"] == "flow:detective:finished" and end["game"]["stars"] == 3
     assert end["game"]["caught"] and "missed" not in end["game"]
 
 
-def test_wrong_answers_smudge_the_clue_and_are_shown_at_the_end():
-    replies = play(2, right=lambda n: n > 3)
-    assert [c["found"] for c in replies[-3]["game"]["clues"]] == [False] * 4 + [True] * 3
+def test_wrong_bins_lose_the_clue_and_are_shown_at_the_end():
+    replies = play(2, right=lambda n: n > 1)
+    assert [c["found"] for c in replies[5]["game"]["clues"]] == [False, False, True, True]
+    assert "❓" in replies[2]["answer"]
     end = replies[-1]["game"]
-    assert len(end["missed"]) == 4 and end["stars"] == 2
+    assert len(end["missed"]) == 2 and end["stars"] == 2
     assert all(m["where"] for m in end["missed"])
 
 
-def test_losing_the_chase_and_accusing_the_wrong_people():
-    assert play(3, chase=2)[-1]["game"]["stars"] == 2
-    lost = play(4, accuse=["mama", "dada", "guru", "didi"])
-    assert "One more try" in lost[-2]["answer"] and lost[-1]["game"]["stars"] == 1 and not lost[-1]["game"]["caught"]
+def test_no_clue_at_all_still_lets_you_guess():
+    replies = play(3, right=lambda n: False)
+    assert replies[5]["game"]["clues_title"] == "No clues found. Take a guess!"
 
 
-def test_the_chase_has_the_right_bins():
-    game = play(5)[-2]["game"]
-    by_id = quiz.catalogue()["by_id"]
-    assert game["type"] == "chase" and len(game["cards"]) >= 25
-    assert all(c["bin"] == by_id[c["id"]]["bin"] for c in game["cards"])
+def test_accusing_the_wrong_people():
+    second = play(4, wrong_first=1)
+    assert "One more try" in second[-2]["answer"] and second[-1]["game"]["caught"] and second[-1]["game"]["stars"] == 2
+    lost = play(4, wrong_first=2)
+    assert "Wrong again" in lost[-1]["answer"] and not lost[-1]["game"]["caught"] and lost[-1]["game"]["stars"] == 1
+
+
+def test_a_person_already_cleared_cannot_be_picked_again():
+    replies = play(5, wrong_first=1)
+    accuse = replies[-2]
+    out = [o for o in accuse["game"]["options"] if o["out"]]
+    assert len(out) == 1
+    again = say(out[0]["value"], accuse["state"])
+    assert "not them" in again["answer"] and again["game"]["type"] == "accuse"
 
 
 def test_stopping_expiry_and_another_question():
@@ -115,20 +136,19 @@ def test_stopping_expiry_and_another_question():
 @pytest.mark.parametrize("lang", ["bn", "hi"])
 def test_everything_is_translated(lang):
     from app import i18n
-    for seed, right in ((1, lambda n: True), (2, lambda n: n % 2 == 0), (3, lambda n: False)):
-        for reply in play(seed, right, lang=lang, accuse=None if seed < 3 else ["mama", "dada", "guru", "didi"]):
+    for seed, right, wrong in ((1, lambda n: True, 0), (2, lambda n: n % 2 == 0, 1), (3, lambda n: False, 2)):
+        for reply in play(seed, right, lang=lang, wrong_first=wrong):
             for line in (reply["answer"] + "\n" + "\n".join(reply.get("input", {}).get("labels", []))).splitlines():
-                assert not any(w.isascii() and w.isalpha() and w.lower() in {"the", "is", "you", "bag", "case", "clue", "lost", "stop", "which"}
+                assert not any(w.isascii() and w.isalpha() and w.lower() in {"the", "is", "you", "bag", "case", "clue", "lost", "stop", "which", "who"}
                                for w in line.split()), line
     data = detective.content()
-    texts = [s[k] for s in data["suspects"] for k in ("name", "habit", "alibi", "confession")] + [c["text"] for c in data["clues"]] + data["claims"]
-    assert all(t.get(lang) for t in [*texts, data["everyday_text"]])
+    texts = [s[k] for s in data["suspects"] for k in ("name", "job", "alibi", "confession")] + [p[k] for p in data["places"] for k in ("title", "text")]
+    assert all(t.get(lang) and t[lang] != t["en"] for t in texts)
     assert i18n.tr("New case", lang) != "New case"
 
 
-def test_every_clue_and_decoy_is_a_known_item():
+def test_every_thing_is_a_known_item():
     data, known = detective.content(), quiz.catalogue()["by_id"]
-    for item in [c["item"] for c in data["clues"]] + data["everyday"]:
-        assert item in known
-    for suspect in data["by_id"]:
-        assert quiz.picture("suspects", suspect)
+    for suspect in data["suspects"]:
+        assert len(suspect["items"]) >= detective.THINGS
+        assert all(i in known for i in suspect["items"]), suspect["id"]

@@ -233,7 +233,8 @@
     "गाडी",
     "वाहन",
     "वैन",
-    "ट्रक"
+    "ट्रक",
+    "gaari", "gaarii", "gaddi", "pickup van", "pickup vehicle", "pick up van", "নেওয়ার গাড়ি", "নেয়ার গাড়ি", "তোলার গাড়ি", "নিতে আসা গাড়ি", "उठाने वाली गाड़ी", "ले जाने वाली गाड़ी", "uthane wali gadi", "uthane wali gaadi", "lene wali gadi", "nite asha gari"
   ],
   "toilet": [
     "toilets",
@@ -319,7 +320,8 @@
     "রক্তদাতা",
     "दाता",
     "डोनर",
-    "रक्तदाता"
+    "रक्तदाता",
+    "doner", "donar", "donner", "dooner", "doners", "donars"
   ],
   "donate": [
     "donation",
@@ -330,7 +332,8 @@
     "रक्तदान",
     "daan",
     "দান",
-    "दान"
+    "दान",
+    "রক্ত দিতে", "রক্ত দেব", "রক্ত দিব", "rokto dite", "rokto debo", "rokto dibo", "blood dite", "blood debo", "blood dibo", "blood dena", "khoon dena", "khun dena", "खून देना", "रक्त देना", "blood dan", "rokto dan"
   ],
   "blood": [
     "rakt",
@@ -757,7 +760,8 @@
     "বিল",
     "भुगतान",
     "पेमेंट",
-    "बिल"
+    "बिल",
+    "license", "licence", "trade license", "trade licence", "lisence", "লাইসেন্স", "लाइसेंस"
   ],
   "tax": [
     "taxes",
@@ -1318,7 +1322,8 @@
     "complain karni",
     "complaint karni",
     "shikayat karna",
-    "shikayat karni"
+    "shikayat karni",
+    "complain korbo", "complaint korbo", "complain korte chai", "complaint korte chai", "complain dibo", "complaint dibo", "obhijog korbo", "obhijog janabo", "complain karunga", "complaint karunga", "complain karni hai", "complain karna hai"
   ],
   "_off_topic_words": [
     "বিরিয়ানি",

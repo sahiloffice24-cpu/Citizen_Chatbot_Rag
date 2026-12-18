@@ -629,6 +629,7 @@
   },
   {
    "id": "cardboard_box",
+   "picture": "corrugated_cardboard_boxes",
    "emoji": "📦",
    "source": "guidance",
    "name": {
@@ -2030,6 +2031,7 @@
   },
   {
    "id": "books",
+   "picture": "books_and_notebooks",
    "emoji": "📚",
    "category": "dry_recyclable",
    "name": {
@@ -2067,6 +2069,7 @@
   },
   {
    "id": "office_paper",
+   "picture": "office_papers",
    "emoji": "📄",
    "category": "dry_recyclable",
    "name": {
@@ -2110,6 +2113,7 @@
   },
   {
    "id": "paper_bag",
+   "picture": "paper_bags",
    "emoji": "🛍️",
    "category": "dry_recyclable",
    "name": {
@@ -2135,6 +2139,7 @@
   },
   {
    "id": "egg_tray",
+   "picture": "egg_cartons_made_of_paper_pulp",
    "emoji": "🥚",
    "category": "dry_recyclable",
    "name": {

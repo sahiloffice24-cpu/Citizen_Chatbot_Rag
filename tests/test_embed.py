@@ -168,3 +168,12 @@ def test_off_topic_questions_get_no_related_questions(meaning, message):
 def test_names_topic():
     assert chat.names_topic("tell me about landfill") and chat.names_topic("কম্পোস্ট কী")
     assert not chat.names_topic("what is my bank balance")
+
+
+def test_meaning_ranking_runs_off_the_request_loop(monkeypatch):
+    """The model takes CPU time: it runs in a worker thread, so other people's replies are not held up."""
+    import threading
+    seen = []
+    monkeypatch.setattr(embed, "rank", lambda message, limit=5: seen.append(threading.current_thread()) or [])
+    assert asyncio.run(embed.rank_async("broken mirror")) == []
+    assert seen and seen[0] is not threading.main_thread()

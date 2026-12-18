@@ -16,7 +16,7 @@ The questions live in `app/questions.py` and are served at `GET /questions`. Eac
 
 ## Welcome buttons
 
-The chat opens with three buttons: **App help**, **Waste sorting help** and **Play games** (`SECTIONS` in `app/questions.py`, served at `GET /sections?lang=`). The first two show example questions; the third shows the games (quiz, Bin Detective and four more, on trial). There is still **one chatbot** behind them: every question can be asked in every section.
+The chat opens with three buttons: **App help**, **Waste sorting help** and **Play games** (`SECTIONS` in `app/questions.py`, served at `GET /sections?lang=`). The first two show example questions; the third shows the games (quiz, Bin Detective and two more, on trial). There is still **one chatbot** behind them: every question can be asked in every section.
 
 The page sends the opened section with each question (`section`: `app` or `waste`, optional in `/chat`). It is only a hint for unclear questions: when two answers are close, the opened section's is preferred, and its choices come first in "Did you mean". Clear questions get the same answer everywhere.
 
@@ -30,7 +30,7 @@ Every section has several wordings that all call the same API.
 |---|---|---|---|
 | Complaints | What complaint types are available? / What complaints can I raise? / Show available complaint categories. / What types of cleanliness issues can I report? / Which issues can I report? | `grievance_types`: `GET /api/ULB/GetGrievanceTypeListNew` | |
 | Complaints | What is my complaint status? / Has my complaint been resolved? / Show my complaint status. / Is my complaint still pending? / What is the status of my latest complaint? | `grievance_status`: `GET /api/Grievance/checkGrievanceStatusByMobileNo` | Citizen-specific. Needs the logged-in citizen's mobile number. This page has no login, so the API is **not called**, and users cannot type a number in. |
-| Garbage | Where are the garbage vehicles? / Where are the collection vehicles right now? / Show the current garbage vehicle locations. / Where is my garbage van? / Where is the nearest garbage van? / Which garbage vehicle is near me? / Is there a garbage vehicle near me? | `garbage_vehicles`: `GET /api/Citizen/Get/AllCurrentUser` | The API sends each vehicle's **live coordinates**. "Nearest" and "my van" questions ask the phone for its location and list vehicles nearest first with the distance (coordinates themselves are never shown). Vehicles are not assigned to houses, so "my van" shows the nearest ones with a note saying so. The exact field names are not in the API document yet (its captured response was empty), so `latitude`/`longitude`, `lat`/`lng`, `currentLat`/`currentLong` and similar are all accepted, as numbers or text. Answers are cached for only 10 seconds. |
+| Garbage | Where are the garbage vehicles? / Where are the collection vehicles right now? / Show the current garbage vehicle locations. / Where is my garbage van? / Where is the nearest garbage van? / Which garbage vehicle is near me? / Is there a garbage vehicle near me? | `garbage_vehicles`: `GET /api/Citizen/Get/AllCurrentUser` | The API sends each vehicle's **live coordinates**. "Nearest" and "my van" questions ask the phone for its location and list vehicles nearest first with the distance (coordinates themselves are never shown). Vehicles are not assigned to houses, so "my van" shows the nearest ones with a note saying so. The API has no timetable, so "When will the van come?", "kab aayegi", "কখন আসবে", "how far" get **how far the nearest van is now**, with a note that the exact time is not known (`TIMING` in `app/rag.py`; the page asks for the location for these too). The exact field names are not in the API document yet (its captured response was empty), so `latitude`/`longitude`, `lat`/`lng`, `currentLat`/`currentLong` and similar are all accepted, as numbers or text. Answers are cached for only 10 seconds. |
 | Toilets | Where can I find public toilets? / Show available public toilet locations. / How can I find a public toilet? / Show public toilets near me. / Where is the nearest public toilet? / Are there any public toilets nearby? | `toilets`: `GET /api/SmartCitizen/GetToiletLocationDetails` | "Near me" questions ask the browser for location and sort toilets by real distance using the API's `latitude`/`longitude`. Without location, all toilets are listed with a note. |
 | Blood Donors | Show registered blood donors. / Find blood donors. / Are there registered blood donors? / Show available blood donors. / Find a donor for a particular blood group. | `blood_donors`: `GET /api/SmartCitizen/GetBloodDonorDetails` | Grouped by the API's `bD_BGType`. A typed question with a group (e.g. "Find O+ donors") filters by it. Only name, blood group and district are shown, never contact details. |
 | My City | Tell me about the city / Tell me about my city. / Show my city information. / What information is available about my city? / Give me details about my city. | `city_info`: `GET /api/KnowYourCity/GetCityInfo` | |
@@ -70,6 +70,9 @@ Open questions for the backend team: how the chatbot server verifies the app's l
 
 Citizens can ask about any household item, in English, Bengali, Hindi, Hinglish or Benglish, and get the bin, **why**, **how** and the **source** (`app/iec.py`):
 
+- **Several items in one message** ("where do I throw battery and banana peel", "ব্যাটারি আর কলার খোসা", "बैटरी और केले का छिलका") get one answer each, up to 5 (`iec.answer_many`, `answer_guide: "iec:items"`). A name that has "and" in it ("scalpels and blades", "tea and coffee waste") stays one item.
+- **Follow-up questions** about the last item: an item answer carries `context` (the item id); the page sends it back with the next message only (`context` in `/chat`). "and a broken one?", "can I recycle it?", "আর ভাঙা কাচ হলে?", "और टूटा हुआ कांच?" are asked again with the item's name in place of "it"/"one" (`_follow_up` in `app/chat.py`). Only when the message alone was not understood, or says "it" without naming a thing: a clear new question is never changed.
+
 ```
 where can i put my old shoes?      (also "purana juta kothay felbo", "পুরোনো জুতো কোথায় ফেলব", "पुराने जूते कहाँ फेंकें")
 👟 Old shoes or chappals → 🔵 Blue bin (dry waste)
@@ -95,7 +98,14 @@ A game in the chat (`app/quiz.py`): the bot shows a picture of an item, the citi
 
 - **Start:** any message with "quiz" (`কুইজ`, `क्विज़`), or "game"/"play" together with a waste word ("waste sorting game"). Nothing else starts it, and it does not change how other questions are answered.
 - **Game card (web page):** a right answer drops into the bin, a wrong one shakes and the right bin is marked; a progress bar, score and streak ("🔥 3 in a row!"). No animation when the device asks for reduced motion.
-- **Pictures:** `app/static/quiz/bins/<bin>.webp` (384 × 384, bin centred; the full-size originals are in `IEC/bins_original/`) and `app/static/quiz/items/<item id>.svg`, drawn for this project. Items without a file show their emoji. **To add or replace one**, put a square `.webp`, `.png`, `.jpg` or `.svg` named after the item's id in that folder (for example `items/old_shoes.webp`); a photo is used before the `.svg`. No code change or restart. Use only pictures we made or may use. Newer emoji show as an empty box on older phones, so those items should always have a picture.
+- **Pictures:** `app/static/quiz/bins/<bin>.webp` (384 × 384, bin centred; the full-size originals are in `IEC/bins_original/`) and `app/static/quiz/items/`, found by `app/pictures.py` in this order:
+  1. the line of the department's list the item was asked under: "Old magazines" → `items/old_magazines.webp`
+  2. the file named in the item's `"picture"` field in `data/iec/waste_items.json` (`"books": "books_and_notebooks"`)
+  3. the file named after the item's id: `items/books.webp` or `.svg` (a photo is used before the `.svg`)
+
+  Nothing found: the item's emoji. The quiz, the games and the item answers all use them; an item answer has an `image` field (shown above the answer in the web chat, the app may ignore it).
+  **To add pictures:** put the full-size square pictures in `IEC/items_original/<group>/`, named after the line of the list or the item id (a number in front is ignored: `02_Old magazines.png`), and run `python tools/make_item_pictures.py`. It makes 256 × 256 WebP, quality 80, transparent background (about 15 KB each), and skips any name that is not a line or an item, so a picture is never shown for the wrong thing. No restart needed. Use only pictures we made or may use. Newer emoji show as an empty box on older phones, so those items should always have a picture.
+  **Paper and cardboard (2026-12-18):** 23 photos added. Not used: the tissue-roll photo (it shows full rolls; the list means empty cardboard cores, which go in the blue bin); "Paper posters" has no photo yet and shows the office-paper one.
 - **Badges:** 🏆 Swachh Champion (9 or more of 10), ♻️ Bin Hero (5 or more), 🌱 Beginner.
 - **Android:** it works unchanged with `/chat`, `state` and `input` buttons exactly like registration. An app that draws its own chat can build the same card from the reply's `quiz` object: `type` (`pick_bin`, `pick_item`, `finished`, `stopped`), `number`, `total`, `score`, `streak`, `item`, `bin`, `options` (send back `value`; `image` is a path on this server, or null: show `emoji`), `last` (the result of the previous answer), and at the end `badge` and `missed`. The final reply has `quiz_score: {score, total}` and a "Play again" suggestion.
 - **Leaving:** "Stop quiz" ends it with the score so far. A real question typed during the quiz ("where is the nearest toilet?") ends the quiz and is answered as usual.
@@ -104,24 +114,28 @@ A game in the chat (`app/quiz.py`): the bot shows a picture of an item, the citi
 
 ### Bin Detective (on trial since 2026-12-16)
 
-A second, separate game (`app/detective.py`, text in `data/iec/detective.json`, tests in `tests/test_detective.py`). The quiz above is not changed by it. Someone dumped a garbage bag in the lane; what is in it says who.
+A second, separate game (`app/detective.py`, text in `data/iec/detective.json`, tests in `tests/test_detective.py`). The quiz above is not changed by it. Someone dumped a garbage bag somewhere; what is in it says whose it is. **Made simpler and different every game on 2026-12-18** (before, it was always the same lane and the same four people, with three kinds of puzzle and a chase).
 
 - **Start:** "Play bin detective" under the "Play games" button, or a message with "detective" (`গোয়েন্দা`, `जासूस`).
-- **Bag:** 7 things, each a small puzzle: which bin, is it lying about its bin, or find the imposter among four. Right = a clue, wrong = the clue is smudged and the right bin is told.
-- **Deduction:** every clue fits two or three of the four suspects, and only the culprit fits all of them. Two of the 7 things are decoys. Culprit and bag are new in every game.
-- **End:** accuse (two tries), then a 30-second chase (6 right, a wrong one costs 2 seconds, can be skipped). Up to 3 stars: 5 clues, the right culprit, the chase.
-- **Reply:** `game` object for drawing it, signed `state` as for the quiz. An app that ignores `game` can be played with `answer` and `input`; the chase then can only be skipped.
-- **Content:** bins and reasons come from the approved item list. The characters, clues and jokes are our own text and need the department's and a native speaker's check.
+- **A new case every game:** one of 10 places (lane, park, market, school gate, river ghat, station, bus stand, apartment stairs, Puja pandal, playground) and 3 of 14 people (sweet shop, painter, phone repairer, party host, fish seller, vegetable seller, tea stall, student, gardener, doctor, mechanic, juice seller, cook, office worker), with the culprit picked at random. About 3,600 different cases, before counting which things are in the bag.
+- **Screens:** intro (the place and the 3 people, always shown with their job) → 4 things from the bag, each only "Which bin does it go in?" → "Whose things are these?" → result.
+- **Clues:** right bin = the thing becomes a clue (its picture in the dots at the top); wrong bin = the clue is lost and the right bin is told. Every thing belongs to one person only, so all clues point to the culprit. The 4 things are picked from the culprit's things with as many different bins as possible.
+- **End:** two tries to name the person; a wrong one gives their alibi. Up to 3 stars: caught, caught at the first try, all 4 clues found. The things sorted wrong are shown with their bin.
+- **Reply:** `game` object for drawing it (`type`: intro, sort, accuse, finished, stopped), signed `state` as for the quiz. An app that ignores `game` can be played with `answer` and `input`.
+- **Content:** bins and reasons come from the approved item list. Each person's things are listed in `data/iec/detective.json` (`items`, ids from `waste_items.json`); a thing may belong to one person only (a test checks it). The places, people and jokes are our own text and need the department's and a native speaker's check.
 - **To remove it:** delete `app/detective.py`, `data/iec/detective.json`, `tests/test_detective.py`, `app/static/quiz/suspects/`, "Play bin detective" in `SECTIONS` (`app/questions.py`) and the `detective` lines in `app/chat.py`; the page's "Bin Detective" part is then unused.
 
 ### More games (on trial since 2026-12-16)
 
-Four small games behind the "Play games" button (`app/arcade.py`, texts in `data/iec/arcade.json`, pictures in `app/static/quiz/games/`, tests in `tests/test_arcade.py`), to compare before choosing which to keep:
+Two small games behind the "Play games" button (`app/arcade.py`, texts in `data/iec/arcade.json`, pictures in `app/static/quiz/games/`, tests in `tests/test_arcade.py`):
 
-- **Garbage Monster:** right bins hurt it, wrong ones feed it; 4 lives, combos, and it moves the bins around when it is nearly beaten.
-- **Truck Rush:** things roll to the truck faster and faster; 3 mistakes end it. The best score is kept on the phone.
 - **Imposter:** one thing in the bin does not belong; 5 rounds with 4 to 9 things, 16 seconds each, a wrong accusation costs 4 seconds.
-- **What happens next:** see the ending of a choice, then rewind. The endings are our own short stories and need the department's check.
+- **What happens next:** 4 things, one per bin. Pick a bin and see the ending (right/wrong, three pictures, one sentence). Wrong: "Go back and try again"; right: "Next", with "Try another bin, just for fun" as a small link. Simplified on 2026-12-18. The endings are our own short stories and need the department's check.
+- **Names:** both games show an item under its own name or one of its lines in the department's list ("Stale bread", "Mango peels"), at random, so the whole list comes up over many games; in Bengali and Hindi the item's own name (the list is English only).
+
+**Stopping a game (all four games, 2026-12-18):** every screen has a "✕ Stop game" button at the top right, also on the start screen and while an answer is shown. Stopping shows Play again, the other games and the Main menu. The phone's own back button is the Android app's (the WebView), not the chat's.
+
+**Removed on 2026-12-18:** Garbage Monster and Truck Rush, until the department approves them (code, texts, pictures and tests; they are in git history before that date if wanted back). Typing "Play garbage monster" or "Play truck rush" no longer starts a game.
 
 They are played on the page: the server sends the deck once in the reply's `arcade` object and nothing is sent back. An app that does not draw `arcade` gets the text and a button for the quiz. Bins and reasons come from the approved item list.
 
@@ -134,6 +148,27 @@ Built on 16 December 2026: the game card, streaks, badges and "which of these go
 3. **Odd one out:** three items belong in the same bin and one does not.
 4. **Clean or dirty?** The same item in two states, such as a clean and a greasy pizza box. The bins must be approved first.
 5. **Sounds**, off by default, and bonus points for streaks.
+
+### Planned: all ~970 items of the department's list in the games (to build after finalization, saved 2026-12-18)
+
+**Now:** the department's list (`IEC/Categorywise Waste Content.docx`, 970 different lines) is grouped under 163 items in `data/iec/waste_items.json` (`department` of each item). Each item has its name, bin, "why" and "how" in three languages; every line under it shares them. The games use the lines only partly:
+
+| Game | Names shown now |
+|---|---|
+| Quiz | Picks an item, then one of its names at random (its own name or one of its list lines). List lines only in English; in Bengali and Hindi always the item's name. An item with 2 lines comes up as often as one with 40, so many lines are rarely seen. |
+| Imposter, What happens next | The item name or one of its list lines at random (`arcade._named`), English only for the lines. |
+| Bin Detective | Each person's own things (`data/iec/detective.json`). |
+
+**Planned:** every line of the list becomes a game card of its own, so players see a different thing almost every time.
+
+1. **One card per list line**, with its own name ("Mango peels") and its item's bin and reason. The bins are already right for every line (`tests/test_department_items.py` checks all 970).
+2. **Pick evenly from all lines**, still balanced over the bins (about 3 green, 3 blue, 3 red, 1 yellow in a quiz of 10), so every line gets its turn.
+3. **In every game** except Bin Detective (a fixed story): quiz, Imposter, What happens next.
+4. **Bengali and Hindi names for every line.** The list is in English only; without them Bengali and Hindi players see English. About 1,900 names to write, then check by native speakers before going live.
+5. **Leave out unclear lines** that make confusing cards ("Tablets", "slides", "sample containers", hospital-only lines). They still answer "where do I throw X?" in the chat.
+6. **Optional, in the chat too:** answer with the name asked ("Mango peels → 🟢 Green bin") instead of the item's group name ("Fruit peels and cores…"), with the item's reason below.
+
+Before building: the department's final item list (a new version only needs `python -m tools.read_department_items` and the lines attached to items), and who reviews the Bengali and Hindi names.
 
 ## Waste FAQ from official documents (draft content)
 
@@ -447,18 +482,27 @@ Never accept a plain citizen ID from the phone: anyone could change the number a
 
 ## To decide: which games to keep (saved 2026-12-16)
 
-Six games are on trial, all under the **Play games** button. To do: play them all, then decide which to **keep** and which to **remove**. Suggestion: keep 2 or 3, so the menu stays simple.
+Four games are on trial, all under the **Play games** button (Garbage Monster and Truck Rush were removed on 2026-12-18). To do: play them all, then decide which to **keep** and which to **remove**. Suggestion: keep 2 or 3, so the menu stays simple.
 
 | Game | Keep or remove? | Change (too easy, hard, fast, slow)? |
 |---|---|---|
 | 🎮 Quiz | to decide | |
 | 🕵️ Bin Detective | to decide | |
-| 👹 Garbage Monster | to decide | |
-| 🚛 Truck Rush | to decide | |
+| 👹 Garbage Monster | **removed** 2026-12-18 | not approved by the department |
+| 🚛 Truck Rush | **removed** 2026-12-18 | not approved by the department |
 | 🎭 Imposter | to decide | |
 | ⏪ What happens next | to decide | |
 
 After the decision: remove the others (code, texts, pictures, tests), try the kept ones on a real Android phone, and have the department and a native Bengali and Hindi speaker read the new jokes and stories. How each game works: "Waste-sorting quiz (IEC)" below.
+
+## Test entries in the live data (hidden)
+
+The live APIs still hold entries from app testing: zones "Test Zone", "abc", "T1"; blood donors "Hshshs", "Sample Donor", "Android Dev"; a toilet named after a tester. They are hidden from citizens (`app/test_data.py`, lists in `data/api_test_data.json`, editable without a code change):
+
+- a name listed under `hide` for that API, or with a word such as "test", "sample", "demo", "abc";
+- blood donors only: a name or address typed at random (a word of 3+ letters with no vowel, a letter 3 times in a row, "Bb Hc"), or an e-mail with `example.com` or the developers' domain. Places are not checked for random typing: they use acronyms ("Bengal SBM", "KMC").
+
+Checked on the live data 2026-12-18: zones 34 → 23 (the districts), toilets 3 → 2, blood donors 85 → 16. The 16 left look like real names but are app testers too (addresses in Nagpur, Sweden). Decided 2026-12-18: left as they are; they are example data on the test server, and the live server's data will be clean. The one live garbage vehicle (WB40AB1236) is in Nagpur, about 977 km from Kolkata. `HIDE_TEST_DATA=false` switches hiding off; the tests run with it off (`tests/conftest.py`) except `tests/test_followups.py`.
 
 ## Limit requests per person
 
